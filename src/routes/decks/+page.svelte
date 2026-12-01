@@ -3,7 +3,8 @@
 	import DeckImportModal from '$lib/components/decks/DeckImportModal.svelte';
 	import DeckVersionRail from '$lib/components/decks/DeckVersionRail.svelte';
 	import PackageDiffPlate from '$lib/components/decks/PackageDiffPlate.svelte';
-	import { formatStore, pushToast } from '$lib/stores/app';
+	import { DEMO_DECKLISTS } from '$lib/data/demoData';
+	import { demoModeStore, formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
 	import type { PilotDecklist } from '$lib/types/lattice';
 	import { formatMtgoPlaintext } from '$lib/utils/decklist';
@@ -13,7 +14,18 @@
 	let importOpen = false;
 	let loading = false;
 
+	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
+
 	async function loadDecks() {
+		if (inDemo) {
+			const matching = DEMO_DECKLISTS.filter((d) => d.format_id === $formatStore);
+			decklists = matching.length > 0 ? matching : DEMO_DECKLISTS;
+			if (decklists.length > 0 && !decklists.some((d) => d.decklist_id === selectedId)) {
+				const active = decklists.find((d) => d.is_active) ?? decklists[0];
+				selectedId = active.decklist_id;
+			}
+			return;
+		}
 		if (!$isAuthenticatedStore) return;
 		loading = true;
 		try {
@@ -30,7 +42,7 @@
 		}
 	}
 
-	$: if ($isAuthenticatedStore && $formatStore) {
+	$: if (($isAuthenticatedStore || inDemo) && $formatStore) {
 		loadDecks();
 	}
 
@@ -65,18 +77,15 @@
 
 <div class="page-wide">
 	<header class="page-header">
-		<h1>Decklists ({$formatStore.toUpperCase()})</h1>
-		<p class="page-sub">
-			Versioned 75-card builds with automatic parent-revision Package Diffs
-		</p>
+		<h1>Decklists ({formatLabel($formatStore)})</h1>
+		<p class="page-sub">Versioned 75-card builds with automatic parent-revision Package Diffs</p>
 	</header>
 
-	{#if $authCheckedStore && !$isAuthenticatedStore}
+	{#if $authCheckedStore && !$isAuthenticatedStore && !inDemo}
 		<div class="surface-card auth-card">
-			<p>Sign in with Discord to manage versioned decklists, or preview sample data in Demo.</p>
+			<p>Sign in with Discord to manage versioned decklists.</p>
 			<div class="auth-actions">
 				<a href={getLoginUrl('/decks')} class="btn-pri">Continue with Discord</a>
-				<a href="/demo" class="btn-sec">Open Demo</a>
 			</div>
 		</div>
 	{:else}
@@ -84,6 +93,7 @@
 			<DeckVersionRail
 				{decklists}
 				{selectedId}
+				readOnly={inDemo}
 				onSelect={(id) => (selectedId = id)}
 				onOpenImport={() => (importOpen = true)}
 			/>
@@ -106,7 +116,7 @@
 						</div>
 
 						<div class="ws-actions">
-							{#if !selected.is_active}
+							{#if !inDemo && !selected.is_active}
 								<button
 									type="button"
 									class="btn-sec"
@@ -123,14 +133,16 @@
 								<i class="fa-solid fa-copy" aria-hidden="true"></i>
 								<span>Copy MTGO</span>
 							</button>
-							<button
-								type="button"
-								class="btn-danger"
-								on:click={() => selected && handleDelete(selected)}
-								aria-label="Delete decklist"
-							>
-								<i class="fa-solid fa-trash" aria-hidden="true"></i>
-							</button>
+							{#if !inDemo}
+								<button
+									type="button"
+									class="btn-danger"
+									on:click={() => selected && handleDelete(selected)}
+									aria-label="Delete decklist"
+								>
+									<i class="fa-solid fa-trash" aria-hidden="true"></i>
+								</button>
+							{/if}
 						</div>
 					</div>
 
@@ -144,7 +156,7 @@
 								Mainboard ({Object.values(selected.maindeck).reduce((a, b) => a + b, 0)})
 							</h3>
 							<ul class="card-list mono">
-								{#each Object.entries(selected.maindeck).sort(([a], [b]) => a.localeCompare(b)) as [card, qty]}
+								{#each Object.entries(selected.maindeck).sort( ([a], [b]) => a.localeCompare(b) ) as [card, qty]}
 									<li>
 										<span class="qty">{qty}</span>
 										<span>{card}</span>
@@ -158,7 +170,7 @@
 								Sideboard ({Object.values(selected.sideboard).reduce((a, b) => a + b, 0)})
 							</h3>
 							<ul class="card-list mono">
-								{#each Object.entries(selected.sideboard).sort(([a], [b]) => a.localeCompare(b)) as [card, qty]}
+								{#each Object.entries(selected.sideboard).sort( ([a], [b]) => a.localeCompare(b) ) as [card, qty]}
 									<li>
 										<span class="qty">{qty}</span>
 										<span>{card}</span>
@@ -170,9 +182,11 @@
 				{:else}
 					<div class="empty-ws">
 						<p class="muted">No decklists saved yet.</p>
-						<button type="button" class="btn-pri" on:click={() => (importOpen = true)}>
-							Import Your First 75
-						</button>
+						{#if !inDemo}
+							<button type="button" class="btn-pri" on:click={() => (importOpen = true)}>
+								Import Your First 75
+							</button>
+						{/if}
 					</div>
 				{/if}
 			</section>
@@ -180,15 +194,17 @@
 	{/if}
 </div>
 
-<DeckImportModal
-	open={importOpen}
-	existingLists={decklists}
-	onClose={() => (importOpen = false)}
-	onCreated={(dl) => {
-		selectedId = dl.decklist_id;
-		loadDecks();
-	}}
-/>
+{#if !inDemo}
+	<DeckImportModal
+		open={importOpen}
+		existingLists={decklists}
+		onClose={() => (importOpen = false)}
+		onCreated={(dl) => {
+			selectedId = dl.decklist_id;
+			loadDecks();
+		}}
+	/>
+{/if}
 
 <style>
 	.page-wide {

@@ -4,7 +4,7 @@
 	import PackageDiffPlate from '$lib/components/decks/PackageDiffPlate.svelte';
 	import { DEMO_METAGAME } from '$lib/data/demoData';
 	import { getCachedCardDictionary } from '$lib/offline/cardIndex';
-	import { formatStore, pushToast } from '$lib/stores/app';
+	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import type { CompactCard, MetagameEntry, PilotDecklist } from '$lib/types/lattice';
 	import { computeLocalDiff, parsePlaintextDecklist } from '$lib/utils/decklist';
 
@@ -75,9 +75,14 @@
 
 {#if open}
 	<div class="modal-backdrop" on:click={onClose} aria-hidden="true"></div>
-	<div class="modal surface-card" role="dialog" aria-modal="true" aria-label="Import 75-card decklist">
+	<div
+		class="modal surface-card"
+		role="dialog"
+		aria-modal="true"
+		aria-label="Import 75-card decklist"
+	>
 		<div class="modal-head">
-			<h2>Import 75-Card Decklist ({$formatStore.toUpperCase()})</h2>
+			<h2>Import 75-Card Decklist ({formatLabel($formatStore)})</h2>
 			<button type="button" class="close-btn" on:click={onClose} aria-label="Close">
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 			</button>
@@ -126,10 +131,7 @@
 			{/if}
 
 			{#if previewDiff}
-				<PackageDiffPlate
-					diff={previewDiff}
-					title="Live Diff vs {parentList?.version_label}"
-				/>
+				<PackageDiffPlate diff={previewDiff} title="Live Diff vs {parentList?.version_label}" />
 			{/if}
 
 			<div class="modal-actions">

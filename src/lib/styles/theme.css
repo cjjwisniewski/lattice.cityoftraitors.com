@@ -79,9 +79,9 @@
 		'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
 		monospace;
 
-	/* Dot-free 56px Mycosynth Diamond Lattice */
-	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 0L56 28L28 56L0 28Z' fill='none' stroke='rgba(15,118,110,0.06)' stroke-width='1'/%3E%3C/svg%3E");
-	--lattice-size: 56px;
+	/* Dot-free 64px Mycosynth Diamond Lattice */
+	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z' fill='none' stroke='rgba(15,118,110,0.06)' stroke-width='1'/%3E%3C/svg%3E");
+	--lattice-size: 64px;
 
 	--transition-fast: 0.14s ease;
 	--transition-normal: 0.24s ease;
@@ -148,7 +148,7 @@
 	--delta-leak-bg: rgba(240, 101, 101, 0.2);
 	--delta-leak-text: #ff8a8a;
 
-	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 0L56 28L28 56L0 28Z' fill='none' stroke='rgba(43,184,172,0.075)' stroke-width='1'/%3E%3C/svg%3E");
+	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z' fill='none' stroke='rgba(43,184,172,0.075)' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 *,

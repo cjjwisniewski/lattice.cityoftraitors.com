@@ -2,7 +2,121 @@ import { writable } from 'svelte/store';
 import type { ActiveFormatId, QueuedMatch } from '$lib/types/lattice';
 import { flushOutbox, getQueuedMatches } from '$lib/offline/outbox';
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+const THEME_STORAGE_KEY = 'lattice_theme';
+const DEMO_STORAGE_KEY = 'lattice_demo_mode';
+
+function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
+	if (mode === 'light' || mode === 'dark') return mode;
+	if (typeof window !== 'undefined' && window.matchMedia) {
+		return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+	}
+	return 'dark';
+}
+
+function applyThemeToDom(mode: ThemeMode): void {
+	if (typeof document === 'undefined') return;
+	document.documentElement.setAttribute('data-theme', resolveTheme(mode));
+}
+
+export function formatLabel(format: string | null | undefined): string {
+	const norm = String(format ?? '').toLowerCase();
+	if (norm === 'premodern') return 'Premodern';
+	if (norm === 'legacy') return 'Legacy';
+	if (norm === 'all') return 'All Formats';
+	return norm ? norm.charAt(0).toUpperCase() + norm.slice(1) : 'Premodern';
+}
+
+export const formatStore = writable<ActiveFormatId>('premodern');
+export const themeStore = writable<ThemeMode>('system');
+export const demoModeStore = writable<boolean>(false);
+
+let themeListenerAttached = false;
+
+export function initTheme(): void {
+	if (typeof document === 'undefined') return;
+	let initial: ThemeMode = 'system';
+	try {
+		const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+		if (saved === 'light' || saved === 'dark' || saved === 'system') {
+			initial = saved;
+		}
+	} catch {
+		// ignore storage errors
+	}
+	themeStore.set(initial);
+	applyThemeToDom(initial);
+
+	if (!themeListenerAttached && typeof window !== 'undefined' && window.matchMedia) {
+		themeListenerAttached = true;
+		const mq = window.matchMedia('(prefers-color-scheme: dark)');
+		mq.addEventListener('change', () => {
+			let currentMode: ThemeMode = 'system';
+			const unsub = themeStore.subscribe((val) => {
+				currentMode = val;
+			});
+			unsub();
+			if (currentMode === 'system') {
+				applyThemeToDom('system');
+			}
+		});
+	}
+}
+
+export function setTheme(mode: ThemeMode): void {
+	themeStore.set(mode);
+	applyThemeToDom(mode);
+	if (typeof window !== 'undefined') {
+		try {
+			window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+		} catch {
+			// non-sensitive UI theme preference
+		}
+	}
+}
+
+export function toggleTheme(): void {
+	let currentMode: ThemeMode = 'system';
+	const unsub = themeStore.subscribe((val) => {
+		currentMode = val;
+	});
+	unsub();
+	const next: ThemeMode = resolveTheme(currentMode) === 'dark' ? 'light' : 'dark';
+	setTheme(next);
+}
+
+export function initDemoMode(): void {
+	if (typeof window === 'undefined') return;
+	try {
+		const active = window.sessionStorage.getItem(DEMO_STORAGE_KEY) === '1';
+		demoModeStore.set(active);
+	} catch {
+		demoModeStore.set(false);
+	}
+}
+
+export function enterDemoMode(): void {
+	demoModeStore.set(true);
+	if (typeof window !== 'undefined') {
+		try {
+			window.sessionStorage.setItem(DEMO_STORAGE_KEY, '1');
+		} catch {
+			// ignore storage errors
+		}
+	}
+}
+
+export function exitDemoMode(): void {
+	demoModeStore.set(false);
+	if (typeof window !== 'undefined') {
+		try {
+			window.sessionStorage.removeItem(DEMO_STORAGE_KEY);
+		} catch {
+			// ignore storage errors
+		}
+	}
+}
 
 export interface ToastMessage {
 	id: number;
@@ -17,8 +131,6 @@ export interface QuickLogModalState {
 	isDemo?: boolean;
 }
 
-export const formatStore = writable<ActiveFormatId>('premodern');
-export const themeStore = writable<ThemeMode>('dark');
 export const outboxStore = writable<QueuedMatch[]>([]);
 export const syncingOutboxStore = writable<boolean>(false);
 export const onlineStore = writable<boolean>(true);
@@ -41,26 +153,6 @@ export function pushToast(
 	}
 }
 
-export function initTheme(): void {
-	if (typeof document === 'undefined') return;
-	const current = document.documentElement.getAttribute('data-theme');
-	themeStore.set(current === 'light' ? 'light' : 'dark');
-}
-
-export function toggleTheme(): void {
-	if (typeof document === 'undefined') return;
-	themeStore.update((prev) => {
-		const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
-		document.documentElement.setAttribute('data-theme', next);
-		try {
-			window.localStorage.setItem('lattice_theme', next);
-		} catch {
-			// non-sensitive UI theme preference
-		}
-		return next;
-	});
-}
-
 export async function refreshOutbox(): Promise<QueuedMatch[]> {
 	const items = await getQueuedMatches();
 	outboxStore.set(items);
@@ -68,9 +160,7 @@ export async function refreshOutbox(): Promise<QueuedMatch[]> {
 }
 
 export async function triggerOutboxFlush(
-	sendBatch: (
-		matches: QueuedMatch[]
-	) => Promise<{
+	sendBatch: (matches: QueuedMatch[]) => Promise<{
 		created: number;
 		deduplicated: number;
 		results: Array<{ index: number; deduplicated: boolean; match: { client_id: string } }>;
@@ -88,10 +178,7 @@ export async function triggerOutboxFlush(
 		const res = await flushOutbox(sendBatch);
 		await refreshOutbox();
 		if (res.flushed > 0) {
-			pushToast(
-				`Synced ${res.flushed} offline match${res.flushed === 1 ? '' : 'es'}`,
-				'success'
-			);
+			pushToast(`Synced ${res.flushed} offline match${res.flushed === 1 ? '' : 'es'}`, 'success');
 		}
 		if (res.error) {
 			pushToast(`Sync error: ${res.error}`, 'warning');

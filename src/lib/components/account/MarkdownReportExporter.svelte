@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { fetchDecklists, fetchMatrix } from '$lib/api';
-	import { formatStore, pushToast } from '$lib/stores/app';
+	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import type { MatrixResponse, PilotDecklist } from '$lib/types/lattice';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
 
@@ -18,8 +18,7 @@
 			matrix = mat;
 			decklists = dls.decklists || [];
 			const focus = selectedPilot || matrix.rows[0]?.pilot_archetype_slug || null;
-			const activeDl =
-				decklists.find((d) => d.archetype_slug === focus && d.is_active) ?? null;
+			const activeDl = decklists.find((d) => d.archetype_slug === focus && d.is_active) ?? null;
 			preview = generateTournamentMarkdownReport(matrix, focus, activeDl);
 		} catch (err) {
 			pushToast(err instanceof Error ? err.message : 'Could not build report', 'error');
@@ -37,7 +36,9 @@
 	<div class="card-head">
 		<div>
 			<h2>Tournament Report Markdown Exporter</h2>
-			<p class="sub">Generate a City of Traitors-ready Markdown table from your {$formatStore.toUpperCase()} data.</p>
+			<p class="sub">
+				Generate a City of Traitors-ready Markdown table from your {formatLabel($formatStore)} data.
+			</p>
 		</div>
 		<div class="actions">
 			<button type="button" class="btn-sec" on:click={buildReport}>Generate Preview</button>

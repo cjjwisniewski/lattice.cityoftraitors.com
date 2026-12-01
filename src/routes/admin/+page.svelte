@@ -1,208 +1,1177 @@
 <script lang="ts">
-	import { fetchAdminArchetypes, mapAdminAlias, triggerAdminMetaSync } from '$lib/api';
-	import { formatStore, pushToast } from '$lib/stores/app';
-	import { isAuthenticatedStore, userStore } from '$lib/stores/auth';
-	import type { CanonicalArchetype, UnmappedArchetype } from '$lib/types/lattice';
+	import { onMount } from 'svelte';
+	import {
+		fetchAdminArchetypes,
+		fetchAdminOverview,
+		fetchBanner,
+		getLoginUrl,
+		mapAdminAlias,
+		triggerAdminMetaSync,
+		updateAdminBanner
+	} from '$lib/api';
+	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
+	import { authCheckedStore, isAuthenticatedStore, userStore } from '$lib/stores/auth';
+	import type {
+		AdminOverviewResponse,
+		BannerData,
+		BannerType,
+		CanonicalArchetype,
+		FormatId,
+		UnmappedArchetype
+	} from '$lib/types/lattice';
 
-	let archetypes: CanonicalArchetype[] = [];
+	type AdminTab = 'overview' | 'users' | 'archetypes' | 'banner';
+
+	let activeTab: AdminTab = 'overview';
+	let loading = false;
+	let loadedOnce = false;
+	let lastLoadedFormat: FormatId | null = null;
+
+	// Overview & users
+	let overview: AdminOverviewResponse | null = null;
+	let userSearch = '';
+	let userSort: 'last_login' | 'matches' | 'decklists' | 'name' = 'last_login';
+
+	// Archetypes
+	let canonical: CanonicalArchetype[] = [];
 	let unmapped: UnmappedArchetype[] = [];
-	let selectedTargets: Record<string, string> = {};
+	let targetSelection: Record<string, string> = {};
 	let syncing = false;
 
-	async function loadAdmin() {
-		if (!$isAuthenticatedStore || !$userStore?.is_admin) return;
-		try {
-			const res = await fetchAdminArchetypes($formatStore);
-			archetypes = res.archetypes || [];
-			unmapped = res.unmapped || [];
-		} catch (err) {
-			pushToast(err instanceof Error ? err.message : 'Admin load failed', 'error');
+	// Banner
+	let bannerMessage = '';
+	let bannerType: BannerType = 'info';
+	let bannerEnabled = false;
+	let savingBanner = false;
+	let bannerLoaded = false;
+
+	$: if (canAccessAdmin && (!loadedOnce || lastLoadedFormat !== $formatStore)) {
+		const isFirst = !loadedOnce;
+		loadedOnce = true;
+		lastLoadedFormat = $formatStore;
+		if (isFirst) {
+			loadAllAdminData($formatStore);
+		} else {
+			loadArchetypesData($formatStore).catch(() => {});
 		}
 	}
 
-	$: if ($isAuthenticatedStore && $userStore?.is_admin && $formatStore) {
-		loadAdmin();
+	$: canAccessAdmin = $isAuthenticatedStore && Boolean($userStore?.is_admin);
+
+	async function loadOverviewData(): Promise<void> {
+		const data = await fetchAdminOverview();
+		overview = data;
 	}
 
-	async function handleMap(item: UnmappedArchetype) {
-		const target = selectedTargets[item.row_key];
-		if (!target) return;
+	async function loadArchetypesData(fmt: FormatId): Promise<void> {
+		const res = await fetchAdminArchetypes(fmt);
+		canonical = res.archetypes;
+		unmapped = res.unmapped;
+		for (const u of unmapped) {
+			if (!targetSelection[u.row_key] && canonical.length > 0) {
+				targetSelection[u.row_key] = canonical[0].slug;
+			}
+		}
+	}
+
+	async function loadBannerConfig(): Promise<void> {
+		if (bannerLoaded) return;
+		try {
+			const data = await fetchBanner();
+			bannerMessage = data.message ?? '';
+			bannerType = data.type ?? 'info';
+			bannerEnabled = Boolean(data.enabled);
+		} catch {
+			// Ignore initial banner load error
+		} finally {
+			bannerLoaded = true;
+		}
+	}
+
+	async function loadAllAdminData(fmt: FormatId): Promise<void> {
+		loading = true;
+		try {
+			await Promise.all([loadOverviewData(), loadArchetypesData(fmt), loadBannerConfig()]);
+		} catch (e) {
+			pushToast(e instanceof Error ? e.message : 'Failed to load admin console.', 'error');
+		} finally {
+			loading = false;
+		}
+	}
+
+	async function refreshArchetypes(): Promise<void> {
+		try {
+			await loadArchetypesData($formatStore);
+		} catch (e) {
+			pushToast(e instanceof Error ? e.message : 'Failed to load archetypes.', 'error');
+		}
+	}
+
+	async function handleMap(u: UnmappedArchetype): Promise<void> {
+		const targetSlug = targetSelection[u.row_key];
+		if (!targetSlug) return;
 		try {
 			await mapAdminAlias({
 				action: 'map_alias',
-				format_id: item.format_id,
-				target_slug: target,
-				alias: item.raw_name,
-				mtgtop8_id: item.mtgtop8_id >= 0 ? item.mtgtop8_id : undefined,
-				unmapped_row_key: item.row_key
+				format_id: u.format_id,
+				target_slug: targetSlug,
+				alias: u.raw_name,
+				mtgtop8_id: u.mtgtop8_id,
+				unmapped_row_key: u.row_key
 			});
-			pushToast(`Mapped ${item.raw_name} -> ${target}`, 'success');
-			await loadAdmin();
-		} catch (err) {
-			pushToast(err instanceof Error ? err.message : 'Mapping failed', 'error');
+			pushToast(`Mapped "${u.raw_name}" -> ${targetSlug}`, 'success');
+			await Promise.all([loadArchetypesData($formatStore), loadOverviewData()]);
+		} catch (e) {
+			pushToast(e instanceof Error ? e.message : 'Mapping failed', 'error');
 		}
 	}
 
-	async function handleSyncNow() {
+	async function handleSync(formats: FormatId[]): Promise<void> {
 		syncing = true;
 		try {
-			await triggerAdminMetaSync([$formatStore]);
-			pushToast(`MTGTop8 sync complete for ${$formatStore.toUpperCase()}`, 'success');
-			await loadAdmin();
-		} catch (err) {
-			pushToast(err instanceof Error ? err.message : 'Sync failed', 'error');
+			const res = await triggerAdminMetaSync(formats);
+			pushToast(`Meta sync queued/completed (${JSON.stringify(res).slice(0, 80)})`, 'success');
+			await Promise.all([loadArchetypesData($formatStore), loadOverviewData()]);
+		} catch (e) {
+			pushToast(e instanceof Error ? e.message : 'Meta sync failed', 'error');
 		} finally {
 			syncing = false;
 		}
 	}
+
+	async function handleSaveBanner(): Promise<void> {
+		if (bannerEnabled && !bannerMessage.trim()) {
+			pushToast('Enter a banner message before enabling the announcement.', 'error');
+			return;
+		}
+		savingBanner = true;
+		try {
+			const saved = await updateAdminBanner({
+				message: bannerMessage.trim(),
+				type: bannerType,
+				enabled: bannerEnabled
+			});
+			bannerMessage = saved.message;
+			bannerType = saved.type;
+			bannerEnabled = saved.enabled;
+			pushToast(
+				saved.enabled
+					? 'Site announcement banner published.'
+					: 'Site announcement banner disabled.',
+				'success'
+			);
+		} catch (e) {
+			pushToast(e instanceof Error ? e.message : 'Failed to save announcement banner.', 'error');
+		} finally {
+			savingBanner = false;
+		}
+	}
+
+	async function handleClearBanner(): Promise<void> {
+		bannerEnabled = false;
+		bannerMessage = '';
+		await handleSaveBanner();
+	}
+
+	function formatUtc(iso: string | null | undefined): string {
+		if (!iso) return 'Never';
+		const d = new Date(iso);
+		if (Number.isNaN(d.getTime())) return iso;
+		return d.toLocaleString(undefined, {
+			month: 'short',
+			day: 'numeric',
+			year: 'numeric',
+			hour: '2-digit',
+			minute: '2-digit'
+		});
+	}
+
+	$: filteredUsers = (overview?.users ?? [])
+		.filter((u) => {
+			const q = userSearch.trim().toLowerCase();
+			if (!q) return true;
+			return (
+				u.display_name.toLowerCase().includes(q) ||
+				u.user_id.toLowerCase().includes(q) ||
+				u.role.toLowerCase().includes(q)
+			);
+		})
+		.slice()
+		.sort((a, b) => {
+			if (userSort === 'matches') return b.match_count - a.match_count;
+			if (userSort === 'decklists') return b.decklist_count - a.decklist_count;
+			if (userSort === 'name') return a.display_name.localeCompare(b.display_name);
+			return String(b.last_login_utc || b.created_utc || '').localeCompare(
+				String(a.last_login_utc || a.created_utc || '')
+			);
+		});
+
+	onMount(() => {
+		if (canAccessAdmin && !loadedOnce) {
+			loadedOnce = true;
+			loadAllAdminData($formatStore);
+		}
+	});
 </script>
 
-<div class="page-focused">
+<svelte:head>
+	<title>Admin Console | Lattice</title>
+</svelte:head>
+
+<div class="page-wide">
 	<header class="page-header">
-		<div>
-			<h1>Admin ({$formatStore.toUpperCase()})</h1>
-			<p class="page-sub">Unmapped MTGTop8 archetypes (&ge;1.5% meta share) &amp; ingestion triggers</p>
+		<div class="header-copy">
+			<h1>Admin Console</h1>
+			<p class="page-sub">
+				System telemetry, pilot directory, MTGTop8 canonical taxonomy ({formatLabel($formatStore)}),
+				and site announcements
+			</p>
 		</div>
-		{#if $userStore?.is_admin}
-			<button type="button" class="btn-pri" disabled={syncing} on:click={handleSyncNow}>
-				{syncing ? 'Syncing MTGTop8…' : 'Run Meta Sync'}
+		{#if canAccessAdmin}
+			<button
+				type="button"
+				class="btn-sec"
+				disabled={loading}
+				on:click={() => loadAllAdminData($formatStore)}
+			>
+				<i class="fa-solid fa-rotate" class:fa-spin={loading} aria-hidden="true"></i>
+				Refresh
 			</button>
 		{/if}
 	</header>
 
-	{#if !$userStore?.is_admin}
-		<div class="surface-card card">Admin access required.</div>
+	{#if $authCheckedStore && !$isAuthenticatedStore}
+		<div class="surface-card gate-card">
+			<p>Sign in with an administrator account to access the Lattice Admin Console.</p>
+			<a href={getLoginUrl('/admin')} class="btn-pri">Continue with Discord</a>
+		</div>
+	{:else if $authCheckedStore && !$userStore?.is_admin}
+		<div class="surface-card gate-card">
+			<p>
+				<i class="fa-solid fa-lock" aria-hidden="true"></i> Administrator privileges are required to view
+				system telemetry, manage canonical archetypes, or publish site banners.
+			</p>
+			<a href="/" class="btn-sec">Return to Matrix</a>
+		</div>
 	{:else}
-		<section class="surface-card card">
-			<h2>Unmapped Archetypes ({unmapped.length})</h2>
-			{#if unmapped.length === 0}
-				<p class="muted">All archetypes above 1.5% meta share are canonically mapped.</p>
-			{:else}
-				<table class="adm-table">
-					<thead>
-						<tr>
-							<th>Scraped Name</th>
-							<th>Canonical Mapping</th>
-							<th>Action</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each unmapped as item (item.row_key)}
-							<tr>
-								<td>
-									<div class="raw-name">{item.raw_name}</div>
-									<div class="mono meta-sub">{item.meta_share_pct.toFixed(1)}% · {item.macro_archetype}</div>
-								</td>
-								<td>
-									<select class="sel" bind:value={selectedTargets[item.row_key]}>
-										<option value="">Select archetype…</option>
-										{#each archetypes as a (a.slug)}
-											<option value={a.slug}>{a.canonical_name}</option>
-										{/each}
-									</select>
-								</td>
-								<td>
-									<button
-										type="button"
-										class="btn-sec"
-										disabled={!selectedTargets[item.row_key]}
-										on:click={() => handleMap(item)}
-									>
-										Save
-									</button>
-								</td>
-							</tr>
+		<div class="admin-tabs" role="tablist" aria-label="Admin sections">
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'overview'}
+				class="tab-btn"
+				class:active={activeTab === 'overview'}
+				on:click={() => (activeTab = 'overview')}
+			>
+				<i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+				Overview
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'users'}
+				class="tab-btn"
+				class:active={activeTab === 'users'}
+				on:click={() => (activeTab = 'users')}
+			>
+				<i class="fa-solid fa-users" aria-hidden="true"></i>
+				Users
+				{#if overview}
+					<span class="tab-badge mono">{overview.stats.total_users}</span>
+				{/if}
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'archetypes'}
+				class="tab-btn"
+				class:active={activeTab === 'archetypes'}
+				on:click={() => (activeTab = 'archetypes')}
+			>
+				<i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+				Archetypes
+				{#if unmapped.length > 0}
+					<span class="tab-badge warn mono">{unmapped.length}</span>
+				{/if}
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'banner'}
+				class="tab-btn"
+				class:active={activeTab === 'banner'}
+				on:click={() => (activeTab = 'banner')}
+			>
+				<i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+				Banner
+				{#if bannerEnabled}
+					<span class="tab-dot" title="Active banner"></span>
+				{/if}
+			</button>
+		</div>
+
+		{#if activeTab === 'overview'}
+			<div class="tab-panel">
+				{#if overview}
+					<div class="stats-grid">
+						<div class="surface-card stat-card">
+							<span class="stat-label">Registered Pilots</span>
+							<span class="stat-value mono">{overview.stats.total_users}</span>
+							<span class="stat-sub">Discord OAuth profiles</span>
+						</div>
+						<div class="surface-card stat-card">
+							<span class="stat-label">Logged Matches</span>
+							<span class="stat-value mono">{overview.stats.total_matches}</span>
+							<span class="stat-sub">
+								Premodern: {overview.stats.matches_by_format.premodern ?? 0} · Legacy: {overview
+									.stats.matches_by_format.legacy ?? 0}
+							</span>
+						</div>
+						<div class="surface-card stat-card">
+							<span class="stat-label">Pilot Decklists</span>
+							<span class="stat-value mono">{overview.stats.total_decklists}</span>
+							<span class="stat-sub">Versioned 75-card builds</span>
+						</div>
+						<div class="surface-card stat-card">
+							<span class="stat-label">Active MCP Tokens</span>
+							<span class="stat-value mono">{overview.stats.active_tokens}</span>
+							<span class="stat-sub">Non-revoked API credentials</span>
+						</div>
+						<div class="surface-card stat-card">
+							<span class="stat-label">Scraped MTGTop8 Decks</span>
+							<span class="stat-value mono">{overview.stats.scraped_decklists}</span>
+							<span class="stat-sub">Inclusion rate training corpus</span>
+						</div>
+						<div class="surface-card stat-card">
+							<span class="stat-label">Queue / Unmapped</span>
+							<span class="stat-value mono">
+								{overview.stats.queue_depth} / {overview.stats.unmapped_pending}
+							</span>
+							<span class="stat-sub">
+								Poison queue: {overview.stats.poison_depth} · Last sync: {formatUtc(
+									overview.stats.last_meta_sync_utc
+								)}
+							</span>
+						</div>
+					</div>
+				{:else}
+					<div class="surface-card panel-box">
+						<p class="muted">{loading ? 'Loading system telemetry...' : 'No telemetry yet.'}</p>
+					</div>
+				{/if}
+
+				<section class="surface-card panel-box">
+					<div class="panel-header">
+						<div>
+							<h2>MTGTop8 Metagame Sync</h2>
+							<p class="muted">
+								Trigger an immediate scrape of MTGTop8 events and archetype field shares.
+							</p>
+						</div>
+						<div class="sync-actions">
+							<button
+								type="button"
+								class="btn-sec"
+								disabled={syncing}
+								on:click={() => handleSync(['premodern'])}
+							>
+								<i class="fa-solid fa-rotate" aria-hidden="true"></i>
+								Sync Premodern
+							</button>
+							<button
+								type="button"
+								class="btn-sec"
+								disabled={syncing}
+								on:click={() => handleSync(['legacy'])}
+							>
+								<i class="fa-solid fa-rotate" aria-hidden="true"></i>
+								Sync Legacy
+							</button>
+							<button
+								type="button"
+								class="btn-pri"
+								disabled={syncing}
+								on:click={() => handleSync(['premodern', 'legacy'])}
+							>
+								<i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+								Sync Both Formats
+							</button>
+						</div>
+					</div>
+				</section>
+			</div>
+		{:else if activeTab === 'users'}
+			<div class="tab-panel">
+				<section class="surface-card panel-box">
+					<div class="panel-header">
+						<div>
+							<h2>Pilot Directory</h2>
+							<p class="muted">
+								All authenticated City of Traitors users on Lattice and their telemetry volume.
+							</p>
+						</div>
+						<div class="filter-bar">
+							<div class="search-wrap">
+								<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+								<input
+									type="search"
+									bind:value={userSearch}
+									placeholder="Search name or Discord ID..."
+									aria-label="Filter users"
+								/>
+							</div>
+							<select bind:value={userSort} aria-label="Sort users">
+								<option value="last_login">Sort: Last Login</option>
+								<option value="matches">Sort: Matches</option>
+								<option value="decklists">Sort: Decklists</option>
+								<option value="name">Sort: Display Name</option>
+							</select>
+						</div>
+					</div>
+
+					{#if filteredUsers.length === 0}
+						<p class="muted">No matching users found.</p>
+					{:else}
+						<div class="table-wrap">
+							<table>
+								<thead>
+									<tr>
+										<th>Pilot</th>
+										<th>Role</th>
+										<th>Default Format</th>
+										<th>Matches</th>
+										<th>Decklists</th>
+										<th>MCP Tokens</th>
+										<th>Last Login</th>
+									</tr>
+								</thead>
+								<tbody>
+									{#each filteredUsers as u (u.user_id)}
+										<tr>
+											<td>
+												<div class="user-cell">
+													{#if u.avatar_url}
+														<img src={u.avatar_url} alt={u.display_name} class="row-avatar" />
+													{:else}
+														<span class="row-avatar-fallback">
+															{u.display_name.charAt(0).toUpperCase()}
+														</span>
+													{/if}
+													<div>
+														<div class="row-name">{u.display_name}</div>
+														<div class="row-id mono">{u.user_id}</div>
+													</div>
+												</div>
+											</td>
+											<td>
+												<span class="role-badge" class:admin={u.is_admin}>
+													{u.is_admin ? 'Admin' : 'Pilot'}
+												</span>
+											</td>
+											<td>{formatLabel(u.default_format)}</td>
+											<td class="mono">{u.match_count}</td>
+											<td class="mono">{u.decklist_count}</td>
+											<td class="mono">{u.active_token_count}</td>
+											<td class="mono muted-cell">{formatUtc(u.last_login_utc)}</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					{/if}
+				</section>
+			</div>
+		{:else if activeTab === 'archetypes'}
+			<div class="tab-panel">
+				<section class="surface-card panel-box">
+					<div class="panel-header">
+						<div>
+							<h2>Unmapped MTGTop8 Archetypes ({formatLabel($formatStore)})</h2>
+							<p class="muted">
+								Map newly seen MTGTop8 archetype labels to existing canonical Lattice slugs.
+							</p>
+						</div>
+						<button type="button" class="btn-sec" on:click={refreshArchetypes}>
+							Refresh {formatLabel($formatStore)}
+						</button>
+					</div>
+
+					{#if unmapped.length === 0}
+						<p class="muted">
+							No unmapped archetypes awaiting review for {formatLabel($formatStore)}.
+						</p>
+					{:else}
+						<div class="table-wrap">
+							<table>
+								<thead>
+									<tr>
+										<th>Raw MTGTop8 Name</th>
+										<th>Meta Share</th>
+										<th>Macro</th>
+										<th>Map to Canonical</th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody>
+									{#each unmapped as u (u.row_key)}
+										<tr>
+											<td><strong>{u.raw_name}</strong></td>
+											<td class="mono">{u.meta_share_pct}%</td>
+											<td>{u.macro_archetype}</td>
+											<td>
+												<select bind:value={targetSelection[u.row_key]}>
+													{#each canonical as a (a.slug)}
+														<option value={a.slug}>{a.canonical_name}</option>
+													{/each}
+												</select>
+											</td>
+											<td>
+												<button type="button" class="btn-pri sm" on:click={() => handleMap(u)}>
+													Map ->
+												</button>
+											</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					{/if}
+				</section>
+
+				<section class="surface-card panel-box">
+					<h2>Canonical Archetypes ({canonical.length})</h2>
+					<div class="canon-grid">
+						{#each canonical as c (c.slug)}
+							<div class="canon-pill">
+								<span class="c-name">{c.canonical_name}</span>
+								<span class="c-meta mono">{c.macro_archetype} · {c.aliases.length} aliases</span>
+							</div>
 						{/each}
-					</tbody>
-				</table>
-			{/if}
-		</section>
+					</div>
+				</section>
+			</div>
+		{:else if activeTab === 'banner'}
+			<div class="tab-panel">
+				<section class="surface-card panel-box banner-editor">
+					<div class="panel-header">
+						<div>
+							<h2>Site Announcement Banner</h2>
+							<p class="muted">
+								Display a dismissible site-wide notice above Lattice content for scheduled
+								maintenance, metagame updates, or release notes.
+							</p>
+						</div>
+					</div>
+
+					<div class="oauth-note" role="note">
+						<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+						<span>
+							Lattice shares the OAuth-only <strong>City of Traitors</strong> Discord application (without
+							a Discord bot token), so announcements appear as web banners rather than Discord DM broadcasts.
+						</span>
+					</div>
+
+					<div class="field-group">
+						<label for="banner-message">Announcement Message (max 500 characters)</label>
+						<textarea
+							id="banner-message"
+							rows="3"
+							maxlength="500"
+							bind:value={bannerMessage}
+							placeholder="e.g., Premodern & Legacy metagame snapshots refreshed from latest MTGTop8 events."
+						></textarea>
+						<div class="char-count mono">{bannerMessage.length} / 500</div>
+					</div>
+
+					<div class="editor-controls">
+						<div class="type-picker" role="group" aria-label="Banner severity">
+							<span class="ctrl-label">Banner Style</span>
+							<div class="type-pills">
+								<button
+									type="button"
+									class="type-pill info"
+									class:active={bannerType === 'info'}
+									on:click={() => (bannerType = 'info')}
+								>
+									<i class="fa-solid fa-circle-info" aria-hidden="true"></i> Info
+								</button>
+								<button
+									type="button"
+									class="type-pill warning"
+									class:active={bannerType === 'warning'}
+									on:click={() => (bannerType = 'warning')}
+								>
+									<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Warning
+								</button>
+								<button
+									type="button"
+									class="type-pill error"
+									class:active={bannerType === 'error'}
+									on:click={() => (bannerType = 'error')}
+								>
+									<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Alert
+								</button>
+							</div>
+						</div>
+
+						<label class="enable-toggle">
+							<input type="checkbox" bind:checked={bannerEnabled} />
+							<span>Banner Enabled ({bannerEnabled ? 'Visible on site' : 'Hidden'})</span>
+						</label>
+					</div>
+
+					{#if bannerMessage.trim()}
+						<div class="preview-block">
+							<span class="ctrl-label">Live Preview</span>
+							<div class="preview-banner preview-{bannerType}">
+								<i
+									class={`fa-solid ${
+										bannerType === 'error'
+											? 'fa-circle-exclamation'
+											: bannerType === 'warning'
+												? 'fa-triangle-exclamation'
+												: 'fa-circle-info'
+									}`}
+									aria-hidden="true"
+								></i>
+								<span>{bannerMessage}</span>
+							</div>
+						</div>
+					{/if}
+
+					<div class="editor-actions">
+						<button
+							type="button"
+							class="btn-pri"
+							disabled={savingBanner}
+							on:click={handleSaveBanner}
+						>
+							<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+							{savingBanner ? 'Saving...' : 'Save Banner'}
+						</button>
+						<button
+							type="button"
+							class="btn-sec"
+							disabled={savingBanner}
+							on:click={handleClearBanner}
+						>
+							Disable &amp; Clear
+						</button>
+					</div>
+				</section>
+			</div>
+		{/if}
 	{/if}
 </div>
 
 <style>
-	.page-focused {
-		max-width: 920px;
+	.page-wide {
+		max-width: 1540px;
 		margin: 0 auto;
-		padding: 1.25rem 1rem 0;
+		padding: 1.35rem 1.25rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1.15rem;
 	}
+
 	.page-header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.page-header h1 {
+		margin: 0;
+		font-size: 1.45rem;
+	}
+
+	.page-sub {
+		margin: 0.25rem 0 0;
+		font-size: 0.88rem;
+		color: var(--color-text-secondary);
+	}
+
+	.gate-card {
+		padding: 1.5rem;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.85rem;
+	}
+
+	.gate-card p {
+		margin: 0;
+		color: var(--color-text-secondary);
+	}
+
+	.admin-tabs {
+		display: flex;
+		gap: 0.35rem;
+		border-bottom: 1px solid var(--color-border);
+		overflow-x: auto;
+	}
+
+	.tab-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.65rem 1rem;
+		border: none;
+		border-bottom: 2px solid transparent;
+		background: transparent;
+		color: var(--color-text-secondary);
+		font-size: 0.9rem;
+		font-weight: 500;
+		cursor: pointer;
+		white-space: nowrap;
+		transition:
+			color var(--transition-fast),
+			border-color var(--transition-fast);
+	}
+
+	.tab-btn:hover {
+		color: var(--color-text-primary);
+	}
+
+	.tab-btn.active {
+		color: var(--color-primary);
+		border-bottom-color: var(--color-primary);
+		font-weight: 600;
+	}
+
+	.tab-badge {
+		padding: 0.1rem 0.45rem;
+		border-radius: var(--radius-full);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		font-size: 0.72rem;
+	}
+
+	.tab-badge.warn {
+		background: var(--color-warning-bg);
+		border-color: var(--color-warning);
+		color: var(--color-warning);
+	}
+
+	.tab-dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--color-success);
+	}
+
+	.tab-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 1.1rem;
+	}
+
+	.stats-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: 0.85rem;
+	}
+
+	.stat-card {
+		padding: 1rem 1.1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.stat-label {
+		font-size: 0.76rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--color-text-muted);
+	}
+
+	.stat-value {
+		font-size: 1.5rem;
+		font-weight: 700;
+		color: var(--color-text-primary);
+	}
+
+	.stat-sub {
+		font-size: 0.76rem;
+		color: var(--color-text-secondary);
+	}
+
+	.panel-box {
+		padding: 1.15rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+
+	.panel-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
+		gap: 0.9rem;
 		flex-wrap: wrap;
-		margin-bottom: 0.85rem;
 	}
-	h1 {
+
+	.panel-box h2 {
 		margin: 0;
-		font-size: 1.35rem;
-		font-weight: 700;
+		font-size: 1.05rem;
 	}
-	.page-sub {
-		margin: 0.2rem 0 0;
+
+	.muted {
+		margin: 0.15rem 0 0;
 		font-size: 0.84rem;
 		color: var(--color-text-secondary);
 	}
-	.card {
-		padding: 1rem;
+
+	.sync-actions {
+		display: flex;
+		gap: 0.5rem;
+		flex-wrap: wrap;
 	}
-	.card h2 {
-		margin: 0 0 0.75rem;
-		font-size: 1rem;
+
+	.filter-bar {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		flex-wrap: wrap;
 	}
-	.adm-table {
+
+	.search-wrap {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0 0.7rem;
+		height: 36px;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-muted);
+	}
+
+	.search-wrap input {
+		border: none;
+		background: transparent;
+		color: var(--color-text-primary);
+		font-size: 0.85rem;
+		outline: none;
+		width: 210px;
+	}
+
+	.filter-bar select,
+	td select {
+		height: 36px;
+		padding: 0 0.6rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
+		font-size: 0.84rem;
+	}
+
+	.table-wrap {
+		overflow-x: auto;
+	}
+
+	table {
 		width: 100%;
 		border-collapse: collapse;
 		font-size: 0.85rem;
 	}
-	th,
-	td {
-		padding: 0.55rem;
-		border-bottom: 1px solid var(--color-border-light);
-		text-align: left;
-	}
+
 	th {
-		font-size: 0.72rem;
+		text-align: left;
+		padding: 0.55rem 0.6rem;
+		color: var(--color-text-muted);
+		font-size: 0.74rem;
 		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	td {
+		padding: 0.6rem;
+		border-bottom: 1px solid var(--color-border-light);
+		vertical-align: middle;
+	}
+
+	.user-cell {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.row-avatar,
+	.row-avatar-fallback {
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		flex-shrink: 0;
+	}
+
+	.row-avatar {
+		object-fit: cover;
+		border: 1px solid var(--color-border);
+	}
+
+	.row-avatar-fallback {
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: 700;
+		font-size: 0.8rem;
+	}
+
+	.row-name {
+		font-weight: 600;
+		color: var(--color-text-primary);
+	}
+
+	.row-id {
+		font-size: 0.72rem;
 		color: var(--color-text-muted);
 	}
-	.raw-name {
+
+	.role-badge {
+		display: inline-block;
+		padding: 0.14rem 0.5rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		font-size: 0.74rem;
 		font-weight: 600;
 	}
-	.meta-sub {
-		font-size: 0.74rem;
-		color: var(--color-text-muted);
+
+	.role-badge.admin {
+		background: var(--color-etherium-bg);
+		border-color: var(--color-etherium-border);
+		color: var(--color-etherium);
 	}
-	.sel {
-		height: 34px;
-		width: 100%;
-		padding: 0 0.55rem;
+
+	.muted-cell {
+		color: var(--color-text-secondary);
+		font-size: 0.78rem;
+	}
+
+	.canon-grid {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+	}
+
+	.canon-pill {
+		padding: 0.35rem 0.65rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.8rem;
 	}
-	.btn-pri,
-	.btn-sec {
-		height: 34px;
-		padding: 0 0.8rem;
+
+	.c-name {
+		font-weight: 600;
+	}
+
+	.c-meta {
+		font-size: 0.72rem;
+		color: var(--color-text-muted);
+	}
+
+	.oauth-note {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.65rem;
+		padding: 0.75rem 0.9rem;
 		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-etherium-border);
+		background: var(--color-etherium-bg);
+		font-size: 0.84rem;
+		color: var(--color-text-primary);
+	}
+
+	.oauth-note i {
+		color: var(--color-etherium);
+		margin-top: 0.15rem;
+	}
+
+	.field-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.field-group label,
+	.ctrl-label {
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--color-text-secondary);
+	}
+
+	.field-group textarea {
+		width: 100%;
+		padding: 0.65rem 0.75rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
+		font: inherit;
+		resize: vertical;
+	}
+
+	.char-count {
+		font-size: 0.72rem;
+		color: var(--color-text-muted);
+		text-align: right;
+	}
+
+	.editor-controls {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.type-picker {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.type-pills {
+		display: flex;
+		gap: 0.4rem;
+	}
+
+	.type-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.4rem 0.75rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
 		font-size: 0.82rem;
 		font-weight: 600;
 		cursor: pointer;
 	}
+
+	.type-pill.info.active {
+		background: var(--color-etherium-bg);
+		border-color: var(--color-etherium-border);
+		color: var(--color-etherium);
+	}
+
+	.type-pill.warning.active {
+		background: var(--color-warning-bg);
+		border-color: var(--color-warning);
+		color: var(--color-warning);
+	}
+
+	.type-pill.error.active {
+		background: var(--color-error-bg);
+		border-color: var(--color-error);
+		color: var(--color-error);
+	}
+
+	.enable-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.86rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.preview-block {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.preview-banner {
+		padding: 0.7rem 0.9rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid;
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		font-size: 0.86rem;
+		font-weight: 500;
+	}
+
+	.preview-info {
+		background: var(--color-etherium-bg);
+		border-color: var(--color-etherium-border);
+	}
+
+	.preview-warning {
+		background: var(--color-warning-bg);
+		border-color: var(--color-warning);
+	}
+
+	.preview-error {
+		background: var(--color-error-bg);
+		border-color: var(--color-error);
+	}
+
+	.editor-actions {
+		display: flex;
+		gap: 0.6rem;
+		flex-wrap: wrap;
+	}
+
+	.btn-pri,
+	.btn-sec {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		height: 36px;
+		padding: 0 0.9rem;
+		border-radius: var(--radius-sm);
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+		text-decoration: none;
+	}
+
+	.btn-pri.sm {
+		height: 30px;
+		padding: 0 0.65rem;
+		font-size: 0.78rem;
+	}
+
 	.btn-pri {
 		border: 1px solid var(--color-primary);
 		background: var(--color-primary);
 		color: var(--color-text-on-primary);
 	}
+
+	.btn-pri:hover:not(:disabled) {
+		background: var(--color-primary-dark);
+	}
+
 	.btn-sec {
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
 	}
-	.muted {
-		margin: 0;
-		font-size: 0.84rem;
-		color: var(--color-text-muted);
+
+	.btn-sec:hover:not(:disabled) {
+		background: var(--color-bg-hover);
+		border-color: var(--color-border-hover);
+	}
+
+	.btn-pri:disabled,
+	.btn-sec:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
 	}
 </style>

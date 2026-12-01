@@ -253,3 +253,44 @@ export interface UnmappedArchetype {
 	last_seen_utc: string;
 	status: string;
 }
+
+export type BannerType = 'info' | 'warning' | 'error';
+
+export interface BannerData {
+	message: string;
+	type: BannerType;
+	enabled: boolean;
+	updated_utc: string | null;
+}
+
+export interface AdminOverviewStats {
+	total_users: number;
+	total_matches: number;
+	matches_by_format: Record<string, number>;
+	total_decklists: number;
+	active_tokens: number;
+	scraped_decklists: number;
+	unmapped_pending: number;
+	queue_depth: number;
+	poison_depth: number;
+	last_meta_sync_utc: string | null;
+}
+
+export interface AdminUserSummary {
+	user_id: string;
+	display_name: string;
+	avatar_url: string;
+	role: 'admin' | 'user' | string;
+	is_admin: boolean;
+	default_format: FormatId | string;
+	match_count: number;
+	decklist_count: number;
+	active_token_count: number;
+	created_utc: string | null;
+	last_login_utc: string | null;
+}
+
+export interface AdminOverviewResponse {
+	stats: AdminOverviewStats;
+	users: AdminUserSummary[];
+}

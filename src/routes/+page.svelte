@@ -1,13 +1,25 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { deleteMatch, fetchDecklists, fetchMatchupDiagnosis, fetchMatrix, getLoginUrl } from '$lib/api';
+	import {
+		deleteMatch,
+		fetchDecklists,
+		fetchMatchupDiagnosis,
+		fetchMatrix,
+		getLoginUrl
+	} from '$lib/api';
 	import KpiStrip from '$lib/components/matrix/KpiStrip.svelte';
 	import MatchupDrawer from '$lib/components/matrix/MatchupDrawer.svelte';
 	import MatrixMobileCards from '$lib/components/matrix/MatrixMobileCards.svelte';
 	import MatrixTable from '$lib/components/matrix/MatrixTable.svelte';
 	import MatrixToolbar from '$lib/components/matrix/MatrixToolbar.svelte';
 	import { projectOptimisticMatrix } from '$lib/offline/outbox';
-	import { formatStore, openQuickLogModal, outboxStore, pushToast } from '$lib/stores/app';
+	import {
+		formatLabel,
+		formatStore,
+		openQuickLogModal,
+		outboxStore,
+		pushToast
+	} from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
 	import type {
 		MacroArchetype,
@@ -63,7 +75,14 @@
 		return () => window.removeEventListener('lattice:match-saved', onSaved);
 	});
 
-	$: if ($isAuthenticatedStore && $formatStore && viewMode && macroFilter && windowFilter !== undefined && smoothed !== undefined) {
+	$: if (
+		$isAuthenticatedStore &&
+		$formatStore &&
+		viewMode &&
+		macroFilter &&
+		windowFilter !== undefined &&
+		smoothed !== undefined
+	) {
 		loadMatrix();
 	}
 
@@ -135,9 +154,9 @@
 		<section class="surface-card welcome-card">
 			<h1>Matchup Matrix</h1>
 			<p class="welcome-sub">
-				Competitive Magic: The Gathering matchup telemetry, field-weighted performance
-				(<span class="mono">P_field</span>), and decklist package deltas for Premodern and
-				Legacy.
+				Competitive Magic: The Gathering matchup telemetry, field-weighted performance (<span
+					class="mono">P_field</span
+				>), and decklist package deltas for Premodern and Legacy.
 			</p>
 			<div class="welcome-actions">
 				<a href={getLoginUrl('/')} class="btn-primary">
@@ -152,8 +171,8 @@
 			<div>
 				<h1>Matchup Matrix</h1>
 				<p class="page-sub">
-					{$formatStore.toUpperCase()} field-weighted telemetry · Click any cell to inspect
-					play/draw & card splits
+					{formatLabel($formatStore)} field-weighted telemetry · Click any cell to inspect play/draw &
+					card splits
 				</p>
 			</div>
 		</header>
@@ -184,15 +203,11 @@
 				/>
 			</div>
 			<div class="mobile-matrix">
-				<MatrixMobileCards
-					matrix={projectedMatrix}
-					{viewMode}
-					onSelectCell={handleSelectCell}
-				/>
+				<MatrixMobileCards matrix={projectedMatrix} {viewMode} onSelectCell={handleSelectCell} />
 			</div>
 		{:else}
 			<div class="surface-card empty-card">
-				<p>No matches logged for {$formatStore.toUpperCase()} yet.</p>
+				<p>No matches logged for {formatLabel($formatStore)} yet.</p>
 				<button type="button" class="btn-primary" on:click={() => openQuickLogModal()}>
 					Log Your First Match
 				</button>

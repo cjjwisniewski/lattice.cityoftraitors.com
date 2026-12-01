@@ -183,10 +183,9 @@ export async function updateMatch(
 }
 
 export async function deleteMatch(matchId: string): Promise<{ deleted: boolean }> {
-	return apiFetch<{ deleted: boolean }>(
-		`/api/matches?match_id=${encodeURIComponent(matchId)}`,
-		{ method: 'DELETE' }
-	);
+	return apiFetch<{ deleted: boolean }>(`/api/matches?match_id=${encodeURIComponent(matchId)}`, {
+		method: 'DELETE'
+	});
 }
 
 export async function fetchDecklists(format?: FormatId): Promise<{ decklists: PilotDecklist[] }> {
@@ -248,10 +247,9 @@ export async function createApiToken(label: string): Promise<{
 }
 
 export async function revokeApiToken(tokenId: string): Promise<{ revoked: boolean }> {
-	return apiFetch<{ revoked: boolean }>(
-		`/api/tokens?token_id=${encodeURIComponent(tokenId)}`,
-		{ method: 'DELETE' }
-	);
+	return apiFetch<{ revoked: boolean }>(`/api/tokens?token_id=${encodeURIComponent(tokenId)}`, {
+		method: 'DELETE'
+	});
 }
 
 export async function fetchAdminArchetypes(format?: FormatId): Promise<{
@@ -279,11 +277,30 @@ export async function mapAdminAlias(payload: {
 	});
 }
 
-export async function triggerAdminMetaSync(
-	formats: FormatId[]
-): Promise<Record<string, unknown>> {
+export async function triggerAdminMetaSync(formats: FormatId[]): Promise<Record<string, unknown>> {
 	return apiFetch('/api/admin/sync-meta', {
 		method: 'POST',
 		body: JSON.stringify({ formats, timeframes: ['last_2_months'] })
 	});
+}
+
+export async function fetchBanner(): Promise<import('./types/lattice').BannerData> {
+	return apiFetch('/api/banner');
+}
+
+export async function updateAdminBanner(payload: {
+	message: string;
+	type: import('./types/lattice').BannerType;
+	enabled: boolean;
+}): Promise<import('./types/lattice').BannerData> {
+	return apiFetch('/api/admin/banner', {
+		method: 'POST',
+		body: JSON.stringify(payload)
+	});
+}
+
+export async function fetchAdminOverview(): Promise<
+	import('./types/lattice').AdminOverviewResponse
+> {
+	return apiFetch('/api/admin/overview');
 }

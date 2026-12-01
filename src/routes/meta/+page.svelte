@@ -3,7 +3,7 @@
 	import MacroDistributionBar from '$lib/components/meta/MacroDistributionBar.svelte';
 	import MetaArchetypeTable from '$lib/components/meta/MetaArchetypeTable.svelte';
 	import { DEMO_METAGAME } from '$lib/data/demoData';
-	import { formatStore } from '$lib/stores/app';
+	import { formatLabel, formatStore } from '$lib/stores/app';
 	import type { MacroArchetype, MetagameSnapshot } from '$lib/types/lattice';
 
 	let timeframe: 'last_2_weeks' | 'last_2_months' | 'major_events' = 'last_2_months';
@@ -35,10 +35,9 @@
 
 <div class="page-wide">
 	<header class="page-header">
-		<h1>Metagame Explorer ({$formatStore.toUpperCase()})</h1>
+		<h1>Metagame Explorer ({formatLabel($formatStore)})</h1>
 		<p class="page-sub">
-			MTGTop8 archetype prevalence and staple inclusion rates · Click any row to view staple
-			cards
+			MTGTop8 archetype prevalence and staple inclusion rates · Click any row to view staple cards
 		</p>
 	</header>
 
@@ -84,7 +83,9 @@
 		</div>
 
 		{#if snapshot?.scraped_utc}
-			<span class="mono ts-note">Updated {snapshot.scraped_utc.slice(0, 16).replace('T', ' ')} UTC</span>
+			<span class="mono ts-note"
+				>Updated {snapshot.scraped_utc.slice(0, 16).replace('T', ' ')} UTC</span
+			>
 		{/if}
 	</div>
 

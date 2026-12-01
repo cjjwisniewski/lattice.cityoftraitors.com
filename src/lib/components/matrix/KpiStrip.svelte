@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatLabel } from '$lib/stores/app';
 	import type { FieldPerformanceSummary, FormatId } from '$lib/types/lattice';
 	import { formatPct } from '$lib/utils/metrics';
 
@@ -44,7 +45,7 @@
 				style="width: {Math.min(100, Math.max(0, summary.field_coverage_pct))}%"
 			></div>
 		</div>
-		<div class="kpi-sub">of {format.toUpperCase()} MTGTop8 meta</div>
+		<div class="kpi-sub">of {formatLabel(format)} MTGTop8 meta</div>
 	</article>
 
 	<article class="kpi-card surface-card">

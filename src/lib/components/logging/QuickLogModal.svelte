@@ -1,6 +1,11 @@
 <script lang="ts">
 	import QuickLogForm from '$lib/components/logging/QuickLogForm.svelte';
-	import { closeQuickLogModal, formatStore, quickLogModalStore } from '$lib/stores/app';
+	import {
+		closeQuickLogModal,
+		formatLabel,
+		formatStore,
+		quickLogModalStore
+	} from '$lib/stores/app';
 
 	function handleKeydown(e: KeyboardEvent) {
 		if ($quickLogModalStore.open && e.key === 'Escape') {
@@ -17,7 +22,7 @@
 		<div class="modal-head">
 			<div class="head-left">
 				<h2 class="modal-title">Log Match</h2>
-				<span class="fmt-tag mono">{$formatStore.toUpperCase()}</span>
+				<span class="fmt-tag mono">{formatLabel($formatStore)}</span>
 			</div>
 			<button
 				type="button"

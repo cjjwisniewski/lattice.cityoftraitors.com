@@ -3,9 +3,10 @@
 	import { page } from '$app/stores';
 	import { getLoginUrl, logoutSession } from '$lib/api';
 	import Logo from '$lib/components/brand/Logo.svelte';
-	import OutboxPopover from '$lib/components/layout/OutboxPopover.svelte';
 	import ThemeToggle from '$lib/components/layout/ThemeToggle.svelte';
 	import {
+		demoModeStore,
+		exitDemoMode,
 		formatStore,
 		onlineStore,
 		openQuickLogModal,
@@ -15,178 +16,239 @@
 	import { isAuthenticatedStore, userStore } from '$lib/stores/auth';
 	import type { ActiveFormatId } from '$lib/types/lattice';
 
-	let outboxOpen = false;
-	let menuOpen = false;
+	let dropdownOpen = false;
+	let mobileMenuOpen = false;
 
 	$: pathname = $page.url.pathname;
-	$: isDemo = pathname.startsWith('/demo');
+	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
+	$: hasSessionOrDemo = $isAuthenticatedStore || inDemo;
+	$: displayName = $isAuthenticatedStore ? $userStore?.display_name || 'Pilot' : 'Demo Pilot';
+	$: initial = displayName.charAt(0).toUpperCase();
 
-	function setFormat(fmt: ActiveFormatId) {
-		formatStore.set(fmt);
+	function setFormat(next: ActiveFormatId): void {
+		formatStore.set(next);
 	}
 
-	function handleQuickLog() {
-		if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-			goto('/log');
-			return;
+	function toggleDropdown(event: MouseEvent): void {
+		event.stopPropagation();
+		dropdownOpen = !dropdownOpen;
+	}
+
+	function closeMenu(): void {
+		dropdownOpen = false;
+		mobileMenuOpen = false;
+	}
+
+	function handleWindowClick(): void {
+		if (dropdownOpen) dropdownOpen = false;
+	}
+
+	function handleWindowKeydown(e: KeyboardEvent): void {
+		if (e.key === 'Escape') {
+			dropdownOpen = false;
+			mobileMenuOpen = false;
 		}
-		openQuickLogModal({ isDemo });
 	}
 
-	async function handleLogout() {
-		menuOpen = false;
+	function handleLogMatch(): void {
+		closeMenu();
+		openQuickLogModal({ isDemo: inDemo });
+	}
+
+	async function handleLogout(): Promise<void> {
+		closeMenu();
 		await logoutSession();
-		goto('/login');
+		goto('/');
+	}
+
+	function handleExitDemo(): void {
+		closeMenu();
+		exitDemoMode();
+		if (pathname.startsWith('/demo')) {
+			goto('/');
+		}
 	}
 </script>
 
-<nav class="navbar" aria-label="Primary navigation">
-	<div class="nav-inner">
+<svelte:window on:click={handleWindowClick} on:keydown={handleWindowKeydown} />
+
+<nav class="navbar">
+	<div class="nav-content">
 		<div class="nav-left">
-			<a href="/" class="brand-link" aria-label="Lattice home">
-				<span class="brand-icon">
-					<Logo size="1.75rem" />
-				</span>
+			<a href={inDemo ? '/demo' : '/'} class="nav-brand" on:click={closeMenu}>
+				<Logo size="32px" />
 				<span class="brand-name">Lattice</span>
 			</a>
 
 			<div class="format-switch" role="group" aria-label="Format selector">
 				<button
 					type="button"
-					class="fmt-btn mono"
+					class="fmt-btn"
 					class:active={$formatStore === 'premodern'}
 					on:click={() => setFormat('premodern')}
 				>
-					PREM
+					Premodern
 				</button>
 				<button
 					type="button"
-					class="fmt-btn mono"
+					class="fmt-btn"
 					class:active={$formatStore === 'legacy'}
 					on:click={() => setFormat('legacy')}
 				>
-					LE
+					Legacy
 				</button>
 			</div>
 		</div>
 
-		<div class="nav-center">
-			<a
-				href={isDemo ? '/demo' : '/'}
-				class="nav-link"
-				class:active={pathname === '/' || pathname === '/demo'}
-				aria-current={pathname === '/' || pathname === '/demo' ? 'page' : undefined}
-			>
-				<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
-				<span class="nav-label">Matrix</span>
-			</a>
-			<a
-				href="/decks"
-				class="nav-link"
-				class:active={pathname.startsWith('/decks')}
-				aria-current={pathname.startsWith('/decks') ? 'page' : undefined}
-			>
-				<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-				<span class="nav-label">Decks</span>
-			</a>
-			<a
-				href="/meta"
-				class="nav-link"
-				class:active={pathname.startsWith('/meta')}
-				aria-current={pathname.startsWith('/meta') ? 'page' : undefined}
-			>
-				<i class="fa-solid fa-chart-bar" aria-hidden="true"></i>
-				<span class="nav-label">Metagame</span>
-			</a>
-		</div>
+		<button
+			type="button"
+			class="mobile-toggle"
+			on:click={() => (mobileMenuOpen = !mobileMenuOpen)}
+			aria-label="Toggle navigation menu"
+			aria-expanded={mobileMenuOpen}
+		>
+			<i class={mobileMenuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'} aria-hidden="true"></i>
+		</button>
 
-		<div class="nav-right">
-			{#if !$onlineStore || $outboxStore.length > 0 || $syncingOutboxStore}
-				<div class="outbox-wrap">
+		<div class="nav-right" class:mobile-open={mobileMenuOpen}>
+			<div class="nav-links">
+				<a
+					href={inDemo ? '/demo' : '/'}
+					class="nav-link"
+					class:active={inDemo ? pathname.startsWith('/demo') : pathname === '/'}
+					on:click={closeMenu}
+				>
+					<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+					<span>Matrix</span>
+				</a>
+				<a
+					href="/decks"
+					class="nav-link"
+					class:active={pathname.startsWith('/decks')}
+					on:click={closeMenu}
+				>
+					<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+					<span>Decks</span>
+				</a>
+				<a
+					href="/meta"
+					class="nav-link"
+					class:active={pathname.startsWith('/meta')}
+					on:click={closeMenu}
+				>
+					<i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+					<span>Metagame</span>
+				</a>
+			</div>
+
+			{#if !$onlineStore || $outboxStore.length > 0}
+				<span
+					class="outbox-badge mono"
+					class:offline={!$onlineStore}
+					title={!$onlineStore
+						? 'Offline mode — matches queue locally'
+						: `${$outboxStore.length} queued matches pending sync`}
+				>
+					{#if !$onlineStore}
+						<i class="fa-solid fa-wifi" aria-hidden="true"></i> Offline
+					{:else if $syncingOutboxStore}
+						<i class="fa-solid fa-rotate fa-spin" aria-hidden="true"></i> Syncing
+					{:else}
+						{$outboxStore.length} queued
+					{/if}
+				</span>
+			{/if}
+
+			{#if hasSessionOrDemo}
+				<button type="button" class="log-btn" on:click={handleLogMatch}>
+					<i class="fa-solid fa-plus" aria-hidden="true"></i>
+					<span>Log Match</span>
+				</button>
+
+				<div class="user-dropdown">
 					<button
 						type="button"
-						class="status-badge mono"
-						class:warning={!$onlineStore || $outboxStore.length > 0}
-						class:syncing={$syncingOutboxStore}
-						on:click={() => (outboxOpen = !outboxOpen)}
+						class="user-button"
+						on:click={toggleDropdown}
+						aria-expanded={dropdownOpen}
+						aria-haspopup="menu"
 					>
+						{#if $isAuthenticatedStore && $userStore?.avatar_url}
+							<img src={$userStore.avatar_url} alt={displayName} class="user-avatar" />
+						{:else}
+							<span class="avatar-placeholder">{initial}</span>
+						{/if}
+						<span class="user-name">{displayName}</span>
 						<i
-							class={$syncingOutboxStore ? 'fa-solid fa-cloud-arrow-up' : 'fa-solid fa-wifi'}
+							class="fa-solid fa-chevron-down chevron"
+							class:rotated={dropdownOpen}
 							aria-hidden="true"
 						></i>
-						{#if $syncingOutboxStore}
-							<span>Syncing {$outboxStore.length}…</span>
-						{:else if !$onlineStore && $outboxStore.length > 0}
-							<span>Offline · {$outboxStore.length} Queued</span>
-						{:else if !$onlineStore}
-							<span>Offline</span>
-						{:else}
-							<span>{$outboxStore.length} Queued</span>
-						{/if}
-					</button>
-					{#if outboxOpen}
-						<OutboxPopover onClose={() => (outboxOpen = false)} />
-					{/if}
-				</div>
-			{/if}
-
-			{#if $isAuthenticatedStore || isDemo}
-				<button type="button" class="cta-btn" on:click={handleQuickLog} title="Log Match">
-					<i class="fa-solid fa-plus" aria-hidden="true"></i>
-					<span class="cta-label">Log Match</span>
-				</button>
-			{/if}
-
-			<ThemeToggle />
-
-			{#if $isAuthenticatedStore && $userStore}
-				<div class="user-wrap">
-					<button
-						type="button"
-						class="user-btn"
-						on:click={() => (menuOpen = !menuOpen)}
-						aria-expanded={menuOpen}
-						aria-label="Account menu"
-					>
-						{#if $userStore.avatar_url}
-							<img src={$userStore.avatar_url} alt="" class="avatar" />
-						{:else}
-							<i class="fa-solid fa-user" aria-hidden="true"></i>
-						{/if}
 					</button>
 
-					{#if menuOpen}
-						<div class="user-menu surface-card" role="menu">
-							<div class="menu-head">
-								<span class="menu-name">{$userStore.display_name}</span>
-								<span class="menu-role mono">{$userStore.role}</span>
-							</div>
-							<a href="/account" class="menu-item" on:click={() => (menuOpen = false)}>
-								<i class="fa-solid fa-key" aria-hidden="true"></i>
-								<span>Account & MCP</span>
-							</a>
-							<a href="/log" class="menu-item" on:click={() => (menuOpen = false)}>
-								<i class="fa-solid fa-plus" aria-hidden="true"></i>
-								<span>Tournament Logger</span>
-							</a>
-							{#if $userStore.is_admin}
-								<a href="/admin" class="menu-item" on:click={() => (menuOpen = false)}>
-									<i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-									<span>Admin</span>
+					{#if dropdownOpen}
+						<div class="dropdown-menu" role="menu">
+							{#if $isAuthenticatedStore}
+								<a href="/account" class="dropdown-item" role="menuitem" on:click={closeMenu}>
+									<i class="fa-solid fa-user-gear" aria-hidden="true"></i>
+									<span>Account</span>
 								</a>
+								{#if $userStore?.is_admin}
+									<a href="/admin" class="dropdown-item" role="menuitem" on:click={closeMenu}>
+										<i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+										<span>Admin</span>
+									</a>
+								{/if}
+								<button
+									type="button"
+									class="dropdown-item danger"
+									role="menuitem"
+									on:click={handleLogout}
+								>
+									<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+									<span>Logout</span>
+								</button>
+							{:else}
+								<a
+									href={getLoginUrl(pathname)}
+									class="dropdown-item"
+									role="menuitem"
+									on:click={closeMenu}
+								>
+									<i class="fa-brands fa-discord" aria-hidden="true"></i>
+									<span>Sign In with Discord</span>
+								</a>
+								<button
+									type="button"
+									class="dropdown-item danger"
+									role="menuitem"
+									on:click={handleExitDemo}
+								>
+									<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+									<span>Exit Demo</span>
+								</button>
 							{/if}
-							<button type="button" class="menu-item danger" on:click={handleLogout}>
-								<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-								<span>Sign out</span>
-							</button>
+							<div class="dropdown-divider"></div>
+							<div class="dropdown-theme" role="presentation" on:click|stopPropagation>
+								<span class="theme-heading">Theme</span>
+								<ThemeToggle />
+							</div>
 						</div>
 					{/if}
 				</div>
 			{:else}
-				<a href={getLoginUrl(pathname)} class="signin-link">
-					<i class="fa-brands fa-discord" aria-hidden="true"></i>
-					<span class="nav-label">Sign in</span>
-				</a>
+				<div class="logged-out-controls">
+					<ThemeToggle />
+					<a
+						href="/demo"
+						class="demo-link"
+						class:active={pathname.startsWith('/demo')}
+						on:click={closeMenu}
+					>
+						Try Demo
+					</a>
+					<a href={getLoginUrl(pathname)} class="login-link" on:click={closeMenu}> Login </a>
+				</div>
 			{/if}
 		</div>
 	</div>
@@ -196,237 +258,366 @@
 	.navbar {
 		position: sticky;
 		top: 0;
-		z-index: 1000;
-		height: var(--nav-height);
+		z-index: 90;
 		background: var(--color-bg-elevated);
-		border-top: 2px solid var(--color-primary);
 		border-bottom: 1px solid var(--color-border);
 	}
-	.nav-inner {
+
+	.nav-content {
 		max-width: 1540px;
-		height: 100%;
 		margin: 0 auto;
-		padding: 0 1rem;
+		min-height: var(--nav-height);
+		padding: 0 1.25rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
+		gap: 1rem;
 	}
-	.nav-left,
-	.nav-center,
-	.nav-right {
+
+	.nav-left {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.9rem;
+		flex-shrink: 0;
 	}
-	.brand-link {
-		display: inline-flex;
+
+	.nav-brand {
+		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		color: var(--color-text-primary);
+		gap: 0.65rem;
 		text-decoration: none;
-	}
-	.brand-icon {
-		color: var(--color-primary);
-		display: inline-flex;
-	}
-	.brand-name {
-		font-size: 1.05rem;
+		color: var(--color-text-primary);
 		font-weight: 700;
+		font-size: 1.15rem;
 		letter-spacing: -0.02em;
 	}
+
+	.nav-brand:hover {
+		color: var(--color-primary);
+		text-decoration: none;
+	}
+
 	.format-switch {
 		display: inline-flex;
-		border: 1px solid var(--color-border);
+		padding: 0.16rem;
 		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
-		padding: 2px;
-		height: 32px;
+		gap: 0.125rem;
 	}
+
 	.fmt-btn {
 		border: none;
 		background: transparent;
 		color: var(--color-text-secondary);
-		font-size: 0.74rem;
+		font-size: 0.78rem;
 		font-weight: 600;
-		padding: 0 0.5rem;
-		border-radius: var(--radius-xs);
+		padding: 0.28rem 0.65rem;
+		border-radius: calc(var(--radius-sm) - 2px);
 		cursor: pointer;
+		transition:
+			background-color var(--transition-fast),
+			color var(--transition-fast);
 	}
+
+	.fmt-btn:hover {
+		color: var(--color-text-primary);
+	}
+
 	.fmt-btn.active {
-		background: var(--color-bg-elevated);
-		color: var(--color-primary);
-		box-shadow: var(--shadow-sm);
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
-	.nav-link {
-		height: 34px;
-		padding: 0 0.7rem;
+
+	.mobile-toggle {
+		display: none;
+		background: transparent;
+		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		color: var(--color-text-secondary);
-		font-size: 0.875rem;
-		font-weight: 500;
+		width: 34px;
+		height: 34px;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+	}
+
+	.nav-right {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+	}
+
+	.nav-links {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	.nav-link {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.45rem;
+		gap: 0.42rem;
+		padding: 0.42rem 0.72rem;
+		border-radius: var(--radius-sm);
+		color: var(--color-text-secondary);
+		font-size: 0.88rem;
+		font-weight: 500;
 		text-decoration: none;
 		transition:
 			background-color var(--transition-fast),
 			color var(--transition-fast);
 	}
+
 	.nav-link:hover {
 		background: var(--color-bg-hover);
 		color: var(--color-text-primary);
 		text-decoration: none;
 	}
+
 	.nav-link.active {
-		background: var(--color-primary-alpha);
 		color: var(--color-primary);
+		background: var(--color-primary-alpha);
 		font-weight: 600;
 	}
-	.outbox-wrap,
-	.user-wrap {
-		position: relative;
-	}
-	.status-badge {
-		height: 30px;
-		padding: 0 0.6rem;
-		border-radius: var(--radius-xs);
-		font-size: 0.75rem;
-		font-weight: 600;
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-secondary);
+
+	.outbox-badge {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		cursor: pointer;
+		padding: 0.24rem 0.55rem;
+		border-radius: var(--radius-full);
+		border: 1px solid var(--color-etherium-border);
+		background: var(--color-etherium-bg);
+		color: var(--color-etherium);
+		font-size: 0.73rem;
+		font-weight: 600;
 	}
-	.status-badge.warning {
+
+	.outbox-badge.offline {
+		border-color: var(--color-warning);
 		background: var(--color-warning-bg);
-		border-color: var(--color-warning-border);
 		color: var(--color-warning);
 	}
-	.status-badge.syncing {
-		background: var(--color-primary-alpha);
-		border-color: var(--color-primary);
-		color: var(--color-primary);
-	}
-	.cta-btn {
-		height: 34px;
-		padding: 0 0.8rem;
+
+	.log-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.42rem 0.85rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-primary);
 		background: var(--color-primary);
 		color: var(--color-text-on-primary);
 		font-size: 0.85rem;
 		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
 		cursor: pointer;
+		transition: background-color var(--transition-fast);
 	}
-	.cta-btn:hover {
+
+	.log-btn:hover {
 		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
 	}
-	.user-btn {
-		height: 34px;
-		width: 34px;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		padding: 0;
-		overflow: hidden;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		cursor: pointer;
+
+	.user-dropdown {
+		position: relative;
 	}
-	.avatar {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.user-menu {
-		position: absolute;
-		top: calc(100% + 8px);
-		right: 0;
-		width: 210px;
-		padding: 0.4rem;
-		z-index: 1050;
-		box-shadow: var(--shadow-lg);
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-	}
-	.menu-head {
-		padding: 0.45rem 0.55rem;
-		border-bottom: 1px solid var(--color-border-light);
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 0.2rem;
-	}
-	.menu-name {
-		font-size: 0.84rem;
-		font-weight: 600;
-	}
-	.menu-role {
-		font-size: 0.68rem;
-		color: var(--color-text-muted);
-		text-transform: uppercase;
-	}
-	.menu-item {
+
+	.user-button {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 0.45rem 0.55rem;
-		border-radius: var(--radius-xs);
-		font-size: 0.83rem;
-		color: var(--color-text-primary);
+		padding: 0.32rem 0.68rem;
 		background: transparent;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		color: var(--color-text-primary);
+		cursor: pointer;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
+	}
+
+	.user-button:hover {
+		background: var(--color-bg-hover);
+		border-color: var(--color-border-hover);
+	}
+
+	.user-avatar {
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		object-fit: cover;
+		border: 1px solid var(--color-border);
+	}
+
+	.avatar-placeholder {
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: 600;
+		font-size: 0.82rem;
+	}
+
+	.user-name {
+		font-weight: 500;
+		font-size: 0.88rem;
+		max-width: 140px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.chevron {
+		font-size: 0.72rem;
+		color: var(--color-text-muted);
+		transition: transform var(--transition-fast);
+	}
+
+	.chevron.rotated {
+		transform: rotate(180deg);
+	}
+
+	.dropdown-menu {
+		position: absolute;
+		right: 0;
+		top: calc(100% + 0.45rem);
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-lg);
+		min-width: 196px;
+		padding: 0.4rem;
+		z-index: 120;
+	}
+
+	.dropdown-item {
+		width: 100%;
+		padding: 0.55rem 0.72rem;
 		border: none;
+		background: transparent;
+		color: var(--color-text-primary);
+		font-size: 0.86rem;
+		font-weight: 500;
 		text-align: left;
 		cursor: pointer;
-		text-decoration: none;
-	}
-	.menu-item:hover {
-		background: var(--color-bg-hover);
-		text-decoration: none;
-	}
-	.menu-item.danger {
-		color: var(--color-error);
-	}
-	.signin-link {
-		height: 34px;
-		padding: 0 0.75rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.84rem;
-		font-weight: 600;
-		display: inline-flex;
+		border-radius: var(--radius-xs);
+		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.55rem;
 		text-decoration: none;
+		transition:
+			background-color var(--transition-fast),
+			color var(--transition-fast);
 	}
-	.signin-link:hover {
+
+	.dropdown-item:hover {
 		background: var(--color-bg-hover);
 		text-decoration: none;
 	}
 
-	@media (max-width: 768px) {
-		.brand-name,
-		.nav-label,
-		.cta-label {
-			display: none;
+	.dropdown-item.danger {
+		color: var(--color-error);
+	}
+
+	.dropdown-item.danger:hover {
+		background: var(--color-error-bg);
+	}
+
+	.dropdown-divider {
+		height: 1px;
+		background: var(--color-border);
+		margin: 0.35rem 0;
+	}
+
+	.dropdown-theme {
+		padding: 0.45rem 0.6rem 0.35rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.theme-heading {
+		font-size: 0.72rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--color-text-muted);
+	}
+
+	.logged-out-controls {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+
+	.demo-link {
+		padding: 0.4rem 0.75rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-etherium-border);
+		background: var(--color-etherium-bg);
+		color: var(--color-etherium);
+		font-size: 0.84rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.demo-link:hover,
+	.demo-link.active {
+		filter: brightness(1.08);
+		text-decoration: none;
+	}
+
+	.login-link {
+		padding: 0.42rem 0.95rem;
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		border-radius: var(--radius-sm);
+		font-weight: 600;
+		font-size: 0.86rem;
+		text-decoration: none;
+		transition: background-color var(--transition-fast);
+	}
+
+	.login-link:hover {
+		background: var(--color-primary-dark);
+		text-decoration: none;
+	}
+
+	@media (max-width: 860px) {
+		.nav-content {
+			padding: 0.5rem 0.9rem;
+			flex-wrap: wrap;
 		}
-		.nav-link,
-		.cta-btn {
-			width: 34px;
-			padding: 0;
-			justify-content: center;
+		.mobile-toggle {
+			display: inline-flex;
+		}
+		.nav-right {
+			display: none;
+			width: 100%;
+			padding: 0.65rem 0 0.35rem;
+			border-top: 1px solid var(--color-border);
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0.55rem;
+		}
+		.nav-right.mobile-open {
+			display: flex;
+		}
+		.nav-links {
+			flex-direction: column;
+			align-items: stretch;
+		}
+		.user-name {
+			max-width: none;
+		}
+		.logged-out-controls {
+			justify-content: space-between;
 		}
 	}
 </style>

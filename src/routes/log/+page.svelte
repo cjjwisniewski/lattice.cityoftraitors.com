@@ -1,7 +1,7 @@
 <script lang="ts">
 	import QuickLogForm from '$lib/components/logging/QuickLogForm.svelte';
 	import { getLoginUrl } from '$lib/api';
-	import { formatStore } from '$lib/stores/app';
+	import { demoModeStore, formatLabel, formatStore } from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
 </script>
 
@@ -9,18 +9,20 @@
 	<header class="page-header">
 		<h1>Log Match</h1>
 		<p class="page-sub">
-			{$formatStore.toUpperCase()} tournament-floor logger · Offline-capable with automatic
-			sync
+			{formatLabel($formatStore)} tournament-floor logger · Offline-capable with automatic sync
 		</p>
 	</header>
 
-	{#if $authCheckedStore && !$isAuthenticatedStore}
+	{#if $authCheckedStore && !$isAuthenticatedStore && !$demoModeStore}
 		<div class="surface-card auth-box">
-			<p>Sign in with Discord to save matches to your telemetry ledger, or try the Demo.</p>
+			<p>Sign in with Discord to save matches to your telemetry ledger.</p>
 			<div class="auth-actions">
 				<a href={getLoginUrl('/log')} class="btn-primary">Continue with Discord</a>
-				<a href="/demo" class="btn-secondary">Open Demo</a>
 			</div>
+		</div>
+	{:else if $demoModeStore && !$isAuthenticatedStore}
+		<div class="surface-card form-card">
+			<QuickLogForm isDemo={true} />
 		</div>
 	{:else}
 		<div class="surface-card form-card">
@@ -62,8 +64,7 @@
 		gap: 0.6rem;
 		margin-top: 0.85rem;
 	}
-	.btn-primary,
-	.btn-secondary {
+	.btn-primary {
 		height: 36px;
 		padding: 0 0.9rem;
 		border-radius: var(--radius-sm);
@@ -72,15 +73,8 @@
 		display: inline-flex;
 		align-items: center;
 		text-decoration: none;
-	}
-	.btn-primary {
 		background: var(--color-primary);
 		color: var(--color-text-on-primary);
 		border: 1px solid var(--color-primary);
-	}
-	.btn-secondary {
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		border: 1px solid var(--color-border);
 	}
 </style>

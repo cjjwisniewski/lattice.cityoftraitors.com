@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatLabel } from '$lib/stores/app';
 	import type { MatchupDiagnosis } from '$lib/types/lattice';
 	import { formatPct } from '$lib/utils/metrics';
 
@@ -31,10 +32,11 @@
 			<div>
 				{#if diagnosis}
 					<h2 class="drawer-title">
-						{diagnosis.pilot_archetype.canonical_name} vs {diagnosis.opponent_archetype.canonical_name}
+						{diagnosis.pilot_archetype.canonical_name} vs {diagnosis.opponent_archetype
+							.canonical_name}
 					</h2>
 					<div class="drawer-sub mono">
-						{diagnosis.format.toUpperCase()} · {opponentMetaPct.toFixed(1)}% meta share
+						{formatLabel(diagnosis.format)} · {opponentMetaPct.toFixed(1)}% meta share
 					</div>
 				{:else}
 					<h2 class="drawer-title">Matchup Diagnostics</h2>
@@ -48,8 +50,7 @@
 						class="log-pairing-btn"
 						on:click={() =>
 							diagnosis &&
-							onQuickLog(diagnosis.pilot_archetype.slug, diagnosis.opponent_archetype.slug)
-						}
+							onQuickLog(diagnosis.pilot_archetype.slug, diagnosis.opponent_archetype.slug)}
 					>
 						<i class="fa-solid fa-plus" aria-hidden="true"></i>
 						<span>Log</span>
@@ -75,7 +76,9 @@
 					<div class="sum-box">
 						<span class="sum-lbl">Raw / Smoothed</span>
 						<span class="sum-val mono">
-							{formatPct(diagnosis.summary.raw_win_rate)} / {formatPct(diagnosis.summary.smoothed_win_rate)}
+							{formatPct(diagnosis.summary.raw_win_rate)} / {formatPct(
+								diagnosis.summary.smoothed_win_rate
+							)}
 						</span>
 					</div>
 					<div class="sum-box">
@@ -95,7 +98,9 @@
 							></div>
 						</div>
 						<span class="split-val mono">
-							{formatPct(diagnosis.play_draw_and_conversion.on_play.win_rate)} ({diagnosis.play_draw_and_conversion.on_play.wins}/{diagnosis.play_draw_and_conversion.on_play.total})
+							{formatPct(diagnosis.play_draw_and_conversion.on_play.win_rate)} ({diagnosis
+								.play_draw_and_conversion.on_play.wins}/{diagnosis.play_draw_and_conversion.on_play
+								.total})
 						</span>
 					</div>
 					<div class="split-row">
@@ -107,7 +112,9 @@
 							></div>
 						</div>
 						<span class="split-val mono">
-							{formatPct(diagnosis.play_draw_and_conversion.on_draw.win_rate)} ({diagnosis.play_draw_and_conversion.on_draw.wins}/{diagnosis.play_draw_and_conversion.on_draw.total})
+							{formatPct(diagnosis.play_draw_and_conversion.on_draw.win_rate)} ({diagnosis
+								.play_draw_and_conversion.on_draw.wins}/{diagnosis.play_draw_and_conversion.on_draw
+								.total})
 						</span>
 					</div>
 					<div class="split-row">
@@ -142,8 +149,10 @@
 										</span>
 									</div>
 									<div class="pkg-sub mono">
-										With: {item.with_cohort.wins}-{item.with_cohort.total - item.with_cohort.wins} ({formatPct(item.with_cohort.win_rate)}) ·
-										Without: {item.without_cohort.wins}-{item.without_cohort.total - item.without_cohort.wins} ({formatPct(item.without_cohort.win_rate)})
+										With: {item.with_cohort.wins}-{item.with_cohort.total - item.with_cohort.wins} ({formatPct(
+											item.with_cohort.win_rate
+										)}) · Without: {item.without_cohort.wins}-{item.without_cohort.total -
+											item.without_cohort.wins} ({formatPct(item.without_cohort.win_rate)})
 									</div>
 								</div>
 							{/each}
@@ -159,7 +168,8 @@
 						<div class="nemesis-wrap">
 							{#each diagnosis.nemesis_deltas as nem}
 								<span class="nem-chip mono" class:severe={nem.delta_nemesis <= -0.1}>
-									{nem.card_name} {formatPct(nem.delta_nemesis, true)} · n={nem.seen_cohort.total}
+									{nem.card_name}
+									{formatPct(nem.delta_nemesis, true)} · n={nem.seen_cohort.total}
 								</span>
 							{/each}
 						</div>

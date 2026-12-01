@@ -5,6 +5,7 @@
 	export let selectedId: string | null = null;
 	export let onSelect: (id: string) => void;
 	export let onOpenImport: () => void;
+	export let readOnly = false;
 
 	$: grouped = decklists.reduce<Record<string, PilotDecklist[]>>((acc, dl) => {
 		if (!acc[dl.archetype_slug]) acc[dl.archetype_slug] = [];
@@ -16,10 +17,12 @@
 <aside class="rail surface-card" aria-label="Decklist versions">
 	<div class="rail-head">
 		<span class="rail-title">Pilot Decks</span>
-		<button type="button" class="import-btn" on:click={onOpenImport}>
-			<i class="fa-solid fa-plus" aria-hidden="true"></i>
-			<span>Import 75</span>
-		</button>
+		{#if !readOnly}
+			<button type="button" class="import-btn" on:click={onOpenImport}>
+				<i class="fa-solid fa-plus" aria-hidden="true"></i>
+				<span>Import 75</span>
+			</button>
+		{/if}
 	</div>
 
 	{#if decklists.length === 0}

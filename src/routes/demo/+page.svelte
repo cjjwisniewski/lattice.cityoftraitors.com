@@ -1,17 +1,14 @@
 <script lang="ts">
-	import DemoBanner from '$lib/components/brand/DemoBanner.svelte';
+	import { onMount } from 'svelte';
 	import KpiStrip from '$lib/components/matrix/KpiStrip.svelte';
 	import MatchupDrawer from '$lib/components/matrix/MatchupDrawer.svelte';
 	import MatrixMobileCards from '$lib/components/matrix/MatrixMobileCards.svelte';
 	import MatrixTable from '$lib/components/matrix/MatrixTable.svelte';
 	import MatrixToolbar from '$lib/components/matrix/MatrixToolbar.svelte';
-	import {
-		DEMO_DECKLISTS,
-		DEMO_MATRIX,
-		buildDemoDiagnosis
-	} from '$lib/data/demoData';
+	import { DEMO_DECKLISTS, DEMO_MATRIX, buildDemoDiagnosis } from '$lib/data/demoData';
 	import { projectOptimisticMatrix } from '$lib/offline/outbox';
-	import { openQuickLogModal, pushToast } from '$lib/stores/app';
+	import { enterDemoMode, openQuickLogModal, pushToast } from '$lib/stores/app';
+	import { isAuthenticatedStore } from '$lib/stores/auth';
 	import type {
 		MacroArchetype,
 		MatchupDiagnosis,
@@ -75,16 +72,19 @@
 			pushToast('Clipboard unavailable in this browser context', 'warning');
 		}
 	}
+	onMount(() => {
+		if (!$isAuthenticatedStore) {
+			enterDemoMode();
+		}
+	});
 </script>
-
-<DemoBanner />
 
 <div class="page-wide">
 	<header class="page-header">
 		<h1>Premodern Matchup Matrix</h1>
 		<p class="page-sub">
-			Interactive sandbox preview · Click any cell to inspect play/draw splits, package deltas,
-			and nemesis cards
+			Interactive sandbox preview · Click any cell to inspect play/draw splits, package deltas, and
+			nemesis cards
 		</p>
 	</header>
 
@@ -109,11 +109,7 @@
 		/>
 	</div>
 	<div class="mobile-matrix">
-		<MatrixMobileCards
-			matrix={filteredMatrix}
-			{viewMode}
-			onSelectCell={handleSelectCell}
-		/>
+		<MatrixMobileCards matrix={filteredMatrix} {viewMode} onSelectCell={handleSelectCell} />
 	</div>
 </div>
 

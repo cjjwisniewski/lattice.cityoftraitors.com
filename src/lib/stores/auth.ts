@@ -1,5 +1,6 @@
 import { writable } from 'svelte/store';
 import type { UserProfile } from '$lib/types/lattice';
+import { exitDemoMode } from '$lib/stores/app';
 
 // TODO(security): Migrate session JWT from in-memory hash-fragment capture to an HttpOnly, Secure, SameSite=Lax BFF cookie.
 let inMemoryToken: string | null = null;
@@ -15,6 +16,9 @@ export function getSessionToken(): string | null {
 export function setSessionToken(token: string | null): void {
 	inMemoryToken = token;
 	isAuthenticatedStore.set(Boolean(token));
+	if (token) {
+		exitDemoMode();
+	}
 }
 
 export function captureHashToken(): string | null {
@@ -40,4 +44,5 @@ export function captureHashToken(): string | null {
 export function clearAuthSession(): void {
 	setSessionToken(null);
 	userStore.set(null);
+	exitDemoMode();
 }

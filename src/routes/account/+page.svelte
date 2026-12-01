@@ -1,153 +1,628 @@
 <script lang="ts">
-	import { getLoginUrl, updateUserPreferences } from '$lib/api';
+	import { goto } from '$app/navigation';
+	import { getLoginUrl, logoutSession, updateUserPreferences } from '$lib/api';
 	import MarkdownReportExporter from '$lib/components/account/MarkdownReportExporter.svelte';
 	import McpTokenManager from '$lib/components/account/McpTokenManager.svelte';
-	import { formatStore, pushToast } from '$lib/stores/app';
+	import ThemeToggle from '$lib/components/layout/ThemeToggle.svelte';
+	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore, userStore } from '$lib/stores/auth';
 	import type { ActiveFormatId } from '$lib/types/lattice';
 
-	let savingFmt = false;
+	type AccountTab = 'preferences' | 'mcp' | 'account';
 
-	async function saveDefaultFormat(fmt: ActiveFormatId) {
-		savingFmt = true;
+	let activeTab: AccountTab = 'preferences';
+	let defaultFormat: ActiveFormatId =
+		$userStore?.default_format === 'legacy' ? 'legacy' : 'premodern';
+	let saving = false;
+	let initializedUserKey = '';
+	let mcpTokenCount = 0;
+	let copiedUserId = false;
+
+	$: if ($userStore && $userStore.user_id !== initializedUserKey) {
+		initializedUserKey = $userStore.user_id;
+		defaultFormat = $userStore.default_format === 'legacy' ? 'legacy' : 'premodern';
+	}
+
+	$: avatarInitial = ($userStore?.display_name || 'P').charAt(0).toUpperCase();
+	$: formattedUserId = $userStore?.user_id
+		? $userStore.user_id.replace(/(.{4})/g, '$1 ').trim()
+		: '';
+
+	async function savePreferences(): Promise<void> {
+		saving = true;
 		try {
-			const updated = await updateUserPreferences({ default_format: fmt });
+			const updated = await updateUserPreferences({
+				default_format: defaultFormat
+			});
 			userStore.set(updated);
-			formatStore.set(fmt);
-			pushToast(`Default format updated to ${fmt.toUpperCase()}`, 'success');
-		} catch (err) {
-			pushToast(err instanceof Error ? err.message : 'Update failed', 'error');
+			formatStore.set(defaultFormat);
+			pushToast('Account preferences saved', 'success');
+		} catch (e) {
+			pushToast(e instanceof Error ? e.message : 'Save failed', 'error');
 		} finally {
-			savingFmt = false;
+			saving = false;
 		}
+	}
+
+	async function copyDiscordId(): Promise<void> {
+		if (!$userStore?.user_id) return;
+		try {
+			await navigator.clipboard.writeText($userStore.user_id);
+			copiedUserId = true;
+			pushToast('Discord User ID copied', 'success');
+			setTimeout(() => (copiedUserId = false), 2000);
+		} catch {
+			pushToast('Clipboard unavailable', 'error');
+		}
+	}
+
+	async function handleLogout(): Promise<void> {
+		await logoutSession();
+		goto('/');
 	}
 </script>
 
-<div class="page-focused">
-	<header class="page-header">
-		<h1>Account & MCP</h1>
-		<p class="page-sub">Profile preferences, Markdown report exporter, and remote MCP tokens</p>
-	</header>
+<svelte:head>
+	<title>Account Settings | Lattice</title>
+</svelte:head>
 
+<div class="account-page">
 	{#if $authCheckedStore && !$isAuthenticatedStore}
-		<div class="surface-card auth-box">
-			<p>Sign in with Discord to manage your preferences and MCP API tokens.</p>
+		<header class="page-header">
+			<h1>Account Settings</h1>
+			<p class="page-sub">Manage your Lattice format defaults, theme, and MCP client access</p>
+		</header>
+		<div class="surface-card gate-card">
+			<p>Sign in with Discord to manage preferences and issue MCP API tokens.</p>
 			<a href={getLoginUrl('/account')} class="btn-pri">Continue with Discord</a>
 		</div>
 	{:else if $userStore}
-		<div class="stack">
-			<section class="surface-card profile-card">
-				<div>
-					<h2>{$userStore.display_name}</h2>
-					<div class="mono sub-id">{$userStore.user_id} · {$userStore.role}</div>
-				</div>
-				<div class="pref-row">
-					<span class="pref-lbl">Default Format:</span>
-					<button
-						type="button"
-						class="fmt-btn mono"
-						class:active={$userStore.default_format === 'premodern'}
-						disabled={savingFmt}
-						on:click={() => saveDefaultFormat('premodern')}
-					>
-						PREM
-					</button>
-					<button
-						type="button"
-						class="fmt-btn mono"
-						class:active={$userStore.default_format === 'legacy'}
-						disabled={savingFmt}
-						on:click={() => saveDefaultFormat('legacy')}
-					>
-						LE
-					</button>
-				</div>
-			</section>
+		<div class="surface-card profile-card">
+			<div class="avatar-wrap">
+				{#if $userStore.avatar_url}
+					<img src={$userStore.avatar_url} alt={$userStore.display_name} class="profile-avatar" />
+				{:else}
+					<div class="avatar-placeholder">{avatarInitial}</div>
+				{/if}
+				<span class="status-dot" title="Connected"></span>
+			</div>
 
-			<MarkdownReportExporter />
-			<McpTokenManager />
+			<div class="profile-info">
+				<h1>{$userStore.display_name}</h1>
+				<div class="profile-meta">
+					<span class="role-badge" class:admin={$userStore.is_admin}>
+						<i
+							class={`fa-solid ${$userStore.is_admin ? 'fa-shield-halved' : 'fa-user'}`}
+							aria-hidden="true"
+						></i>
+						{$userStore.is_admin ? 'Administrator' : 'Pilot'}
+					</span>
+					<span class="discord-pill">
+						<i class="fa-brands fa-discord" aria-hidden="true"></i>
+						Discord Connected
+					</span>
+				</div>
+			</div>
 		</div>
+
+		<div class="account-tabs" role="tablist" aria-label="Account sections">
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'preferences'}
+				class="tab-btn"
+				class:active={activeTab === 'preferences'}
+				on:click={() => (activeTab = 'preferences')}
+			>
+				<i class="fa-solid fa-sliders" aria-hidden="true"></i>
+				Preferences
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'mcp'}
+				class="tab-btn"
+				class:active={activeTab === 'mcp'}
+				on:click={() => (activeTab = 'mcp')}
+			>
+				<i class="fa-solid fa-plug" aria-hidden="true"></i>
+				MCP Integration
+				{#if mcpTokenCount > 0}
+					<span class="tab-badge mono">{mcpTokenCount}</span>
+				{/if}
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'account'}
+				class="tab-btn"
+				class:active={activeTab === 'account'}
+				on:click={() => (activeTab = 'account')}
+			>
+				<i class="fa-solid fa-user" aria-hidden="true"></i>
+				Account
+			</button>
+		</div>
+
+		{#if activeTab === 'preferences'}
+			<div class="tab-panel">
+				<section class="surface-card settings-card">
+					<div class="card-head">
+						<h2>Pilot Preferences</h2>
+						<p class="card-sub">
+							Defaults for your personal matchup matrix, decklists, and match logger.
+						</p>
+					</div>
+
+					<div class="form-grid">
+						<div class="field">
+							<span>Display Name</span>
+							<div class="readonly-val">{$userStore.display_name}</div>
+						</div>
+
+						<label class="field">
+							<span>Default Format</span>
+							<select bind:value={defaultFormat}>
+								<option value="premodern">Premodern</option>
+								<option value="legacy">Legacy</option>
+							</select>
+						</label>
+					</div>
+
+					<div class="setting-item">
+						<div class="setting-info">
+							<span class="setting-title">Appearance</span>
+							<span class="setting-desc">Choose Light, Dark, or System color theme.</span>
+						</div>
+						<ThemeToggle />
+					</div>
+
+					<div class="save-row">
+						<button type="button" class="btn-pri" disabled={saving} on:click={savePreferences}>
+							{saving ? 'Saving...' : 'Save Preferences'}
+						</button>
+					</div>
+				</section>
+
+				<MarkdownReportExporter />
+			</div>
+		{:else if activeTab === 'mcp'}
+			<div class="tab-panel">
+				<McpTokenManager bind:tokenCount={mcpTokenCount} />
+			</div>
+		{:else if activeTab === 'account'}
+			<div class="tab-panel">
+				<section class="surface-card settings-card">
+					<div class="card-head">
+						<h2>Account Information</h2>
+						<p class="card-sub">Identity and role details synced from Discord OAuth.</p>
+					</div>
+
+					<div class="info-rows">
+						<div class="info-row">
+							<span class="info-label">Discord User ID</span>
+							<div class="id-pill-wrap">
+								<code class="id-pill mono">{formattedUserId}</code>
+								<button
+									type="button"
+									class="copy-btn"
+									on:click={copyDiscordId}
+									aria-label="Copy Discord User ID"
+									title="Copy Discord User ID"
+								>
+									<i class={`fa-solid ${copiedUserId ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"
+									></i>
+								</button>
+							</div>
+						</div>
+
+						<div class="info-row">
+							<span class="info-label">Default Format</span>
+							<span class="info-value">{formatLabel($userStore.default_format)}</span>
+						</div>
+
+						<div class="info-row">
+							<span class="info-label">Account Role</span>
+							<span class="info-value">
+								{$userStore.is_admin ? 'Administrator' : 'Pilot'}
+							</span>
+						</div>
+					</div>
+				</section>
+
+				<section class="surface-card settings-card danger-zone">
+					<div class="setting-item no-border">
+						<div class="setting-info">
+							<span class="setting-title">Session</span>
+							<span class="setting-desc">Sign out of your current Lattice session.</span>
+						</div>
+						<button type="button" class="btn-danger" on:click={handleLogout}>
+							<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+							Logout
+						</button>
+					</div>
+				</section>
+			</div>
+		{/if}
 	{/if}
 </div>
 
 <style>
-	.page-focused {
-		max-width: 920px;
+	.account-page {
+		max-width: 960px;
 		margin: 0 auto;
-		padding: 1.25rem 1rem 0;
+		padding: 1.5rem 1.25rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
 	}
-	.page-header {
-		margin-bottom: 0.85rem;
-	}
-	h1 {
+
+	.page-header h1 {
 		margin: 0;
-		font-size: 1.35rem;
-		font-weight: 700;
+		font-size: 1.45rem;
 	}
+
 	.page-sub {
-		margin: 0.2rem 0 0;
-		font-size: 0.84rem;
+		margin: 0.25rem 0 0;
+		font-size: 0.88rem;
 		color: var(--color-text-secondary);
 	}
-	.stack {
+
+	.gate-card {
+		padding: 1.4rem;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.85rem;
+	}
+
+	.gate-card p {
+		margin: 0;
+		color: var(--color-text-secondary);
+	}
+
+	.profile-card {
+		padding: 1.35rem 1.5rem;
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		flex-wrap: wrap;
+	}
+
+	.avatar-wrap {
+		position: relative;
+		width: 72px;
+		height: 72px;
+		flex-shrink: 0;
+	}
+
+	.profile-avatar,
+	.avatar-placeholder {
+		width: 72px;
+		height: 72px;
+		border-radius: 50%;
+	}
+
+	.profile-avatar {
+		object-fit: cover;
+		border: 2px solid var(--color-primary);
+	}
+
+	.avatar-placeholder {
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 1.75rem;
+		font-weight: 700;
+	}
+
+	.status-dot {
+		position: absolute;
+		right: 2px;
+		bottom: 2px;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: var(--color-success);
+		border: 2px solid var(--color-bg-elevated);
+	}
+
+	.profile-info {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+
+	.profile-info h1 {
+		margin: 0;
+		font-size: 1.4rem;
+	}
+
+	.profile-meta {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		flex-wrap: wrap;
+	}
+
+	.role-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.22rem 0.6rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--color-text-secondary);
+	}
+
+	.role-badge.admin {
+		background: var(--color-etherium-bg);
+		border-color: var(--color-etherium-border);
+		color: var(--color-etherium);
+	}
+
+	.discord-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.38rem;
+		padding: 0.22rem 0.6rem;
+		border-radius: var(--radius-xs);
+		background: rgba(88, 101, 242, 0.14);
+		border: 1px solid rgba(88, 101, 242, 0.34);
+		color: #7c89ff;
+		font-size: 0.78rem;
+		font-weight: 600;
+	}
+
+	.account-tabs {
+		display: flex;
+		gap: 0.35rem;
+		border-bottom: 1px solid var(--color-border);
+		overflow-x: auto;
+	}
+
+	.tab-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.48rem;
+		padding: 0.68rem 1rem;
+		border: none;
+		border-bottom: 2px solid transparent;
+		background: transparent;
+		color: var(--color-text-secondary);
+		font-size: 0.9rem;
+		font-weight: 500;
+		cursor: pointer;
+		white-space: nowrap;
+		transition:
+			color var(--transition-fast),
+			border-color var(--transition-fast);
+	}
+
+	.tab-btn:hover {
+		color: var(--color-text-primary);
+	}
+
+	.tab-btn.active {
+		color: var(--color-primary);
+		border-bottom-color: var(--color-primary);
+		font-weight: 600;
+	}
+
+	.tab-badge {
+		padding: 0.1rem 0.45rem;
+		border-radius: var(--radius-full);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		font-size: 0.72rem;
+		font-weight: 600;
+	}
+
+	.tab-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 1.15rem;
+	}
+
+	.settings-card {
+		padding: 1.25rem;
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
 	}
-	.profile-card {
-		padding: 1rem;
+
+	.card-head h2 {
+		margin: 0;
+		font-size: 1.08rem;
+	}
+
+	.card-sub {
+		margin: 0.2rem 0 0;
+		font-size: 0.84rem;
+		color: var(--color-text-secondary);
+	}
+
+	.form-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: 0.85rem;
+	}
+
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.field span {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--color-text-secondary);
+	}
+
+	.field select {
+		height: 38px;
+		padding: 0 0.7rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
+		font-size: 0.88rem;
+	}
+
+	.readonly-val {
+		height: 38px;
+		padding: 0 0.7rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
+		font-size: 0.88rem;
+		display: flex;
+		align-items: center;
+	}
+
+	.setting-item {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
+		gap: 1rem;
 		flex-wrap: wrap;
+		padding: 0.85rem 0;
+		border-top: 1px solid var(--color-border-light);
+		border-bottom: 1px solid var(--color-border-light);
 	}
-	.profile-card h2 {
-		margin: 0;
-		font-size: 1.05rem;
+
+	.setting-item.no-border {
+		padding: 0;
+		border: none;
 	}
-	.sub-id {
-		font-size: 0.76rem;
-		color: var(--color-text-muted);
-	}
-	.pref-row {
+
+	.setting-info {
 		display: flex;
-		align-items: center;
-		gap: 0.4rem;
+		flex-direction: column;
+		gap: 0.2rem;
 	}
-	.pref-lbl {
+
+	.setting-title {
+		font-size: 0.92rem;
+		font-weight: 600;
+	}
+
+	.setting-desc {
 		font-size: 0.82rem;
 		color: var(--color-text-secondary);
 	}
-	.fmt-btn {
-		height: 30px;
-		padding: 0 0.6rem;
+
+	.save-row {
+		display: flex;
+		justify-content: flex-end;
+	}
+
+	.info-rows {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.info-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+		padding-bottom: 0.65rem;
+		border-bottom: 1px solid var(--color-border-light);
+	}
+
+	.info-row:last-child {
+		padding-bottom: 0;
+		border-bottom: none;
+	}
+
+	.info-label {
+		font-size: 0.86rem;
+		color: var(--color-text-secondary);
+	}
+
+	.info-value {
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+
+	.id-pill-wrap {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+
+	.id-pill {
+		padding: 0.3rem 0.6rem;
 		border-radius: var(--radius-xs);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
-		font-size: 0.76rem;
+		font-size: 0.82rem;
+	}
+
+	.copy-btn {
+		height: 30px;
+		width: 30px;
+		border-radius: var(--radius-xs);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+	}
+
+	.copy-btn:hover {
+		background: var(--color-bg-hover);
+		color: var(--color-text-primary);
+	}
+
+	.btn-pri {
+		height: 36px;
+		padding: 0 0.95rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-primary);
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		font-size: 0.85rem;
+		font-weight: 600;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.btn-pri:hover:not(:disabled) {
+		background: var(--color-primary-dark);
+	}
+
+	.btn-danger {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		height: 36px;
+		padding: 0 0.95rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-error-border);
+		background: var(--color-error-bg);
+		color: var(--color-error);
+		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
 	}
-	.fmt-btn.active {
-		background: var(--color-primary-alpha);
-		border-color: var(--color-primary);
-		color: var(--color-primary);
-	}
-	.auth-box {
-		padding: 1.5rem;
-		text-align: center;
-	}
-	.btn-pri {
-		height: 36px;
-		padding: 0 0.9rem;
-		border-radius: var(--radius-sm);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		font-weight: 600;
-		font-size: 0.84rem;
-		display: inline-flex;
-		align-items: center;
-		text-decoration: none;
+
+	.btn-danger:hover {
+		filter: brightness(1.08);
 	}
 </style>

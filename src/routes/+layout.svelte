@@ -10,13 +10,19 @@
 	import '$lib/styles/theme.css';
 
 	import { onMount } from 'svelte';
-	import { fetchCardDictionary, fetchUserInfo, logMatchBatch } from '$lib/api';
+	import { page } from '$app/stores';
+	import { fetchBanner, fetchCardDictionary, fetchUserInfo, logMatchBatch } from '$lib/api';
+	import DemoBanner from '$lib/components/brand/DemoBanner.svelte';
+	import Banner from '$lib/components/layout/Banner.svelte';
 	import Footer from '$lib/components/layout/Footer.svelte';
 	import Navbar from '$lib/components/layout/Navbar.svelte';
 	import QuickLogModal from '$lib/components/logging/QuickLogModal.svelte';
 	import { getCachedCardDictionary, saveCachedCardDictionary } from '$lib/offline/cardIndex';
+	import type { BannerData } from '$lib/types/lattice';
 	import {
+		demoModeStore,
 		formatStore,
+		initDemoMode,
 		initTheme,
 		onlineStore,
 		refreshOutbox,
@@ -28,16 +34,28 @@
 		captureHashToken,
 		clearAuthSession,
 		getSessionToken,
+		isAuthenticatedStore,
 		userStore
 	} from '$lib/stores/auth';
 
+	let bannerData: BannerData | null = null;
+	$: pathname = $page.url.pathname;
+	$: showChrome = !pathname.startsWith('/login');
+
 	onMount(() => {
 		initTheme();
+		initDemoMode();
 		onlineStore.set(typeof navigator !== 'undefined' ? navigator.onLine : true);
 
 		const bootstrap = async () => {
 			captureHashToken();
 			await refreshOutbox();
+
+			try {
+				bannerData = await fetchBanner();
+			} catch {
+				bannerData = null;
+			}
 
 			if (getSessionToken()) {
 				try {
@@ -95,7 +113,14 @@
 </script>
 
 <div class="app-shell">
-	<Navbar />
+	{#if showChrome}
+		<Navbar />
+		{#if $demoModeStore && !$isAuthenticatedStore}
+			<DemoBanner />
+		{:else if bannerData}
+			<Banner {bannerData} />
+		{/if}
+	{/if}
 
 	<main class="app-main">
 		<slot />
@@ -111,7 +136,9 @@
 		</div>
 	{/if}
 
-	<Footer />
+	{#if showChrome}
+		<Footer />
+	{/if}
 </div>
 
 <style>

@@ -1,19 +1,30 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
 	import { getLoginUrl } from '$lib/api';
+	import { exitDemoMode } from '$lib/stores/app';
+
+	function handleExitDemo(): void {
+		exitDemoMode();
+		if ($page.url.pathname.startsWith('/demo')) {
+			goto('/');
+		}
+	}
 </script>
 
-<div class="demo-banner" role="region" aria-label="Demo mode notice">
+<div class="demo-banner" role="region" aria-label="Interactive demo notice">
 	<div class="demo-inner">
-		<div class="demo-left">
-			<span class="demo-tag mono">DEMO</span>
-			<span class="demo-text">
-				Viewing sample Premodern testing data · Changes stay local in your browser
-			</span>
+		<div class="demo-copy">
+			<span class="demo-pill">DEMO</span>
+			<span>Interactive Demo Mode — Exploring sample Premodern &amp; Legacy telemetry.</span>
 		</div>
-		<a class="demo-login" href={getLoginUrl('/')}>
-			<i class="fa-brands fa-discord" aria-hidden="true"></i>
-			<span>Sign in with Discord</span>
-		</a>
+		<div class="demo-actions">
+			<a href={getLoginUrl($page.url.pathname)} class="demo-signin">
+				<i class="fa-brands fa-discord" aria-hidden="true"></i>
+				<span>Sign in</span>
+			</a>
+			<button type="button" class="demo-exit" on:click={handleExitDemo}> Exit Demo </button>
+		</div>
 	</div>
 </div>
 
@@ -21,45 +32,77 @@
 	.demo-banner {
 		background: var(--color-etherium-bg);
 		border-bottom: 1px solid var(--color-etherium-border);
-		min-height: 38px;
-		display: flex;
-		align-items: center;
+		padding: 0.55rem 1rem;
+		font-size: 0.84rem;
 	}
+
 	.demo-inner {
 		max-width: 1540px;
-		width: 100%;
 		margin: 0 auto;
-		padding: 0.35rem 1rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem;
 		flex-wrap: wrap;
 	}
-	.demo-left {
+
+	.demo-copy {
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-		font-size: 0.82rem;
+		color: var(--color-text-primary);
+		font-weight: 500;
 	}
-	.demo-tag {
+
+	.demo-pill {
+		font-family: var(--font-mono);
 		font-size: 0.68rem;
-		font-weight: 600;
-		padding: 0.1rem 0.4rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		padding: 0.14rem 0.45rem;
 		border-radius: var(--radius-xs);
-		border: 1px solid var(--color-etherium-border);
-		color: var(--color-etherium);
-		letter-spacing: 0.05em;
+		background: var(--color-etherium);
+		color: var(--color-text-on-primary);
 	}
-	.demo-text {
-		color: var(--color-text-secondary);
+
+	.demo-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
 	}
-	.demo-login {
+
+	.demo-signin {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.8rem;
+		gap: 0.35rem;
+		padding: 0.3rem 0.7rem;
+		border-radius: var(--radius-sm);
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+		font-size: 0.78rem;
 		font-weight: 600;
-		color: var(--color-primary);
+		text-decoration: none;
+	}
+
+	.demo-signin:hover {
+		background: var(--color-primary-dark);
+		text-decoration: none;
+	}
+
+	.demo-exit {
+		padding: 0.3rem 0.65rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-elevated);
+		color: var(--color-text-secondary);
+		font-size: 0.78rem;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.demo-exit:hover {
+		background: var(--color-bg-hover);
+		color: var(--color-text-primary);
+		border-color: var(--color-border-hover);
 	}
 </style>
