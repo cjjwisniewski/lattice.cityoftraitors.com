@@ -254,7 +254,7 @@ Focused `920px` single-column stack of solid elevated plates (`--color-bg-elevat
 3. **Remote MCP API Tokens (`lat_live_...`)**:
    - Compact table (`Label`, `Prefix`, `Created`, `Last Used`, `Action: Revoke`).
    - `+ Generate Token` button opens a security modal displaying the full `lat_live_...` secret **exactly once** with a 1-click copy button and confirmation checkbox.
-   - Collapsible **Client Setup Snippet** (Claude Desktop / Cursor / Antigravity JSON pointing to `https://lattice-api.cityoftraitors.com/mcp` with `Authorization: Bearer <token>` and a brief list of the 5 exposed MCP tools).
+   - Collapsible **Client Setup Snippet** (Claude Desktop / Cursor / Antigravity JSON pointing to `https://lattice.azure-api.net/mcp` — or custom domain `https://lattice-api.cityoftraitors.com/mcp` — with `Authorization: Bearer <token>` and a brief list of the 5 exposed MCP tools).
 
 ---
 

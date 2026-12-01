@@ -42,7 +42,7 @@ export default defineConfig({
 					{
 						urlPattern: ({ url }) =>
 							/^\/api\/(matrix|meta|decklists|cards)/.test(url.pathname) ||
-							(url.hostname.includes('lattice-api') &&
+							((url.hostname === 'lattice.azure-api.net' || url.hostname.includes('lattice-api')) &&
 								/^\/api\/(matrix|meta|decklists|cards)/.test(url.pathname)),
 						handler: 'StaleWhileRevalidate',
 						options: {

@@ -17,7 +17,7 @@ import type {
 import type { FlushBatchResult } from '$lib/offline/outbox';
 
 export const API_BASE_URL = (
-	import.meta.env.VITE_API_BASE_URL || 'https://lattice-api.azure-api.net'
+	import.meta.env.VITE_API_BASE_URL || 'https://lattice.azure-api.net'
 ).replace(/\/+$/, '');
 
 export class ApiError extends Error {

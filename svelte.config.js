@@ -27,7 +27,7 @@ const config = {
 				],
 				'connect-src': [
 					'self',
-					'https://lattice-api.azure-api.net',
+					'https://lattice.azure-api.net',
 					'https://lattice-api.cityoftraitors.com',
 					'https://api.scryfall.com'
 				],
