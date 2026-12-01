@@ -1,0 +1,53 @@
+import type { ConfidenceTier } from '$lib/types/lattice';
+
+export function bayesianWinRate(wins: number, total: number, k = 4, prior = 0.5): number {
+	if (total <= 0) return prior;
+	return (wins + prior * k) / (total + k);
+}
+
+export function sampleConfidenceTier(total: number): ConfidenceTier {
+	if (total < 5) return 'low';
+	if (total < 15) return 'medium';
+	return 'high';
+}
+
+export function getWinRateHeatClass(wr: number | null | undefined): string {
+	if (wr === null || wr === undefined || Number.isNaN(wr)) return 'heat-unplayed';
+	if (wr >= 0.6) return 'heat-pos-strong';
+	if (wr >= 0.55) return 'heat-pos-mild';
+	if (wr >= 0.45) return 'heat-even';
+	if (wr >= 0.4) return 'heat-neg-mild';
+	return 'heat-neg-strong';
+}
+
+export function getDeltaClass(delta: number | null | undefined): string {
+	if (delta === null || delta === undefined || Number.isNaN(delta)) return 'heat-unplayed';
+	if (delta >= 0.05) return 'delta-pos';
+	if (delta <= -0.1) return 'delta-leak';
+	if (delta <= -0.05) return 'delta-neg';
+	return 'heat-even';
+}
+
+export function formatPct(val: number | null | undefined, signed = false): string {
+	if (val === null || val === undefined || Number.isNaN(val)) return '—';
+	const pct = (val * 100).toFixed(1);
+	if (signed) {
+		if (val > 0) return `+${pct}%`;
+		if (val < 0) return `${pct}%`;
+		return '0.0%';
+	}
+	return `${pct}%`;
+}
+
+export function sanitizeExternalUrl(rawUrl: string | null | undefined): string | null {
+	if (!rawUrl || typeof rawUrl !== 'string') return null;
+	try {
+		const parsed = new URL(rawUrl.trim());
+		if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+			return parsed.toString();
+		}
+		return null;
+	} catch {
+		return null;
+	}
+}

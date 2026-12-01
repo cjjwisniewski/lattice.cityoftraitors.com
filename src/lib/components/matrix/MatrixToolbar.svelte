@@ -1,0 +1,146 @@
+<script lang="ts">
+	import type { MacroArchetype, ViewMode } from '$lib/types/lattice';
+
+	export let viewMode: ViewMode = 'personal';
+	export let macroFilter: 'all' | MacroArchetype = 'all';
+	export let windowFilter: 'all_time' | 'last_30' | 'last_2_months' = 'all_time';
+	export let smoothed = false;
+	export let onExportMarkdown: () => void;
+	export let exported = false;
+
+	const modes: Array<{ id: ViewMode; label: string }> = [
+		{ id: 'personal', label: 'My Data' },
+		{ id: 'community', label: 'Community' },
+		{ id: 'delta', label: 'Delta Δ' }
+	];
+
+	const macros: Array<{ id: 'all' | MacroArchetype; label: string }> = [
+		{ id: 'all', label: 'All' },
+		{ id: 'aggro', label: 'Aggro' },
+		{ id: 'control', label: 'Control' },
+		{ id: 'combo', label: 'Combo' }
+	];
+</script>
+
+<div class="workspace-toolbar" role="toolbar" aria-label="Matrix controls">
+	<div class="segmented" role="group" aria-label="View mode">
+		{#each modes as m}
+			<button
+				type="button"
+				class="seg-btn"
+				class:active={viewMode === m.id}
+				on:click={() => (viewMode = m.id)}
+			>
+				{m.label}
+			</button>
+		{/each}
+	</div>
+
+	<div class="segmented" role="group" aria-label="Opponent macro filter">
+		{#each macros as mc}
+			<button
+				type="button"
+				class="seg-btn"
+				class:active={macroFilter === mc.id}
+				on:click={() => (macroFilter = mc.id)}
+			>
+				{mc.label}
+			</button>
+		{/each}
+	</div>
+
+	<div class="toolbar-right">
+		<select
+			class="tb-select"
+			bind:value={windowFilter}
+			aria-label="Sample window filter"
+		>
+			<option value="all_time">All Time</option>
+			<option value="last_30">Last 30 Matches</option>
+			<option value="last_2_months">Last 2 Months</option>
+		</select>
+
+		<button
+			type="button"
+			class="tb-btn mono"
+			class:active={smoothed}
+			aria-pressed={smoothed}
+			on:click={() => (smoothed = !smoothed)}
+		>
+			Smooth (k=4)
+		</button>
+
+		<button type="button" class="tb-btn" on:click={onExportMarkdown}>
+			<i class={exported ? 'fa-solid fa-check' : 'fa-solid fa-copy'} aria-hidden="true"></i>
+			<span>{exported ? 'Copied' : 'Export MD'}</span>
+		</button>
+	</div>
+</div>
+
+<style>
+	.workspace-toolbar {
+		position: relative;
+		z-index: 120;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		flex-wrap: wrap;
+		margin-bottom: 0.85rem;
+	}
+	.segmented {
+		height: 34px;
+		display: inline-flex;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		padding: 2px;
+	}
+	.seg-btn {
+		border: none;
+		background: transparent;
+		color: var(--color-text-secondary);
+		font-size: 0.8rem;
+		font-weight: 500;
+		padding: 0 0.65rem;
+		border-radius: var(--radius-xs);
+		cursor: pointer;
+	}
+	.seg-btn.active {
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		font-weight: 600;
+	}
+	.toolbar-right {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+	.tb-select,
+	.tb-btn {
+		height: 34px;
+		padding: 0 0.7rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-elevated);
+		color: var(--color-text-secondary);
+		font-size: 0.8rem;
+		font-weight: 500;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		cursor: pointer;
+	}
+	.tb-btn:hover,
+	.tb-select:hover {
+		border-color: var(--color-border-hover);
+		color: var(--color-text-primary);
+	}
+	.tb-btn.active {
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary);
+		color: var(--color-primary);
+		font-weight: 600;
+	}
+</style>

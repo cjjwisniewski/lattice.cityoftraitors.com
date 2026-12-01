@@ -1,0 +1,154 @@
+<script lang="ts">
+	import '@fontsource/ibm-plex-sans/400.css';
+	import '@fontsource/ibm-plex-sans/500.css';
+	import '@fontsource/ibm-plex-sans/600.css';
+	import '@fontsource/ibm-plex-sans/700.css';
+	import '@fontsource/ibm-plex-mono/400.css';
+	import '@fontsource/ibm-plex-mono/500.css';
+	import '@fontsource/ibm-plex-mono/600.css';
+	import '@fortawesome/fontawesome-free/css/all.min.css';
+	import '$lib/styles/theme.css';
+
+	import { onMount } from 'svelte';
+	import { fetchCardDictionary, fetchUserInfo, logMatchBatch } from '$lib/api';
+	import Footer from '$lib/components/layout/Footer.svelte';
+	import Navbar from '$lib/components/layout/Navbar.svelte';
+	import QuickLogModal from '$lib/components/logging/QuickLogModal.svelte';
+	import { getCachedCardDictionary, saveCachedCardDictionary } from '$lib/offline/cardIndex';
+	import {
+		formatStore,
+		initTheme,
+		onlineStore,
+		refreshOutbox,
+		toastsStore,
+		triggerOutboxFlush
+	} from '$lib/stores/app';
+	import {
+		authCheckedStore,
+		captureHashToken,
+		clearAuthSession,
+		getSessionToken,
+		userStore
+	} from '$lib/stores/auth';
+
+	onMount(() => {
+		initTheme();
+		onlineStore.set(typeof navigator !== 'undefined' ? navigator.onLine : true);
+
+		const bootstrap = async () => {
+			captureHashToken();
+			await refreshOutbox();
+
+			if (getSessionToken()) {
+				try {
+					const profile = await fetchUserInfo();
+					userStore.set(profile);
+					if (profile.default_format === 'premodern' || profile.default_format === 'legacy') {
+						formatStore.set(profile.default_format);
+					}
+					await triggerOutboxFlush(logMatchBatch);
+				} catch {
+					clearAuthSession();
+				}
+			}
+			authCheckedStore.set(true);
+
+			// Warm offline card index in background
+			try {
+				const existing = await getCachedCardDictionary();
+				if (existing.length === 0) {
+					const dict = await fetchCardDictionary();
+					if (dict.cards?.length) {
+						await saveCachedCardDictionary(dict.cards, dict.updated_utc);
+					}
+				}
+			} catch {
+				// Ignore offline warmup error
+			}
+		};
+
+		bootstrap();
+
+		const handleOnline = async () => {
+			onlineStore.set(true);
+			if (getSessionToken()) {
+				await triggerOutboxFlush(logMatchBatch);
+			}
+		};
+		const handleOffline = () => onlineStore.set(false);
+		const handleVisibility = async () => {
+			if (document.visibilityState === 'visible' && navigator.onLine && getSessionToken()) {
+				await triggerOutboxFlush(logMatchBatch);
+			}
+		};
+
+		window.addEventListener('online', handleOnline);
+		window.addEventListener('offline', handleOffline);
+		document.addEventListener('visibilitychange', handleVisibility);
+
+		return () => {
+			window.removeEventListener('online', handleOnline);
+			window.removeEventListener('offline', handleOffline);
+			document.removeEventListener('visibilitychange', handleVisibility);
+		};
+	});
+</script>
+
+<div class="app-shell">
+	<Navbar />
+
+	<main class="app-main">
+		<slot />
+	</main>
+
+	<QuickLogModal />
+
+	{#if $toastsStore.length > 0}
+		<div class="toast-stack" role="status" aria-live="polite">
+			{#each $toastsStore as toast (toast.id)}
+				<div class="toast surface-card {toast.tone}">{toast.text}</div>
+			{/each}
+		</div>
+	{/if}
+
+	<Footer />
+</div>
+
+<style>
+	.app-shell {
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+	}
+	.app-main {
+		flex: 1;
+	}
+	.toast-stack {
+		position: fixed;
+		bottom: 1rem;
+		right: 1rem;
+		z-index: 1200;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		max-width: 340px;
+	}
+	.toast {
+		padding: 0.6rem 0.85rem;
+		font-size: 0.83rem;
+		font-weight: 500;
+		box-shadow: var(--shadow-lg);
+	}
+	.toast.success {
+		border-color: var(--color-success-border);
+		color: var(--color-success);
+	}
+	.toast.warning {
+		border-color: var(--color-warning-border);
+		color: var(--color-warning);
+	}
+	.toast.error {
+		border-color: var(--color-error-border);
+		color: var(--color-error);
+	}
+</style>

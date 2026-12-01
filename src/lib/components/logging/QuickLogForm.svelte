@@ -1,0 +1,503 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { fetchDecklists, fetchMetagame, logSingleMatch } from '$lib/api';
+	import { DEMO_DECKLISTS, DEMO_METAGAME } from '$lib/data/demoData';
+	import OfflineCardAutocomplete from '$lib/components/logging/OfflineCardAutocomplete.svelte';
+	import { enqueueMatch } from '$lib/offline/outbox';
+	import { formatStore, pushToast, refreshOutbox } from '$lib/stores/app';
+	import type {
+		FormatId,
+		MetagameEntry,
+		ObservedCardTag,
+		PilotDecklist,
+		QueuedMatch
+	} from '$lib/types/lattice';
+
+	export let initialPilotSlug = '';
+	export let initialOppSlug = '';
+	export let isDemo = false;
+	export let onSaved: ((match: QueuedMatch, savedOffline: boolean) => void) | null = null;
+
+	const scorePresets = [
+		{ label: '2-0', won: 2, lost: 0, draws: 0, tone: 'win' },
+		{ label: '2-1', won: 2, lost: 1, draws: 0, tone: 'win' },
+		{ label: '1-2', won: 1, lost: 2, draws: 0, tone: 'loss' },
+		{ label: '0-2', won: 0, lost: 2, draws: 0, tone: 'loss' },
+		{ label: '1-1-1', won: 1, lost: 1, draws: 1, tone: 'draw' }
+	];
+
+	let format: FormatId = $formatStore;
+	let metaEntries: MetagameEntry[] = [];
+	let decklists: PilotDecklist[] = [];
+	let pilotSlug = initialPilotSlug;
+	let pilotDecklistId = '';
+	let oppSearch = '';
+	let oppSlug = initialOppSlug;
+	let selectedScore = scorePresets[0];
+	let onPlayG1: boolean | null = true;
+	let observedCards: ObservedCardTag[] = [];
+	let showNotes = false;
+	let eventType: QueuedMatch['event_type'] = 'testing';
+	let eventName = '';
+	let notes = '';
+	let saving = false;
+
+	$: format = $formatStore;
+
+	async function loadContext(fmt: FormatId) {
+		if (isDemo) {
+			metaEntries = DEMO_METAGAME.entries;
+			decklists = DEMO_DECKLISTS;
+		} else {
+			try {
+				const [metaResp, dlResp] = await Promise.all([
+					fetchMetagame(fmt).catch(() => null),
+					fetchDecklists(fmt).catch(() => ({ decklists: [] }))
+				]);
+				metaEntries = metaResp?.entries?.length ? metaResp.entries : DEMO_METAGAME.entries;
+				decklists = dlResp.decklists || [];
+			} catch {
+				metaEntries = DEMO_METAGAME.entries;
+			}
+		}
+
+		if (!pilotSlug) {
+			const active = decklists.find((d) => d.is_active) ?? decklists[0];
+			if (active) {
+				pilotSlug = active.archetype_slug;
+				pilotDecklistId = active.decklist_id;
+			} else if (metaEntries.length > 0) {
+				pilotSlug = metaEntries[0].archetype_slug;
+			}
+		}
+		if (!oppSlug && metaEntries.length > 0) {
+			oppSlug = metaEntries[0].archetype_slug;
+		}
+	}
+
+	onMount(() => {
+		loadContext(format);
+	});
+
+	$: filteredOpponents = oppSearch.trim()
+		? metaEntries.filter(
+				(e) =>
+					e.canonical_name.toLowerCase().includes(oppSearch.toLowerCase()) ||
+					e.archetype_slug.toLowerCase().includes(oppSearch.toLowerCase())
+			)
+		: metaEntries.slice(0, 8);
+
+	$: selectedOppEntry = metaEntries.find((e) => e.archetype_slug === oppSlug);
+	$: suggestedOppCards = (selectedOppEntry?.card_inclusions || []).slice(0, 6).map((c) => c.card);
+
+	function toggleObservedCard(cardName: string) {
+		if (observedCards.some((c) => c.name === cardName)) {
+			observedCards = observedCards.filter((c) => c.name !== cardName);
+		} else {
+			observedCards = [...observedCards, { name: cardName, game_seen: 'postboard' }];
+		}
+	}
+
+	function addObservedCard(cardName: string) {
+		if (!observedCards.some((c) => c.name === cardName)) {
+			observedCards = [...observedCards, { name: cardName, game_seen: 'both' }];
+		}
+	}
+
+	async function submitMatch(keepOpen: boolean) {
+		if (!pilotSlug || !oppSlug || saving) return;
+		saving = true;
+
+		const clientId =
+			typeof crypto !== 'undefined' && crypto.randomUUID
+				? crypto.randomUUID()
+				: `m-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+		const payload: QueuedMatch = {
+			client_id: clientId,
+			format_id: format,
+			pilot_archetype_slug: pilotSlug,
+			pilot_decklist_id: pilotDecklistId || null,
+			opponent_archetype_slug: oppSlug,
+			games_won: selectedScore.won,
+			games_lost: selectedScore.lost,
+			draws: selectedScore.draws,
+			on_play_g1: onPlayG1,
+			event_type: eventType,
+			event_name: eventName.trim(),
+			observed_opponent_cards: observedCards,
+			notes: notes.trim(),
+			played_utc: new Date().toISOString(),
+			queued_at: new Date().toISOString()
+		};
+
+		let savedOffline = false;
+		try {
+			if (isDemo) {
+				pushToast(
+					`Logged ${selectedScore.label} vs ${selectedOppEntry?.canonical_name || oppSlug} (Demo)`,
+					'success'
+				);
+			} else if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+				await enqueueMatch(payload);
+				await refreshOutbox();
+				savedOffline = true;
+				pushToast(`Saved offline (${selectedScore.label} vs ${oppSlug})`, 'warning');
+			} else {
+				try {
+					await logSingleMatch(payload);
+					pushToast(
+						`Logged ${selectedScore.label} vs ${selectedOppEntry?.canonical_name || oppSlug}`,
+						'success'
+					);
+				} catch {
+					await enqueueMatch(payload);
+					await refreshOutbox();
+					savedOffline = true;
+					pushToast(`Queued offline (${selectedScore.label} vs ${oppSlug})`, 'warning');
+				}
+			}
+
+			if (onSaved) onSaved(payload, savedOffline);
+			if (keepOpen) {
+				observedCards = [];
+				notes = '';
+			}
+		} finally {
+			saving = false;
+		}
+	}
+</script>
+
+<form class="quick-form" on:submit|preventDefault={() => submitMatch(false)}>
+	<div class="field-group">
+		<label class="field-lbl" for="pilot-deck-select">Pilot Deck</label>
+		<select id="pilot-deck-select" class="select-input" bind:value={pilotSlug}>
+			{#each metaEntries as entry (entry.archetype_slug)}
+				<option value={entry.archetype_slug}>{entry.canonical_name}</option>
+			{/each}
+		</select>
+	</div>
+
+	<div class="field-group">
+		<label class="field-lbl" for="opp-search">Opponent Archetype</label>
+		<input
+			id="opp-search"
+			type="text"
+			class="text-input"
+			bind:value={oppSearch}
+			placeholder="Search opponent or alias..."
+		/>
+		<div class="opp-grid">
+			{#each filteredOpponents as opp (opp.archetype_slug)}
+				<button
+					type="button"
+					class="opp-btn"
+					class:selected={oppSlug === opp.archetype_slug}
+					on:click={() => (oppSlug = opp.archetype_slug)}
+				>
+					<span class="opp-btn-name">{opp.canonical_name}</span>
+					<span class="mono opp-btn-pct">{opp.meta_share_pct.toFixed(0)}%</span>
+				</button>
+			{/each}
+		</div>
+	</div>
+
+	<div class="row-split">
+		<div class="field-group">
+			<span class="field-lbl">Result</span>
+			<div class="score-bar" role="group" aria-label="Match score">
+				{#each scorePresets as sc}
+					<button
+						type="button"
+						class="score-btn mono {sc.tone}"
+						class:active={selectedScore.label === sc.label}
+						on:click={() => (selectedScore = sc)}
+					>
+						{sc.label}
+					</button>
+				{/each}
+			</div>
+		</div>
+
+		<div class="field-group">
+			<span class="field-lbl">Game 1 Seat</span>
+			<div class="seat-bar" role="group" aria-label="Play or Draw">
+				<button
+					type="button"
+					class="seat-btn"
+					class:active={onPlayG1 === true}
+					on:click={() => (onPlayG1 = true)}
+				>
+					On Play
+				</button>
+				<button
+					type="button"
+					class="seat-btn"
+					class:active={onPlayG1 === false}
+					on:click={() => (onPlayG1 = false)}
+				>
+					On Draw
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="field-group">
+		<span class="field-lbl">Observed Opponent Tech (optional)</span>
+		{#if suggestedOppCards.length > 0}
+			<div class="chip-wrap">
+				{#each suggestedOppCards as card}
+					<button
+						type="button"
+						class="tech-chip"
+						class:active={observedCards.some((c) => c.name === card)}
+						on:click={() => toggleObservedCard(card)}
+					>
+						+ {card}
+					</button>
+				{/each}
+			</div>
+		{/if}
+		<OfflineCardAutocomplete {format} onAddCard={addObservedCard} />
+		{#if observedCards.length > 0}
+			<div class="chip-wrap selected-tags">
+				{#each observedCards as tag}
+					<button
+						type="button"
+						class="tech-chip active"
+						on:click={() => toggleObservedCard(tag.name)}
+					>
+						{tag.name} ×
+					</button>
+				{/each}
+			</div>
+		{/if}
+	</div>
+
+	<div class="notes-toggle-wrap">
+		<button type="button" class="toggle-notes" on:click={() => (showNotes = !showNotes)}>
+			<i class={showNotes ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'} aria-hidden="true"></i>
+			<span>Event & Sideboard Notes (optional)</span>
+		</button>
+	</div>
+
+	{#if showNotes}
+		<div class="notes-box">
+			<div class="row-split">
+				<select class="select-input" bind:value={eventType} aria-label="Event type">
+					<option value="testing">Testing</option>
+					<option value="league">MTGO League</option>
+					<option value="challenge">MTGO Challenge</option>
+					<option value="paper_local">Paper Local</option>
+					<option value="paper_major">Paper Major</option>
+				</select>
+				<input
+					type="text"
+					class="text-input"
+					bind:value={eventName}
+					placeholder="Event name (e.g. LobsterCon)"
+				/>
+			</div>
+			<textarea
+				class="textarea-input"
+				rows="2"
+				bind:value={notes}
+				placeholder="Sideboard plan and gameplay notes..."
+			></textarea>
+		</div>
+	{/if}
+
+	<div class="form-actions">
+		<button
+			type="button"
+			class="btn-secondary"
+			disabled={saving}
+			on:click={() => submitMatch(true)}
+		>
+			Save & Log Another
+		</button>
+		<button type="submit" class="btn-primary" disabled={saving}>
+			{saving ? 'Saving…' : 'Save Match'}
+		</button>
+	</div>
+</form>
+
+<style>
+	.quick-form {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+	.field-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+	.field-lbl {
+		font-size: 0.76rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--color-text-secondary);
+	}
+	.select-input,
+	.text-input {
+		height: 36px;
+		padding: 0 0.65rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		font-size: 0.86rem;
+	}
+	.textarea-input {
+		padding: 0.5rem 0.65rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		font-size: 0.85rem;
+		resize: vertical;
+	}
+	.opp-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.4rem;
+		margin-top: 0.2rem;
+	}
+	.opp-btn {
+		min-height: 44px;
+		padding: 0.35rem 0.5rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.3rem;
+		font-size: 0.78rem;
+		cursor: pointer;
+	}
+	.opp-btn.selected {
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary);
+		color: var(--color-primary);
+		font-weight: 600;
+	}
+	.opp-btn-name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.opp-btn-pct {
+		font-size: 0.7rem;
+		color: var(--color-text-muted);
+	}
+	.row-split {
+		display: grid;
+		grid-template-columns: 1.5fr 1fr;
+		gap: 0.75rem;
+	}
+	.score-bar,
+	.seat-bar {
+		display: flex;
+		gap: 0.35rem;
+	}
+	.score-btn,
+	.seat-btn {
+		flex: 1;
+		min-height: 44px;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.score-btn.active.win {
+		background: var(--heat-pos-mild-bg);
+		border-color: var(--color-success);
+		color: var(--color-success);
+	}
+	.score-btn.active.loss {
+		background: var(--heat-neg-mild-bg);
+		border-color: var(--color-error);
+		color: var(--color-error);
+	}
+	.score-btn.active.draw {
+		background: var(--heat-even-bg);
+		border-color: var(--color-border-hover);
+	}
+	.seat-btn.active {
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary);
+		color: var(--color-primary);
+	}
+	.chip-wrap {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	.tech-chip {
+		padding: 0.25rem 0.55rem;
+		border-radius: var(--radius-xs);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		font-size: 0.76rem;
+		cursor: pointer;
+	}
+	.tech-chip.active {
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary);
+		color: var(--color-primary);
+		font-weight: 600;
+	}
+	.toggle-notes {
+		background: transparent;
+		border: none;
+		padding: 0;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--color-text-secondary);
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		cursor: pointer;
+	}
+	.notes-box {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+	.form-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.6rem;
+		padding-top: 0.3rem;
+	}
+	.btn-secondary,
+	.btn-primary {
+		height: 38px;
+		padding: 0 0.95rem;
+		border-radius: var(--radius-sm);
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.btn-secondary {
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+	}
+	.btn-primary {
+		border: 1px solid var(--color-primary);
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+	}
+	@media (max-width: 640px) {
+		.opp-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.row-split {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

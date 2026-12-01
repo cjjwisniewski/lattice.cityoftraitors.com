@@ -1,0 +1,255 @@
+export type FormatId = 'premodern' | 'legacy' | 'pauper' | 'modern' | 'vintage';
+export type ActiveFormatId = 'premodern' | 'legacy';
+export type MacroArchetype = 'aggro' | 'control' | 'combo';
+export type ViewMode = 'personal' | 'community' | 'delta';
+export type ConfidenceTier = 'low' | 'medium' | 'high';
+export type DeltaStatus = 'leak' | 'edge' | 'neutral' | 'insufficient_data';
+
+export interface UserProfile {
+	user_id: string;
+	display_name: string;
+	avatar_url: string;
+	default_format: FormatId;
+	active_decklists: Record<string, string>;
+	role: 'user' | 'admin';
+	is_admin: boolean;
+}
+
+export interface CardInclusion {
+	card: string;
+	inclusion_pct: number;
+	avg_copies: number;
+	main_avg: number;
+	side_avg: number;
+	sample_size: number;
+}
+
+export interface MetagameEntry {
+	archetype_slug: string;
+	canonical_name: string;
+	macro_archetype: MacroArchetype;
+	meta_share_pct: number;
+	deck_count: number;
+	card_inclusions: CardInclusion[];
+}
+
+export interface MetagameSnapshot {
+	format: FormatId;
+	timeframe: 'last_2_weeks' | 'last_2_months' | 'major_events';
+	source: string;
+	total_decks_sampled: number;
+	scraped_utc: string | null;
+	macro_breakdown: Record<MacroArchetype, number>;
+	entries: MetagameEntry[];
+}
+
+export interface MatrixColumn {
+	archetype_slug: string;
+	canonical_name: string;
+	macro_archetype: MacroArchetype;
+	meta_share_pct: number;
+}
+
+export interface MatrixCell {
+	wins: number;
+	losses: number;
+	draws: number;
+	total: number;
+	raw_wr: number | null;
+	smoothed_wr: number | null;
+	display_wr: number | null;
+	confidence_tier: ConfidenceTier;
+	community_wins: number;
+	community_losses: number;
+	community_total: number;
+	community_wr: number | null;
+	delta_pilot: number | null;
+	delta_status: DeltaStatus;
+}
+
+export interface FieldPerformanceSummary {
+	p_field: number | null;
+	raw_win_rate: number | null;
+	field_coverage_pct: number;
+	uncovered_field_pct: number;
+	execution_spread: number | null;
+	total_matches: number;
+	record: { wins: number; losses: number; draws: number };
+}
+
+export interface MatrixRow {
+	pilot_archetype_slug: string;
+	canonical_name: string;
+	macro_archetype: MacroArchetype;
+	active_decklist_id: string | null;
+	active_version_label: string | null;
+	summary: FieldPerformanceSummary;
+	cells: Record<string, MatrixCell>;
+}
+
+export interface MatrixResponse {
+	format: FormatId;
+	scope: ViewMode;
+	smoothed: boolean;
+	meta_scraped_utc: string | null;
+	kpis: FieldPerformanceSummary;
+	columns: MatrixColumn[];
+	rows: MatrixRow[];
+}
+
+export interface ObservedCardTag {
+	name: string;
+	game_seen: 'g1' | 'postboard' | 'both';
+}
+
+export interface MatchRecord {
+	row_key?: string;
+	match_id: string;
+	client_id: string;
+	format_id: FormatId;
+	pilot_archetype_slug: string;
+	pilot_decklist_id: string | null;
+	opponent_archetype_slug: string;
+	games_won: number;
+	games_lost: number;
+	draws: number;
+	on_play_g1: boolean | null;
+	event_type: 'league' | 'challenge' | 'paper_local' | 'paper_major' | 'testing';
+	event_name: string;
+	observed_opponent_cards: ObservedCardTag[];
+	pilot_notable_cards: ObservedCardTag[];
+	notes: string;
+	played_utc: string;
+}
+
+export interface QueuedMatch {
+	client_id: string;
+	format_id: FormatId;
+	pilot_archetype_slug: string;
+	pilot_decklist_id?: string | null;
+	opponent_archetype_slug: string;
+	games_won: number;
+	games_lost: number;
+	draws: number;
+	on_play_g1: boolean | null;
+	event_type: 'league' | 'challenge' | 'paper_local' | 'paper_major' | 'testing';
+	event_name: string;
+	observed_opponent_cards: ObservedCardTag[];
+	notes: string;
+	played_utc: string;
+	queued_at: string;
+}
+
+export interface InclusionDeltaItem {
+	type: 'single' | 'package';
+	cards: string[];
+	label: string;
+	confounded: boolean;
+	with_cohort: { wins: number; total: number; win_rate: number };
+	without_cohort: { wins: number; total: number; win_rate: number };
+	delta_inclusion: number;
+}
+
+export interface NemesisDeltaItem {
+	card_name: string;
+	seen_cohort: { wins: number; total: number; win_rate: number };
+	unseen_cohort: { wins: number; total: number; win_rate: number };
+	delta_nemesis: number;
+}
+
+export interface MatchupDiagnosis {
+	format: FormatId;
+	pilot_archetype: { slug: string; canonical_name: string; macro_archetype: MacroArchetype };
+	opponent_archetype: { slug: string; canonical_name: string; macro_archetype: MacroArchetype };
+	summary: {
+		wins: number;
+		losses: number;
+		draws: number;
+		total: number;
+		raw_win_rate: number | null;
+		smoothed_win_rate: number | null;
+		confidence_tier: ConfidenceTier;
+		community_win_rate: number | null;
+		community_total: number;
+		delta_pilot: number | null;
+		delta_status: DeltaStatus;
+	};
+	play_draw_and_conversion: {
+		match_win_rate: number | null;
+		game_win_rate: number | null;
+		conversion_ratio: number | null;
+		two_zero_wins: number;
+		two_one_wins: number;
+		on_play: { wins: number; total: number; win_rate: number | null };
+		on_draw: { wins: number; total: number; win_rate: number | null };
+		delta_play_draw: number | null;
+	};
+	inclusion_deltas: InclusionDeltaItem[];
+	nemesis_deltas: NemesisDeltaItem[];
+	match_history: MatchRecord[];
+}
+
+export interface PackageDiff {
+	added: { main: Record<string, number>; side: Record<string, number> };
+	removed: { main: Record<string, number>; side: Record<string, number> };
+	changed_cards: string[];
+	is_package: boolean;
+	package_id: string;
+	summary: string;
+	computed_utc: string;
+}
+
+export interface PilotDecklist {
+	decklist_id: string;
+	user_id: string;
+	format_id: FormatId;
+	archetype_slug: string;
+	version_label: string;
+	parent_decklist_id: string | null;
+	maindeck: Record<string, number>;
+	sideboard: Record<string, number>;
+	package_diff: PackageDiff | null;
+	sideboard_plans: Record<string, { in?: Record<string, number>; out?: Record<string, number> }>;
+	is_active: boolean;
+	created_utc: string;
+	unresolved_cards?: string[];
+}
+
+export interface ApiTokenItem {
+	token_id: string;
+	label: string;
+	token_prefix: string;
+	created_utc: string;
+	last_used_utc: string;
+}
+
+export interface CompactCard {
+	o: string;
+	n: string;
+	norm: string;
+	m: string;
+	t: string;
+	f: string[];
+}
+
+export interface CanonicalArchetype {
+	format_id: FormatId;
+	slug: string;
+	canonical_name: string;
+	macro_archetype: MacroArchetype;
+	mtgtop8_ids: number[];
+	aliases: string[];
+	is_active: boolean;
+}
+
+export interface UnmappedArchetype {
+	format_id: FormatId;
+	row_key: string;
+	raw_name: string;
+	mtgtop8_id: number;
+	macro_archetype: MacroArchetype;
+	meta_share_pct: number;
+	timeframe: string;
+	last_seen_utc: string;
+	status: string;
+}
