@@ -139,6 +139,15 @@
 					<i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
 					<span>Metagame</span>
 				</a>
+				<a
+					href="/about"
+					class="nav-link"
+					class:active={pathname.startsWith('/about')}
+					on:click={closeMenu}
+				>
+					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+					<span>About</span>
+				</a>
 			</div>
 
 			{#if !$onlineStore || $outboxStore.length > 0}
