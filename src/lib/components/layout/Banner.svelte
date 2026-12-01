@@ -5,22 +5,27 @@
 	export let bannerData: BannerData | null = null;
 
 	const DISMISS_KEY = 'lattice_banner_dismissed';
-	let dismissedMessage: string | null = null;
+	let dismissed = false;
 
-	if (browser) {
+	$: dismissKey = bannerData
+		? `${bannerData.type || 'info'}:${bannerData.updated_utc || ''}:${bannerData.message || ''}`
+		: '';
+
+	$: if (bannerData?.message && browser) {
+		let savedDismissed: string | null = null;
 		try {
-			dismissedMessage = window.localStorage.getItem(DISMISS_KEY);
+			savedDismissed = window.localStorage.getItem(DISMISS_KEY);
 		} catch {
-			dismissedMessage = null;
+			savedDismissed = null;
 		}
+		dismissed = savedDismissed === dismissKey;
 	}
 
 	function dismiss(): void {
-		if (!bannerData) return;
-		dismissedMessage = bannerData.message;
-		if (browser) {
+		dismissed = true;
+		if (browser && dismissKey) {
 			try {
-				window.localStorage.setItem(DISMISS_KEY, bannerData.message);
+				window.localStorage.setItem(DISMISS_KEY, dismissKey);
 			} catch {
 				// ignore storage errors
 			}
@@ -31,8 +36,8 @@
 		bannerData &&
 		bannerData.enabled &&
 		bannerData.message &&
-		bannerData.message.trim().length > 0 &&
-		dismissedMessage !== bannerData.message
+		bannerData.message.trim() &&
+		!dismissed
 	);
 
 	$: bannerType = bannerData?.type || 'info';
@@ -45,19 +50,13 @@
 </script>
 
 {#if show && bannerData}
-	<div class="banner banner-{bannerType}" role="region" aria-label="Site Announcement">
+	<div class="banner banner-{bannerType}" role="alert">
 		<div class="banner-content">
 			<div class="banner-message">
 				<i class={`fa-solid ${iconClass}`} aria-hidden="true"></i>
 				<span>{bannerData.message}</span>
 			</div>
-			<button
-				type="button"
-				class="banner-dismiss"
-				on:click={dismiss}
-				aria-label="Dismiss announcement"
-				title="Dismiss"
-			>
+			<button type="button" class="dismiss-btn" on:click={dismiss} aria-label="Dismiss banner">
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 			</button>
 		</div>
@@ -67,94 +66,81 @@
 <style>
 	.banner {
 		width: 100%;
-		padding: 0.7rem 1rem;
-		border-bottom: 1px solid;
-		font-size: 0.86rem;
-		animation: bannerSlideDown 0.25s ease;
-	}
-
-	@keyframes bannerSlideDown {
-		from {
-			opacity: 0;
-			transform: translateY(-8px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	.banner-info {
-		background: var(--color-etherium-bg);
-		border-color: var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
-
-	.banner-warning {
-		background: var(--color-warning-bg);
-		border-color: var(--color-warning);
-		color: var(--color-warning);
-	}
-
-	.banner-error {
-		background: var(--color-error-bg);
-		border-color: var(--color-error);
-		color: var(--color-error);
+		padding: 0.75rem 1rem;
+		z-index: 1001;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		transition: all var(--transition-normal);
+		box-shadow: var(--shadow-sm);
+		border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 	}
 
 	.banner-content {
+		width: 100%;
 		max-width: 1540px;
-		margin: 0 auto;
 		display: flex;
+		justify-content: center;
 		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
+		position: relative;
+		padding: 0 2rem;
 	}
 
 	.banner-message {
+		font-weight: 600;
+		font-size: 0.9rem;
+		text-align: center;
 		display: flex;
 		align-items: center;
-		gap: 0.7rem;
-		flex: 1;
-		font-weight: 500;
-		color: var(--color-text-primary);
+		gap: 0.75rem;
+		line-height: 1.4;
 	}
 
 	.banner-message i {
-		font-size: 1rem;
+		font-size: 1.1rem;
 		flex-shrink: 0;
 	}
 
-	.banner-info .banner-message i {
-		color: var(--color-etherium);
-	}
-
-	.banner-warning .banner-message i {
-		color: var(--color-warning);
-	}
-
-	.banner-error .banner-message i {
-		color: var(--color-error);
-	}
-
-	.banner-dismiss {
+	.dismiss-btn {
+		position: absolute;
+		right: 0;
 		background: none;
 		border: none;
-		color: var(--color-text-secondary);
 		cursor: pointer;
-		padding: 0.25rem;
-		border-radius: var(--radius-xs);
+		padding: 0.5rem;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		transition:
-			background-color var(--transition-fast),
-			color var(--transition-fast);
-		flex-shrink: 0;
+		color: currentColor;
+		opacity: 0.7;
+		transition: opacity var(--transition-fast);
 	}
 
-	.banner-dismiss:hover {
-		background: var(--color-bg-hover);
-		color: var(--color-text-primary);
+	.dismiss-btn:hover {
+		opacity: 1;
+	}
+
+	.banner-info {
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+	}
+
+	.banner-warning {
+		background: var(--color-warning);
+		color: #111827;
+	}
+
+	.banner-error {
+		background: var(--color-error);
+		color: #ffffff;
+	}
+
+	@media (max-width: 768px) {
+		.banner-content {
+			padding: 0 1.5rem;
+		}
+		.banner-message {
+			font-size: 0.85rem;
+		}
 	}
 </style>

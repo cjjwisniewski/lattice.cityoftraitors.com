@@ -79,7 +79,7 @@
 			or Cursor directly via Model Context Protocol (MCP).
 		</p>
 
-		<div class="contact-card surface-card">
+		<div class="contact-card">
 			<div class="contact-icon">
 				<i class="fa-brands fa-discord" aria-hidden="true"></i>
 			</div>
@@ -106,7 +106,7 @@
 
 		<div class="cards-grid">
 			{#each metrics as m (m.name)}
-				<article class="info-card surface-card">
+				<article class="info-card">
 					<div class="card-title">
 						<i class={`fa-solid ${m.icon}`} aria-hidden="true"></i>
 						<h3>{m.name}</h3>
@@ -120,7 +120,7 @@
 		<p>Built for tournament floors with low-latency caching and strict per-user isolation.</p>
 
 		<div class="three-col">
-			<article class="info-card surface-card">
+			<article class="info-card">
 				<div class="card-title">
 					<i class="fa-solid fa-database" aria-hidden="true"></i>
 					<h3>MTGTop8 &amp; Scryfall</h3>
@@ -131,7 +131,7 @@
 				</p>
 			</article>
 
-			<article class="info-card surface-card">
+			<article class="info-card">
 				<div class="card-title">
 					<i class="fa-solid fa-wifi" aria-hidden="true"></i>
 					<h3>Offline-First Outbox</h3>
@@ -142,13 +142,13 @@
 				</p>
 			</article>
 
-			<article class="info-card surface-card">
+			<article class="info-card">
 				<div class="card-title">
 					<i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
 					<h3>User Isolation</h3>
 				</div>
 				<p>
-					Your match ledger, notes, and 75-card builds stay isolated to your Discord identity;
+					Your match ledger, notes, and 75-card builds stay isolated to your Discord account;
 					Community mode aggregates anonymized win rates only.
 				</p>
 			</article>
@@ -157,16 +157,16 @@
 		<h2>Remote MCP Integration</h2>
 		<p>
 			Lattice exposes a remote JSON-RPC 2.0 MCP server at
-			<code class="mono inline-code">https://lattice.azure-api.net/api/mcp</code> authenticated with
-			your personal bearer token from
+			<code class="inline-code">https://lattice.azure-api.net/api/mcp</code> authenticated with your
+			personal bearer token from
 			<a href="/account">Account Settings</a>.
 		</p>
 
-		<div class="mcp-list surface-card">
+		<div class="commands-grid">
 			{#each mcpTools as t (t.name)}
-				<div class="mcp-row">
-					<code class="mono mcp-name">{t.name}</code>
-					<span class="mcp-desc">{t.desc}</span>
+				<div class="command-card">
+					<code class="command-name">{t.name}</code>
+					<span class="command-desc">{t.desc}</span>
 				</div>
 			{/each}
 		</div>
@@ -175,180 +175,243 @@
 
 <style>
 	.about-container {
-		max-width: 1020px;
+		max-width: 900px;
 		margin: 0 auto;
-		padding: 1.75rem 1.25rem 2.5rem;
+		padding: 1.75rem 1.25rem;
+		animation: fadeIn 0.35s ease-out;
 	}
 
 	.about-content {
-		display: flex;
-		flex-direction: column;
-		gap: 1.15rem;
+		background-color: var(--color-bg-elevated);
+		padding: 2rem;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
+		border: 1px solid var(--color-border);
+		border-top: 2px solid var(--color-primary);
 	}
 
 	.about-content h1 {
-		margin: 0;
-		font-size: 1.75rem;
-		letter-spacing: -0.02em;
+		text-align: left;
+		margin: 0 0 0.75rem;
+		font-size: 1.6rem;
+		font-weight: 700;
+		letter-spacing: -0.025em;
+		color: var(--color-text-primary);
 	}
 
 	.about-lead {
-		margin: 0;
-		font-size: 0.98rem;
-		line-height: 1.6;
+		margin-top: 0;
+		font-size: 0.96rem;
 		color: var(--color-text-secondary);
-	}
-
-	.about-content h2 {
-		margin: 0.9rem 0 0;
-		font-size: 1.25rem;
-	}
-
-	.about-content > p {
-		margin: 0;
-		font-size: 0.9rem;
-		color: var(--color-text-secondary);
+		line-height: 1.65;
 	}
 
 	.contact-card {
-		padding: 1.05rem 1.25rem;
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		flex-wrap: wrap;
+		gap: 0.95rem;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-left: 3px solid var(--color-primary);
+		border-radius: var(--radius-sm);
+		padding: 0.95rem 1.15rem;
+		margin: 1.4rem 0;
 	}
 
 	.contact-icon {
-		width: 42px;
-		height: 42px;
-		border-radius: var(--radius-sm);
-		background: #5865f2;
-		color: #ffffff;
+		font-size: 1.45rem;
+		color: #5865f2;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 1.3rem;
 		flex-shrink: 0;
 	}
 
 	.contact-details {
-		flex: 1;
-		min-width: 220px;
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
+		gap: 0.2rem;
 		font-size: 0.88rem;
+	}
+
+	.contact-details strong {
+		color: var(--color-text-primary);
+		font-weight: 600;
 	}
 
 	.contact-details span {
 		color: var(--color-text-secondary);
 	}
 
-	.contact-details a {
-		color: var(--color-primary);
-		font-weight: 600;
-	}
-
 	.about-demo-cta {
+		margin-left: auto;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.45rem;
-		padding: 0.48rem 0.9rem;
+		height: 34px;
+		padding: 0 0.85rem;
 		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-etherium-border);
-		background: var(--color-etherium-bg);
-		color: var(--color-etherium);
-		font-size: 0.84rem;
-		font-weight: 600;
+		background: var(--color-primary);
+		border: 1px solid var(--color-primary);
+		color: var(--color-text-on-primary);
 		text-decoration: none;
+		font-size: 0.82rem;
+		font-weight: 600;
+		white-space: nowrap;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast);
 	}
 
 	.about-demo-cta:hover {
-		filter: brightness(1.08);
+		background: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
 		text-decoration: none;
+	}
+
+	.about-content h2 {
+		margin-top: 2rem;
+		margin-bottom: 0.65rem;
+		color: var(--color-text-primary);
+		font-size: 1.2rem;
+		font-weight: 700;
+		letter-spacing: -0.015em;
+		border-bottom: 1px solid var(--color-border);
+		padding-bottom: 0.45rem;
+	}
+
+	p {
+		color: var(--color-text-secondary);
+		font-size: 0.92rem;
+		line-height: 1.6;
+	}
+
+	a {
+		color: var(--color-primary);
+		text-decoration: none;
+		font-weight: 500;
+	}
+
+	a:hover {
+		text-decoration: underline;
+	}
+
+	.inline-code {
+		font-family: var(--font-mono);
+		font-size: 0.84em;
+		padding: 0.1rem 0.35rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		color: var(--color-primary);
 	}
 
 	.cards-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-		gap: 0.85rem;
+		grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+		gap: 0.75rem;
+		margin-top: 1rem;
 	}
 
 	.three-col {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-		gap: 0.85rem;
+		grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+		gap: 0.75rem;
+		margin-top: 1rem;
 	}
 
 	.info-card {
-		padding: 1.05rem 1.15rem;
+		padding: 0.95rem 1rem;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
 		display: flex;
 		flex-direction: column;
-		gap: 0.45rem;
+		gap: 0.4rem;
 	}
 
 	.card-title {
 		display: flex;
 		align-items: center;
-		gap: 0.55rem;
+		gap: 0.5rem;
 	}
 
 	.card-title i {
 		color: var(--color-primary);
-		font-size: 0.95rem;
+		font-size: 0.9rem;
 	}
 
 	.card-title h3 {
 		margin: 0;
-		font-size: 0.96rem;
+		font-size: 0.92rem;
+		color: var(--color-text-primary);
 	}
 
 	.info-card p {
 		margin: 0;
-		font-size: 0.85rem;
+		font-size: 0.82rem;
 		line-height: 1.5;
 		color: var(--color-text-secondary);
 	}
 
-	.inline-code {
-		padding: 0.12rem 0.4rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		font-size: 0.82rem;
+	.commands-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		gap: 0.65rem;
+		margin-top: 1rem;
 	}
 
-	.mcp-list {
-		padding: 0.35rem 1rem;
+	.command-card {
 		display: flex;
 		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.35rem;
+		padding: 0.8rem 0.9rem;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
 	}
 
-	.mcp-row {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.65rem 0;
-		border-bottom: 1px solid var(--color-border-light);
-		flex-wrap: wrap;
-	}
-
-	.mcp-row:last-child {
-		border-bottom: none;
-	}
-
-	.mcp-name {
-		font-size: 0.82rem;
-		font-weight: 700;
+	.command-name {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-weight: 600;
 		color: var(--color-primary);
-		min-width: 195px;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-xs);
+		padding: 0.12rem 0.42rem;
 	}
 
-	.mcp-desc {
-		flex: 1;
-		min-width: 240px;
-		font-size: 0.84rem;
+	.command-desc {
+		font-size: 0.82rem;
 		color: var(--color-text-secondary);
+		line-height: 1.45;
+	}
+
+	@media (max-width: 600px) {
+		.about-container {
+			padding: 1rem;
+		}
+
+		.about-content {
+			padding: 1.35rem;
+		}
+
+		.contact-card {
+			flex-wrap: wrap;
+			padding: 0.9rem 1rem;
+		}
+
+		.about-demo-cta {
+			margin-left: 0;
+			width: 100%;
+			justify-content: center;
+		}
+
+		.commands-grid,
+		.cards-grid {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

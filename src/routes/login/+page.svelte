@@ -1,51 +1,52 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { getLoginUrl } from '$lib/api';
 	import Logo from '$lib/components/brand/Logo.svelte';
+	import { enterDemoMode } from '$lib/stores/app';
 
 	const DISCORD_INVITE_URL = 'https://discord.gg/a5Kyrfekxd';
 
 	const ERROR_MESSAGES: Record<string, string> = {
 		server_required:
 			'Membership in the City of Traitors Discord server is required to sign in to Lattice.',
-		access_denied:
-			'Access denied. You do not hold the required Discord role to sign in.',
-		invalid_state:
-			'Your sign-in session expired or was invalid. Please try again.',
-		no_code:
-			'Authorization code was missing from the Discord callback. Please try again.',
-		discord_api_error:
-			'Communication error with Discord. Please try again in a moment.',
+		access_denied: 'Access denied. You do not hold the required Discord role to sign in.',
+		invalid_state: 'Your sign-in session expired or was invalid. Please try again.',
+		no_code: 'Authorization code was missing from the Discord callback. Please try again.',
+		discord_api_error: 'Communication error with Discord. Please try again in a moment.',
 		callback_failed:
 			'An unexpected error occurred during Discord authentication. Please try again.',
-		invalid_user:
-			'Could not verify a valid Discord account ID. Please try again.'
+		invalid_user: 'Could not verify a valid Discord account ID. Please try again.'
 	};
 
 	$: errorCode = $page.url.searchParams.get('error');
 	$: errorMessage = errorCode
 		? (ERROR_MESSAGES[errorCode] ?? 'Authentication failed. Please try signing in again.')
 		: null;
+
+	function startDemo(): void {
+		enterDemoMode();
+		goto('/demo');
+	}
 </script>
 
-<div class="login-wrap">
-	<section class="surface-card login-card">
-		<div class="logo-box">
-			<Logo size="56px" />
+<svelte:head>
+	<title>Login | Lattice</title>
+</svelte:head>
+
+<div class="login-container">
+	<div class="login-box">
+		<div class="login-logo">
+			<Logo size="4rem" />
 		</div>
-		<h1>Lattice</h1>
-		<p class="sub">Competitive matchup telemetry for Premodern and Legacy</p>
+		<h2>Welcome to Lattice</h2>
+		<p class="subtitle">Competitive matchup telemetry for Premodern &amp; Legacy.</p>
 
 		{#if errorMessage}
-			<div class="err-box" role="alert">
+			<div class="error" role="alert">
 				<div>{errorMessage}</div>
 				{#if errorCode === 'server_required'}
-					<a
-						href={DISCORD_INVITE_URL}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="join-btn"
-					>
+					<a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" class="join-btn">
 						<i class="fa-brands fa-discord" aria-hidden="true"></i>
 						<span>Join City of Traitors Discord</span>
 					</a>
@@ -53,63 +54,114 @@
 			</div>
 		{/if}
 
-		<a href={getLoginUrl('/')} class="discord-btn">
+		<a href={getLoginUrl('/')} class="login-button">
 			<i class="fa-brands fa-discord" aria-hidden="true"></i>
-			<span>Continue with Discord</span>
+			Login with Discord
 		</a>
 
-		<p class="gate-hint">
-			Sign-in is open to members of the City of Traitors Discord. The interactive demo is open to
-			everyone.
-		</p>
+		<div class="demo-divider"><span>or explore without signing in</span></div>
 
-		<a href="/demo" class="demo-link">Explore Interactive Demo</a>
-	</section>
+		<button type="button" class="demo-button" on:click={startDemo}>
+			<i class="fa-solid fa-flask" aria-hidden="true"></i>
+			Try Interactive Demo (No Login Required)
+		</button>
+		<p class="demo-hint">
+			Explore a seeded Premodern &amp; Legacy matrix, inspect versioned 75-card decklists, and test
+			quick match logging locally.
+		</p>
+	</div>
 </div>
 
 <style>
-	.login-wrap {
-		padding: 3rem 1rem;
+	.login-container {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-height: calc(100vh - 4rem);
+		padding: 2rem;
+		background: transparent;
+		animation: fadeIn 0.35s ease-out;
+	}
+
+	.login-box {
+		background-color: var(--color-bg-elevated);
+		padding: 2rem;
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-md);
+		text-align: center;
+		max-width: 410px;
+		width: 100%;
+		margin-bottom: 2rem;
+		border: 1px solid var(--color-border);
+		border-top: 2px solid var(--color-primary);
+	}
+
+	.login-logo {
+		margin-bottom: 1.25rem;
+		color: var(--color-primary);
 		display: flex;
 		justify-content: center;
 	}
-	.login-card {
+
+	.login-box h2 {
+		margin: 0;
+		font-size: 1.65rem;
+		font-weight: 700;
+		letter-spacing: -0.025em;
+		color: var(--color-text-primary);
+	}
+
+	.subtitle {
+		color: var(--color-text-secondary);
+		font-size: 0.92rem;
+		margin: 0.4rem 0 1.5rem;
+	}
+
+	.login-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.65rem;
+		height: 42px;
+		padding: 0 1.4rem;
+		background-color: #5865f2;
+		color: #ffffff;
+		text-decoration: none;
+		border-radius: var(--radius-sm);
+		font-weight: 600;
+		font-size: 0.92rem;
+		transition: background-color var(--transition-fast);
 		width: 100%;
-		max-width: 420px;
-		padding: 2rem 1.5rem;
+		border: 1px solid #4752c4;
+		cursor: pointer;
+	}
+
+	.login-button:hover {
+		background-color: #4752c4;
+		text-decoration: none;
+	}
+
+	.login-button i {
+		font-size: 1.1rem;
+	}
+
+	.error {
+		background-color: var(--color-error-bg);
+		border: 1px solid var(--color-error-border);
+		color: var(--color-error);
+		padding: 0.85rem 1rem;
+		border-radius: var(--radius-sm);
+		margin: 1rem 0;
+		font-size: 0.86rem;
+		line-height: 1.45;
 		text-align: center;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.65rem;
 	}
-	.logo-box {
-		color: var(--color-primary);
-	}
-	h1 {
-		margin: 0;
-		font-size: 1.45rem;
-		font-weight: 700;
-		letter-spacing: -0.02em;
-	}
-	.sub {
-		margin: 0;
-		font-size: 0.88rem;
-		color: var(--color-text-secondary);
-	}
-	.err-box {
-		width: 100%;
-		padding: 0.7rem 0.75rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-error-bg);
-		border: 1px solid var(--color-error-border);
-		color: var(--color-error);
-		font-size: 0.82rem;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.6rem;
-	}
+
 	.join-btn {
 		display: inline-flex;
 		align-items: center;
@@ -124,38 +176,77 @@
 		font-weight: 600;
 		text-decoration: none;
 	}
+
 	.join-btn:hover {
 		background: var(--color-bg-hover);
 		text-decoration: none;
 	}
-	.discord-btn {
-		width: 100%;
-		height: 40px;
-		margin-top: 0.4rem;
-		border-radius: var(--radius-sm);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		font-size: 0.9rem;
-		font-weight: 600;
+
+	.demo-divider {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 1.25rem 0 1rem;
+		color: var(--color-text-muted);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+
+	.demo-divider::before,
+	.demo-divider::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: var(--color-border);
+	}
+
+	.demo-button {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
-		text-decoration: none;
+		gap: 0.55rem;
+		height: 42px;
+		padding: 0 1.2rem;
+		background: var(--color-etherium-bg);
+		color: var(--color-etherium);
+		border: 1px solid var(--color-etherium-border);
+		border-radius: var(--radius-sm);
+		font-weight: 600;
+		font-size: 0.88rem;
+		width: 100%;
+		cursor: pointer;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
-	.discord-btn:hover {
-		background: var(--color-primary-dark);
-		text-decoration: none;
+
+	.demo-button:hover {
+		background: var(--color-etherium);
+		border-color: var(--color-etherium);
+		color: #ffffff;
 	}
-	.gate-hint {
-		margin: 0;
-		font-size: 0.76rem;
-		line-height: 1.4;
+
+	.demo-hint {
+		margin: 0.65rem 0 0;
+		font-size: 0.78rem;
 		color: var(--color-text-muted);
+		line-height: 1.45;
 	}
-	.demo-link {
-		font-size: 0.84rem;
-		color: var(--color-text-secondary);
-		margin-top: 0.2rem;
+
+	@media (max-width: 480px) {
+		.login-container {
+			padding: 1rem;
+		}
+
+		.login-box {
+			padding: 1.5rem 1.15rem;
+		}
+
+		.login-box h2 {
+			font-size: 1.35rem;
+		}
 	}
 </style>

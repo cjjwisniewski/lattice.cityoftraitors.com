@@ -78,30 +78,36 @@
 		</div>
 	{:else if $userStore}
 		<div class="surface-card profile-card">
-			<div class="avatar-wrap">
-				{#if $userStore.avatar_url}
-					<img src={$userStore.avatar_url} alt={$userStore.display_name} class="profile-avatar" />
-				{:else}
-					<div class="avatar-placeholder">{avatarInitial}</div>
-				{/if}
-				<span class="status-dot" title="Connected"></span>
+			<div class="profile-left">
+				<div class="avatar-wrap">
+					{#if $userStore.avatar_url}
+						<img src={$userStore.avatar_url} alt={$userStore.display_name} class="profile-avatar" />
+					{:else}
+						<div class="avatar-placeholder">{avatarInitial}</div>
+					{/if}
+					<span class="status-dot" title="Connected"></span>
+				</div>
+
+				<div class="profile-info">
+					<h1>{$userStore.display_name}</h1>
+					<div class="profile-meta">
+						<span class="role-badge" class:admin={$userStore.is_admin}>
+							<i
+								class={`fa-solid ${$userStore.is_admin ? 'fa-shield-halved' : 'fa-user'}`}
+								aria-hidden="true"
+							></i>
+							{$userStore.is_admin ? 'Administrator' : 'Pilot'}
+						</span>
+					</div>
+				</div>
 			</div>
 
-			<div class="profile-info">
-				<h1>{$userStore.display_name}</h1>
-				<div class="profile-meta">
-					<span class="role-badge" class:admin={$userStore.is_admin}>
-						<i
-							class={`fa-solid ${$userStore.is_admin ? 'fa-shield-halved' : 'fa-user'}`}
-							aria-hidden="true"
-						></i>
-						{$userStore.is_admin ? 'Administrator' : 'Pilot'}
-					</span>
-					<span class="discord-pill">
-						<i class="fa-brands fa-discord" aria-hidden="true"></i>
-						Discord Connected
-					</span>
-				</div>
+			<div class="profile-right">
+				<span class="discord-status-badge">
+					<span class="discord-pulse-dot" aria-hidden="true"></span>
+					<i class="fa-brands fa-discord" aria-hidden="true"></i>
+					Discord Connected
+				</span>
 			</div>
 		</div>
 
@@ -147,11 +153,16 @@
 		{#if activeTab === 'preferences'}
 			<div class="tab-panel">
 				<section class="surface-card settings-card">
-					<div class="card-head">
-						<h2>Pilot Preferences</h2>
-						<p class="card-sub">
-							Defaults for your personal matchup matrix, decklists, and match logger.
-						</p>
+					<div class="section-title-row">
+						<div class="section-title-icon">
+							<i class="fa-solid fa-sliders" aria-hidden="true"></i>
+						</div>
+						<div class="card-head">
+							<h2>Pilot Preferences</h2>
+							<p class="card-sub">
+								Defaults for your personal matchup matrix, decklists, and match logger.
+							</p>
+						</div>
 					</div>
 
 					<div class="form-grid">
@@ -193,9 +204,14 @@
 		{:else if activeTab === 'account'}
 			<div class="tab-panel">
 				<section class="surface-card settings-card">
-					<div class="card-head">
-						<h2>Account Information</h2>
-						<p class="card-sub">Identity and role details synced from Discord OAuth.</p>
+					<div class="section-title-row">
+						<div class="section-title-icon">
+							<i class="fa-solid fa-id-card" aria-hidden="true"></i>
+						</div>
+						<div class="card-head">
+							<h2>Account Information</h2>
+							<p class="card-sub">Identity and role details synced from Discord OAuth.</p>
+						</div>
 					</div>
 
 					<div class="info-rows">
@@ -249,7 +265,7 @@
 
 <style>
 	.account-page {
-		max-width: 960px;
+		max-width: 860px;
 		margin: 0 auto;
 		padding: 1.5rem 1.25rem;
 		display: flex;
@@ -284,9 +300,24 @@
 	.profile-card {
 		padding: 1.35rem 1.5rem;
 		display: flex;
+		justify-content: space-between;
 		align-items: center;
 		gap: 1.25rem;
 		flex-wrap: wrap;
+		border-top: 2px solid var(--color-primary);
+	}
+
+	.profile-left {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		flex-wrap: wrap;
+	}
+
+	.profile-right {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
 	}
 
 	.avatar-wrap {
@@ -366,17 +397,47 @@
 		color: var(--color-etherium);
 	}
 
-	.discord-pill {
+	.discord-status-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.38rem;
-		padding: 0.22rem 0.6rem;
-		border-radius: var(--radius-xs);
-		background: rgba(88, 101, 242, 0.14);
-		border: 1px solid rgba(88, 101, 242, 0.34);
-		color: #7c89ff;
-		font-size: 0.78rem;
+		gap: 0.45rem;
+		padding: 0.42rem 0.78rem;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		color: var(--color-text-secondary);
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
 		font-weight: 600;
+		letter-spacing: 0.02em;
+	}
+
+	.discord-pulse-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background-color: var(--color-success);
+	}
+
+	.section-title-row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.section-title-icon {
+		width: 32px;
+		height: 32px;
+		border-radius: 8px;
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.95rem;
+		flex-shrink: 0;
 	}
 
 	.account-tabs {

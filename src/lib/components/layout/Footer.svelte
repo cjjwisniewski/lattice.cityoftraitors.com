@@ -5,123 +5,111 @@
 	const appVersion = '1.0.0';
 </script>
 
-<footer class="footer">
-	<div class="footer-content">
-		<div class="footer-left">
+<footer>
+	<div class="footer-inner">
+		<div class="footer-meta">
 			<span class="footer-brand">Lattice</span>
-			<span class="footer-sep">·</span>
-			<span class="footer-tagline">Part of the City of Traitors community</span>
-			<span class="footer-sep">·</span>
-			<a
-				href="https://seeker.cityoftraitors.com"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="footer-link"
+			<span class="footer-sep" aria-hidden="true">&middot;</span>
+			<span>
+				Part of the
+				<a href="https://cityoftraitors.com" target="_blank" rel="noopener noreferrer"
+					>City of Traitors</a
+				>
+				community
+			</span>
+			<span class="footer-sep" aria-hidden="true">&middot;</span>
+			<a href="https://seeker.cityoftraitors.com" target="_blank" rel="noopener noreferrer"
+				>Seeker</a
 			>
-				Seeker
-			</a>
-			<span class="footer-sep">·</span>
-			<button type="button" class="discord-btn" on:click={() => (showDiscordModal = true)}>
-				<i class="fa-brands fa-discord" aria-hidden="true"></i>
+			<span class="footer-sep" aria-hidden="true">&middot;</span>
+			<button type="button" class="footer-discord-btn" on:click={() => (showDiscordModal = true)}>
 				Join Discord
 			</button>
 		</div>
-		<div class="footer-right">
-			<span class="footer-version mono">v{appVersion}</span>
-		</div>
+		<span class="version">v{appVersion}</span>
 	</div>
 </footer>
 
 <DiscordInviteModal bind:open={showDiscordModal} />
 
 <style>
-	.footer {
-		border-top: 1px solid var(--color-border);
-		background: var(--color-bg-elevated);
-		padding: 1.15rem 1.5rem;
+	footer {
 		margin-top: auto;
+		padding: 0.9rem 1.25rem;
+		background: var(--color-bg-elevated);
+		color: var(--color-text-muted);
+		font-size: 0.78rem;
+		border-top: 1px solid var(--color-border);
+		transition:
+			background-color var(--transition-normal),
+			border-color var(--transition-normal),
+			color var(--transition-normal);
 	}
 
-	.footer-content {
+	.footer-inner {
 		max-width: 1540px;
 		margin: 0 auto;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: 0.75rem;
 		flex-wrap: wrap;
 	}
 
-	.footer-left {
+	.footer-meta {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
 		flex-wrap: wrap;
-		font-size: 0.85rem;
-		color: var(--color-text-secondary);
+		gap: 0.45rem;
 	}
 
 	.footer-brand {
 		font-weight: 600;
-		color: var(--color-primary);
+		color: var(--color-text-secondary);
 	}
 
 	.footer-sep {
-		color: var(--color-text-muted);
+		opacity: 0.5;
 	}
 
-	.footer-link {
-		color: var(--color-text-secondary);
-		text-decoration: none;
-		transition: color var(--transition-fast);
-	}
-
-	.footer-link:hover {
-		color: var(--color-primary);
-		text-decoration: underline;
-	}
-
-	.discord-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
+	a,
+	.footer-discord-btn {
 		background: none;
 		border: none;
 		padding: 0;
 		font: inherit;
-		font-size: 0.85rem;
 		color: var(--color-text-secondary);
 		cursor: pointer;
-		transition: color var(--transition-fast);
+		text-decoration: underline;
+		text-decoration-color: var(--color-border-hover);
+		text-underline-offset: 2px;
+		transition:
+			color var(--transition-fast),
+			text-decoration-color var(--transition-fast);
 	}
 
-	.discord-btn:hover {
-		color: #5865f2;
+	a:hover,
+	.footer-discord-btn:hover {
+		color: var(--color-primary);
+		text-decoration-color: var(--color-primary);
 	}
 
-	.discord-btn i {
-		font-size: 0.9rem;
-	}
-
-	.footer-right {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.footer-version {
-		font-size: 0.75rem;
+	.version {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		font-size: 0.72rem;
 		color: var(--color-text-muted);
+		opacity: 0.75;
 	}
 
-	@media (max-width: 640px) {
-		.footer {
-			padding: 1rem;
+	@media (max-width: 600px) {
+		.footer-inner {
+			justify-content: center;
+			text-align: center;
 		}
-		.footer-content {
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 0.5rem;
+
+		.footer-meta {
+			justify-content: center;
 		}
 	}
 </style>

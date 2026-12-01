@@ -113,12 +113,13 @@
 </script>
 
 <div class="app-shell">
+	{#if showChrome && bannerData && !($demoModeStore && !$isAuthenticatedStore)}
+		<Banner {bannerData} />
+	{/if}
 	{#if showChrome}
 		<Navbar />
 		{#if $demoModeStore && !$isAuthenticatedStore}
 			<DemoBanner />
-		{:else if bannerData}
-			<Banner {bannerData} />
 		{/if}
 	{/if}
 
@@ -149,6 +150,8 @@
 	}
 	.app-main {
 		flex: 1;
+		background: transparent;
+		animation: fadeIn 0.35s ease-out;
 	}
 	.toast-stack {
 		position: fixed;
