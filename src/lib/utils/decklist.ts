@@ -1,7 +1,7 @@
 import type { CompactCard, PackageDiff } from '$lib/types/lattice';
 
 const DECK_LINE_RE = /^(?:(sb|sideboard)\s*[:\-]?\s*)?(\d+)\s*x?\s+(.+?)\s*$/i;
-const SET_SUFFIX_RE = /\s+\([A-Z0-9]{2,6}\)\s*[A-Za-z0-9-]*\s*$/;
+const SET_SUFFIX_RE = /\s+\([A-Z0-9]{2,6}\)\s*[A-Za-z0-9-]*(?:\s+\*[FE]\*)?\s*$/i;
 
 export function normalizeCardName(raw: string): string {
 	return raw

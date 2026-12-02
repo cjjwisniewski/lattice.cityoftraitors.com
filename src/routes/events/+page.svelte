@@ -755,37 +755,31 @@
 						</label>
 					</div>
 
-					<div class="row-2">
-						<label class="field">
-							<span class="lbl">Deck / Archetype</span>
-							<select
-								class="inp"
-								bind:value={pilotArchetypeSlug}
-								on:change={handleCreateArchetypeChange}
-							>
-								<option value="">Unspecified</option>
-								{#each archetypeOptions as arch (arch.slug)}
-									<option value={arch.slug}>{arch.label}</option>
-								{/each}
-							</select>
-						</label>
+					<label class="field">
+						<span class="lbl">Deck / Archetype</span>
+						<select
+							class="inp"
+							bind:value={pilotArchetypeSlug}
+							on:change={handleCreateArchetypeChange}
+						>
+							<option value="">Unspecified</option>
+							{#each archetypeOptions as arch (arch.slug)}
+								<option value={arch.slug}>{arch.label}</option>
+							{/each}
+						</select>
+					</label>
 
-						<label class="field">
-							<span class="lbl">75-Card Build (optional)</span>
-							<select
-								class="inp"
-								bind:value={pilotDecklistId}
-								on:change={handleCreateDecklistChange}
-							>
-								<option value="">Any / Archetype Only</option>
-								{#each createDecklistOptions as dl (dl.decklist_id)}
-									<option value={dl.decklist_id}>
-										{dl.version_label}{dl.is_active ? ' (Active)' : ''}
-									</option>
-								{/each}
-							</select>
-						</label>
-					</div>
+					<label class="field">
+						<span class="lbl">75-Card Build (optional)</span>
+						<select class="inp" bind:value={pilotDecklistId} on:change={handleCreateDecklistChange}>
+							<option value="">Any / Archetype Only</option>
+							{#each createDecklistOptions as dl (dl.decklist_id)}
+								<option value={dl.decklist_id}>
+									{dl.version_label}{dl.is_active ? ' (Active)' : ''}
+								</option>
+							{/each}
+						</select>
+					</label>
 
 					<label class="field">
 						<span class="lbl">Location / Venue (optional)</span>
@@ -1200,6 +1194,9 @@
 	}
 	.create-card {
 		padding: 1rem;
+		min-width: 0;
+		width: 100%;
+		box-sizing: border-box;
 	}
 	.mode-switch {
 		display: grid;
@@ -1233,13 +1230,15 @@
 	}
 	.row-2 {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: end;
 		gap: 0.6rem;
 	}
 	.field {
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
+		min-width: 0;
 	}
 	.lbl {
 		font-size: 0.74rem;
@@ -1247,9 +1246,15 @@
 		color: var(--color-text-secondary);
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
+		min-width: 0;
+		overflow-wrap: break-word;
 	}
 	.inp,
 	.txt {
+		width: 100%;
+		min-width: 0;
+		max-width: 100%;
+		box-sizing: border-box;
 		padding: 0.45rem 0.65rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);

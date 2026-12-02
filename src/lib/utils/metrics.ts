@@ -79,7 +79,11 @@ export function sanitizeInternalPath(rawPath: string | null | undefined, fallbac
 export function sanitizeMoxfieldUrl(rawUrl: string | null | undefined): string | null {
 	if (!rawUrl || typeof rawUrl !== 'string') return null;
 	try {
-		const parsed = new URL(rawUrl.trim());
+		let candidate = rawUrl.trim();
+		if (/^(?:www\.)?moxfield\.com\//i.test(candidate)) {
+			candidate = `https://${candidate}`;
+		}
+		const parsed = new URL(candidate);
 		if (parsed.protocol !== 'https:') return null;
 		const host = parsed.hostname.toLowerCase();
 		if (host !== 'moxfield.com' && host !== 'www.moxfield.com') return null;

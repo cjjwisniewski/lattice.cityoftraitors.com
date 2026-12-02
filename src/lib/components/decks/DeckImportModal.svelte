@@ -8,6 +8,7 @@
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import type { CompactCard, MetagameEntry, PilotDecklist } from '$lib/types/lattice';
 	import { computeLocalDiff, parsePlaintextDecklist } from '$lib/utils/decklist';
+	import { sanitizeMoxfieldUrl } from '$lib/utils/metrics';
 
 	export let open = false;
 	export let existingLists: PilotDecklist[] = [];
@@ -24,6 +25,8 @@
 	let moxfieldInput = '';
 	let fetchedMoxfieldUrl = '';
 	let fetchingMoxfield = false;
+	let moxfieldHint = '';
+	let decklistTextarea: HTMLTextAreaElement | null = null;
 	let saving = false;
 	let wasOpen = false;
 	let loadedFormat: string | null = null;
@@ -68,6 +71,7 @@
 
 	$: if (open && !wasOpen) {
 		wasOpen = true;
+		moxfieldHint = '';
 		if (initialArchetypeSlug) {
 			archetypeSlug = initialArchetypeSlug;
 		}
@@ -81,6 +85,8 @@
 	} else if (!open && wasOpen) {
 		wasOpen = false;
 	}
+
+	$: normalizedMoxfieldHref = sanitizeMoxfieldUrl(moxfieldInput);
 
 	$: parsed = parsePlaintextDecklist(rawDecklist, cards);
 	$: parentList =
@@ -101,6 +107,7 @@
 		const target = moxfieldInput.trim();
 		if (!target || fetchingMoxfield) return;
 		fetchingMoxfield = true;
+		moxfieldHint = '';
 		try {
 			const res = await fetchMoxfieldDeck(target);
 			rawDecklist = res.plaintext;
@@ -112,7 +119,10 @@
 			const sb = Object.values(res.sideboard).reduce((a, b) => a + b, 0);
 			pushToast(`Imported "${res.deck_name}" (${mb} MB / ${sb} SB) from Moxfield`, 'success');
 		} catch (err) {
-			pushToast(err instanceof Error ? err.message : 'Moxfield import failed', 'error');
+			const msg = err instanceof Error ? err.message : 'Moxfield import failed';
+			moxfieldHint = msg;
+			pushToast(msg, 'error');
+			decklistTextarea?.focus();
 		} finally {
 			fetchingMoxfield = false;
 		}
@@ -128,7 +138,7 @@
 				version_label: versionLabel.trim(),
 				raw_decklist: rawDecklist,
 				parent_decklist_id: parentList?.decklist_id ?? null,
-				moxfield_url: fetchedMoxfieldUrl || null,
+				moxfield_url: fetchedMoxfieldUrl || normalizedMoxfieldHref || null,
 				is_active: true
 			});
 			pushToast(`Saved ${res.decklist.version_label}`, 'success');
@@ -136,6 +146,7 @@
 			rawDecklist = '';
 			moxfieldInput = '';
 			fetchedMoxfieldUrl = '';
+			moxfieldHint = '';
 			onCreated(res.decklist);
 			onClose();
 		} catch (err) {
@@ -187,6 +198,21 @@
 						</button>
 					</div>
 				</label>
+				{#if moxfieldHint}
+					<div class="mox-hint" role="status">
+						<span>{moxfieldHint}</span>
+						{#if normalizedMoxfieldHref}
+							<a
+								href={normalizedMoxfieldHref}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="mox-ext-link"
+							>
+								Open deck on Moxfield ↗
+							</a>
+						{/if}
+					</div>
+				{/if}
 			</div>
 			<div class="row-2">
 				<label class="field">
@@ -217,6 +243,7 @@
 				<textarea
 					class="txt"
 					rows="9"
+					bind:this={decklistTextarea}
 					bind:value={rawDecklist}
 					placeholder={'4 Swords to Plowshares\n4 Standstill\n...\n\nSideboard\n3 Hydroblast'}
 					required
@@ -300,6 +327,25 @@
 	.mox-row .inp {
 		flex: 1;
 		background: var(--color-bg-elevated);
+	}
+	.mox-hint {
+		margin-top: 0.5rem;
+		padding: 0.5rem 0.65rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-warning-bg);
+		border: 1px solid var(--color-warning-border);
+		color: var(--color-warning);
+		font-size: 0.78rem;
+		line-height: 1.4;
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+	.mox-ext-link {
+		align-self: flex-start;
+		font-weight: 600;
+		color: var(--color-primary);
+		text-decoration: underline;
 	}
 	.row-2 {
 		display: grid;

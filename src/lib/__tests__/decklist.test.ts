@@ -51,4 +51,12 @@ describe('decklist parser and diff', () => {
 		expect(parsed.maindeckCount).toBe(4);
 		expect(parsed.sideboardCount).toBe(3);
 	});
+
+	it('strips Moxfield foil and etched markers along with set codes', () => {
+		const parsed = parsePlaintextDecklist(
+			'4 Swords to Plowshares (ICE) 54 *F*\n2 Brainstorm (MMQ) 61 *e*'
+		);
+		expect(parsed.maindeck).toEqual({ 'Swords to Plowshares': 4, Brainstorm: 2 });
+		expect(parsed.maindeckCount).toBe(6);
+	});
 });
