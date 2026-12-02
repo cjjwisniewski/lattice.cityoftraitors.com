@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import {
+		createMajorEvent,
+		deleteMajorEvent,
 		fetchAdminArchetypes,
 		fetchAdminOverview,
 		fetchBanner,
+		fetchTournaments,
 		getLoginUrl,
 		mapAdminAlias,
 		triggerAdminMetaSync,
@@ -17,10 +20,11 @@
 		BannerType,
 		CanonicalArchetype,
 		FormatId,
+		MajorEventRecord,
 		UnmappedArchetype
 	} from '$lib/types/lattice';
 
-	type AdminTab = 'overview' | 'users' | 'archetypes' | 'banner';
+	type AdminTab = 'overview' | 'users' | 'archetypes' | 'major_events' | 'banner';
 
 	let activeTab: AdminTab = 'overview';
 	let loading = false;
@@ -45,6 +49,15 @@
 	let savingBanner = false;
 	let bannerLoaded = false;
 
+	// Major Events
+	let majorEvents: MajorEventRecord[] = [];
+	let meName = '';
+	let meDate = new Date().toISOString().slice(0, 10);
+	let meLocation = '';
+	let meNotes = '';
+	let savingMajorEvent = false;
+	let deletingMajorId: string | null = null;
+
 	$: if (canAccessAdmin && (!loadedOnce || lastLoadedFormat !== $formatStore)) {
 		const isFirst = !loadedOnce;
 		loadedOnce = true;
@@ -52,7 +65,9 @@
 		if (isFirst) {
 			loadAllAdminData($formatStore);
 		} else {
-			loadArchetypesData($formatStore).catch(() => {});
+			Promise.all([loadArchetypesData($formatStore), loadMajorEventsData($formatStore)]).catch(
+				() => {}
+			);
 		}
 	}
 
@@ -88,14 +103,61 @@
 		}
 	}
 
+	async function loadMajorEventsData(fmt: FormatId): Promise<void> {
+		const res = await fetchTournaments({ format: fmt });
+		majorEvents = res.major_events || [];
+	}
+
 	async function loadAllAdminData(fmt: FormatId): Promise<void> {
 		loading = true;
 		try {
-			await Promise.all([loadOverviewData(), loadArchetypesData(fmt), loadBannerConfig()]);
+			await Promise.all([
+				loadOverviewData(),
+				loadArchetypesData(fmt),
+				loadMajorEventsData(fmt),
+				loadBannerConfig()
+			]);
 		} catch (e) {
 			pushToast(e instanceof Error ? e.message : 'Failed to load admin console.', 'error');
 		} finally {
 			loading = false;
+		}
+	}
+
+	async function handleCreateMajorEvent(): Promise<void> {
+		if (!meName.trim() || savingMajorEvent) return;
+		savingMajorEvent = true;
+		try {
+			const res = await createMajorEvent({
+				format_id: $formatStore,
+				name: meName.trim(),
+				event_date: meDate || undefined,
+				location: meLocation.trim() || undefined,
+				notes: meNotes.trim() || undefined
+			});
+			pushToast(`Created Major Event: ${res.major_event.name}`, 'success');
+			meName = '';
+			meLocation = '';
+			meNotes = '';
+			await loadMajorEventsData($formatStore);
+		} catch (e) {
+			pushToast(e instanceof Error ? e.message : 'Failed to create Major Event.', 'error');
+		} finally {
+			savingMajorEvent = false;
+		}
+	}
+
+	async function handleDeleteMajorEvent(me: MajorEventRecord): Promise<void> {
+		if (deletingMajorId) return;
+		deletingMajorId = me.major_event_id;
+		try {
+			await deleteMajorEvent(me.major_event_id);
+			pushToast(`Deleted Major Event ${me.name} (pilot data preserved)`, 'info');
+			await loadMajorEventsData($formatStore);
+		} catch (e) {
+			pushToast(e instanceof Error ? e.message : 'Failed to delete Major Event.', 'error');
+		} finally {
+			deletingMajorId = null;
 		}
 	}
 
@@ -292,6 +354,20 @@
 				Archetypes
 				{#if unmapped.length > 0}
 					<span class="tab-badge warn mono">{unmapped.length}</span>
+				{/if}
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'major_events'}
+				class="tab-btn"
+				class:active={activeTab === 'major_events'}
+				on:click={() => (activeTab = 'major_events')}
+			>
+				<i class="fa-solid fa-trophy" aria-hidden="true"></i>
+				Major Events
+				{#if majorEvents.length > 0}
+					<span class="tab-badge mono">{majorEvents.length}</span>
 				{/if}
 			</button>
 			<button
@@ -548,6 +624,107 @@
 							</div>
 						{/each}
 					</div>
+				</section>
+			</div>
+		{:else if activeTab === 'major_events'}
+			<div class="tab-panel">
+				<section class="surface-card panel-box">
+					<div class="panel-header">
+						<div>
+							<h2>Canonical Major Events ({formatLabel($formatStore)})</h2>
+							<p class="muted">
+								Define shared tournament tags so crew members can link personal runs into one
+								Combined Room Matrix.
+							</p>
+						</div>
+					</div>
+
+					<form class="me-form" on:submit|preventDefault={handleCreateMajorEvent}>
+						<div class="me-row">
+							<label class="field-group me-grow">
+								<span class="ctrl-label">Event Name</span>
+								<input
+									type="text"
+									class="me-inp"
+									bind:value={meName}
+									placeholder="e.g. LobsterCon 2027"
+									required
+								/>
+							</label>
+							<label class="field-group">
+								<span class="ctrl-label">Date</span>
+								<input type="date" class="me-inp mono" bind:value={meDate} />
+							</label>
+							<label class="field-group">
+								<span class="ctrl-label">Location</span>
+								<input
+									type="text"
+									class="me-inp"
+									bind:value={meLocation}
+									placeholder="e.g. Boston, MA"
+								/>
+							</label>
+						</div>
+						<label class="field-group">
+							<span class="ctrl-label">Notes (optional)</span>
+							<input
+								type="text"
+								class="me-inp"
+								bind:value={meNotes}
+								placeholder="Format notes, venue, or round cap"
+							/>
+						</label>
+						<div>
+							<button type="submit" class="btn-pri" disabled={savingMajorEvent || !meName.trim()}>
+								<i class="fa-solid fa-plus" aria-hidden="true"></i>
+								{savingMajorEvent ? 'Saving…' : `Create ${formatLabel($formatStore)} Major Event`}
+							</button>
+						</div>
+					</form>
+				</section>
+
+				<section class="surface-card panel-box">
+					<h2>Active {formatLabel($formatStore)} Major Events ({majorEvents.length})</h2>
+					{#if majorEvents.length === 0}
+						<p class="muted">No Major Events defined for {formatLabel($formatStore)} yet.</p>
+					{:else}
+						<div class="table-wrap">
+							<table>
+								<thead>
+									<tr>
+										<th>Name</th>
+										<th>Tag ID</th>
+										<th>Date</th>
+										<th>Location</th>
+										<th>Notes</th>
+										<th>Action</th>
+									</tr>
+								</thead>
+								<tbody>
+									{#each majorEvents as me (me.major_event_id)}
+										<tr>
+											<td class="row-name">{me.name}</td>
+											<td class="mono muted-cell">{me.major_event_id}</td>
+											<td class="mono muted-cell">{me.event_date || '—'}</td>
+											<td class="muted-cell">{me.location || '—'}</td>
+											<td class="muted-cell">{me.notes || '—'}</td>
+											<td>
+												<button
+													type="button"
+													class="btn-sec sm"
+													disabled={deletingMajorId === me.major_event_id}
+													on:click={() => handleDeleteMajorEvent(me)}
+													title="Delete tag (keeps pilot events and matches intact)"
+												>
+													{deletingMajorId === me.major_event_id ? 'Removing…' : 'Delete'}
+												</button>
+											</td>
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+					{/if}
 				</section>
 			</div>
 		{:else if activeTab === 'banner'}
@@ -1173,5 +1350,33 @@
 	.btn-sec:disabled {
 		opacity: 0.6;
 		cursor: not-allowed;
+	}
+
+	.me-form {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.me-row {
+		display: grid;
+		grid-template-columns: minmax(220px, 1.4fr) 160px minmax(160px, 1fr);
+		gap: 0.65rem;
+	}
+
+	.me-inp {
+		height: 36px;
+		padding: 0 0.7rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
+		font-size: 0.85rem;
+	}
+
+	@media (max-width: 768px) {
+		.me-row {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

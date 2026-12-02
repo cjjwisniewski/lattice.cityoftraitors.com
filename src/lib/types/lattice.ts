@@ -87,10 +87,30 @@ export interface MatrixRow {
 	cells: Record<string, MatrixCell>;
 }
 
+export interface RoomMetaEntry {
+	archetype_slug: string;
+	canonical_name: string;
+	macro_archetype: MacroArchetype;
+	count: number;
+	share_pct: number;
+}
+
+export interface RoomMetaSummary {
+	major_event_id: string;
+	name: string;
+	event_date?: string | null;
+	location?: string | null;
+	total_matches: number;
+	unique_pilots: number;
+	opponent_breakdown: RoomMetaEntry[];
+}
+
 export interface MatrixResponse {
 	format: FormatId;
 	scope: ViewMode;
 	smoothed: boolean;
+	major_event_id?: string | null;
+	room_meta?: RoomMetaSummary | null;
 	meta_scraped_utc: string | null;
 	kpis: FieldPerformanceSummary;
 	columns: MatrixColumn[];
@@ -117,6 +137,7 @@ export interface MatchRecord {
 	event_type: 'league' | 'challenge' | 'paper_local' | 'paper_major' | 'testing';
 	event_name: string;
 	tournament_id?: string | null;
+	major_event_id?: string | null;
 	round_number?: number | null;
 	observed_opponent_cards: ObservedCardTag[];
 	pilot_notable_cards: ObservedCardTag[];
@@ -137,6 +158,7 @@ export interface QueuedMatch {
 	event_type: 'league' | 'challenge' | 'paper_local' | 'paper_major' | 'testing';
 	event_name: string;
 	tournament_id?: string | null;
+	major_event_id?: string | null;
 	round_number?: number | null;
 	observed_opponent_cards: ObservedCardTag[];
 	notes: string;
@@ -241,6 +263,17 @@ export interface TournamentStats {
 	win_rate: number | null;
 }
 
+export interface MajorEventRecord {
+	major_event_id: string;
+	format_id: FormatId;
+	name: string;
+	event_date?: string | null;
+	location?: string | null;
+	notes?: string | null;
+	created_utc?: string | null;
+	created_by?: string | null;
+}
+
 export interface TournamentRecord {
 	tournament_id: string;
 	user_id: string;
@@ -250,6 +283,7 @@ export interface TournamentRecord {
 	status: TournamentStatus;
 	pilot_archetype_slug?: string | null;
 	pilot_decklist_id?: string | null;
+	major_event_id?: string | null;
 	event_date: string;
 	location: string;
 	notes: string;

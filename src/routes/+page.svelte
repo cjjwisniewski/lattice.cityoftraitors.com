@@ -15,6 +15,7 @@
 	import MatrixMobileCards from '$lib/components/matrix/MatrixMobileCards.svelte';
 	import MatrixTable from '$lib/components/matrix/MatrixTable.svelte';
 	import MatrixToolbar from '$lib/components/matrix/MatrixToolbar.svelte';
+	import RoomMetaStrip from '$lib/components/matrix/RoomMetaStrip.svelte';
 	import { projectOptimisticMatrix } from '$lib/offline/outbox';
 	import {
 		formatLabel,
@@ -26,6 +27,7 @@
 	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
 	import type {
 		MacroArchetype,
+		MajorEventRecord,
 		MatchupDiagnosis,
 		MatrixResponse,
 		PilotDecklist,
@@ -37,7 +39,9 @@
 	let matrix: MatrixResponse | null = null;
 	let decklists: PilotDecklist[] = [];
 	let tournaments: TournamentRecord[] = [];
+	let majorEvents: MajorEventRecord[] = [];
 	let tournamentFilter = '';
+	let majorEventFilter = '';
 	let loading = false;
 	let viewMode: ViewMode = 'personal';
 	let macroFilter: 'all' | MacroArchetype = 'all';
@@ -65,14 +69,19 @@
 					last_n_matches: windowFilter === 'last_30' ? 30 : null,
 					timeframe: windowFilter === 'last_2_months' ? 'last_2_months' : null,
 					tournament_id: tournamentFilter || null,
+					major_event_id: majorEventFilter || null,
 					macro: macroFilter
 				}),
 				fetchDecklists($formatStore).catch(() => ({ decklists: [] })),
-				fetchTournaments({ format: $formatStore }).catch(() => ({ tournaments: [] }))
+				fetchTournaments({ format: $formatStore }).catch(() => ({
+					tournaments: [],
+					major_events: []
+				}))
 			]);
 			matrix = mat;
 			decklists = dls.decklists || [];
 			tournaments = trns.tournaments || [];
+			majorEvents = trns.major_events || [];
 		} catch (err) {
 			pushToast(err instanceof Error ? err.message : 'Failed to load matrix', 'error');
 		} finally {
@@ -82,8 +91,18 @@
 
 	onMount(() => {
 		const urlTrn = $page.url.searchParams.get('tournament') || '';
-		if (urlTrn) {
+		const urlMe = $page.url.searchParams.get('major_event') || '';
+		const urlScope = $page.url.searchParams.get('scope') || '';
+		if (urlMe) {
+			majorEventFilter = urlMe;
+			tournamentFilter = '';
+		} else if (urlTrn) {
 			tournamentFilter = urlTrn;
+		}
+		if (urlScope === 'personal' || urlScope === 'community' || urlScope === 'delta') {
+			viewMode = urlScope;
+		} else if (urlMe) {
+			viewMode = 'community';
 		}
 		hydratedTournamentParam = true;
 		const onSaved = () => loadMatrix();
@@ -95,13 +114,22 @@
 		hydratedTournamentParam &&
 		typeof window !== 'undefined' &&
 		$page.url.pathname === '/' &&
-		($page.url.searchParams.get('tournament') || '') !== tournamentFilter
+		(($page.url.searchParams.get('tournament') || '') !== tournamentFilter ||
+			($page.url.searchParams.get('major_event') || '') !== majorEventFilter ||
+			($page.url.searchParams.get('scope') || '') !== (majorEventFilter ? viewMode : ''))
 	) {
 		const nextUrl = new URL($page.url);
 		if (tournamentFilter) {
 			nextUrl.searchParams.set('tournament', tournamentFilter);
 		} else {
 			nextUrl.searchParams.delete('tournament');
+		}
+		if (majorEventFilter) {
+			nextUrl.searchParams.set('major_event', majorEventFilter);
+			nextUrl.searchParams.set('scope', viewMode);
+		} else {
+			nextUrl.searchParams.delete('major_event');
+			nextUrl.searchParams.delete('scope');
 		}
 		goto(`${nextUrl.pathname}${nextUrl.search}`, {
 			replaceState: true,
@@ -117,6 +145,7 @@
 		macroFilter &&
 		windowFilter !== undefined &&
 		tournamentFilter !== undefined &&
+		majorEventFilter !== undefined &&
 		smoothed !== undefined
 	) {
 		loadMatrix();
@@ -129,6 +158,7 @@
 		? focusedRow.active_version_label || focusedRow.canonical_name
 		: 'All Pilot Decks';
 	$: activeTournament = tournaments.find((t) => t.tournament_id === tournamentFilter) ?? null;
+	$: activeMajorEvent = majorEvents.find((m) => m.major_event_id === majorEventFilter) ?? null;
 
 	async function handleSelectCell(pilotSlug: string, oppSlug: string, total: number) {
 		if (total === 0) {
@@ -148,7 +178,8 @@
 				format: $formatStore,
 				pilot_deck: pilotSlug,
 				opponent_deck: oppSlug,
-				tournament_id: tournamentFilter || null
+				tournament_id: tournamentFilter || null,
+				major_event_id: majorEventFilter || null
 			});
 		} catch (err) {
 			pushToast(err instanceof Error ? err.message : 'Failed to load diagnosis', 'error');
@@ -166,7 +197,8 @@
 					format: $formatStore,
 					pilot_deck: diagnosis.pilot_archetype.slug,
 					opponent_deck: diagnosis.opponent_archetype.slug,
-					tournament_id: tournamentFilter || null
+					tournament_id: tournamentFilter || null,
+					major_event_id: majorEventFilter || null
 				});
 			}
 			await loadMatrix();
@@ -178,9 +210,11 @@
 	async function handleExportMarkdown() {
 		if (!projectedMatrix) return;
 		const activeDl = decklists.find((d) => d.is_active) ?? null;
-		const windowLabel = activeTournament
-			? `${activeTournament.name}${activeTournament.event_date ? ` (${activeTournament.event_date})` : ''}`
-			: 'All Logged Matches';
+		const windowLabel = activeMajorEvent
+			? `${activeMajorEvent.name}${activeMajorEvent.event_date ? ` (${activeMajorEvent.event_date})` : ''} [Crew]`
+			: activeTournament
+				? `${activeTournament.name}${activeTournament.event_date ? ` (${activeTournament.event_date})` : ''}`
+				: 'All Logged Matches';
 		const md = generateTournamentMarkdownReport(
 			projectedMatrix,
 			focusPilotSlug,
@@ -283,11 +317,17 @@
 			bind:macroFilter
 			bind:windowFilter
 			bind:tournamentFilter
+			bind:majorEventFilter
 			{tournaments}
+			{majorEvents}
 			bind:smoothed
 			{exported}
 			onExportMarkdown={handleExportMarkdown}
 		/>
+
+		{#if projectedMatrix?.room_meta}
+			<RoomMetaStrip roomMeta={projectedMatrix.room_meta} />
+		{/if}
 
 		{#if loading && !projectedMatrix}
 			<div class="surface-card empty-card">Loading matchup matrix…</div>

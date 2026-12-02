@@ -6,12 +6,15 @@
 	import MatrixMobileCards from '$lib/components/matrix/MatrixMobileCards.svelte';
 	import MatrixTable from '$lib/components/matrix/MatrixTable.svelte';
 	import MatrixToolbar from '$lib/components/matrix/MatrixToolbar.svelte';
+	import RoomMetaStrip from '$lib/components/matrix/RoomMetaStrip.svelte';
 	import {
 		DEMO_DECKLISTS,
+		DEMO_MAJOR_EVENTS,
 		DEMO_MATCHES,
 		DEMO_MATRIX,
 		DEMO_TOURNAMENTS,
 		buildDemoDiagnosis,
+		buildDemoMatrixForMajorEvent,
 		buildDemoMatrixForTournament
 	} from '$lib/data/demoData';
 	import { projectOptimisticMatrix } from '$lib/offline/outbox';
@@ -25,6 +28,7 @@
 	let macroFilter: 'all' | MacroArchetype = 'all';
 	let windowFilter: 'all_time' | 'last_30' | 'last_2_months' = 'all_time';
 	let tournamentFilter = '';
+	let majorEventFilter = '';
 	let smoothed = false;
 	let focusPilotSlug: string | null = null;
 	let exported = false;
@@ -33,7 +37,9 @@
 	let diagnosis: MatchupDiagnosis | null = null;
 	let drawerMetaPct = 0;
 
-	$: baseWithFlag = buildDemoMatrixForTournament(tournamentFilter || null, DEMO_MATCHES, smoothed);
+	$: baseWithFlag = majorEventFilter
+		? buildDemoMatrixForMajorEvent(majorEventFilter, smoothed, viewMode)
+		: buildDemoMatrixForTournament(tournamentFilter || null, DEMO_MATCHES, smoothed);
 	$: projected = projectOptimisticMatrix(baseWithFlag, localDemoMatches);
 	$: filteredMatrix = {
 		...projected,
@@ -48,6 +54,8 @@
 		? focusedRow.active_version_label || focusedRow.canonical_name
 		: 'All Pilot Decks';
 	$: activeTournament = DEMO_TOURNAMENTS.find((t) => t.tournament_id === tournamentFilter) ?? null;
+	$: activeMajorEvent =
+		DEMO_MAJOR_EVENTS.find((m) => m.major_event_id === majorEventFilter) ?? null;
 
 	function handleSelectCell(pilotSlug: string, oppSlug: string, total: number) {
 		if (total === 0) {
@@ -72,7 +80,11 @@
 	}
 
 	async function handleExportMarkdown() {
-		const windowLabel = activeTournament ? activeTournament.name : 'Demo Premodern Sample';
+		const windowLabel = activeMajorEvent
+			? `${activeMajorEvent.name} [Crew]`
+			: activeTournament
+				? activeTournament.name
+				: 'Demo Premodern Sample';
 		const md = generateTournamentMarkdownReport(
 			filteredMatrix,
 			focusPilotSlug,
@@ -93,8 +105,17 @@
 			enterDemoMode();
 		}
 		const urlTrn = $page.url.searchParams.get('tournament');
-		if (urlTrn && DEMO_TOURNAMENTS.some((t) => t.tournament_id === urlTrn)) {
+		const urlMe = $page.url.searchParams.get('major_event');
+		const urlScope = $page.url.searchParams.get('scope');
+		if (urlMe && DEMO_MAJOR_EVENTS.some((m) => m.major_event_id === urlMe)) {
+			majorEventFilter = urlMe;
+		} else if (urlTrn && DEMO_TOURNAMENTS.some((t) => t.tournament_id === urlTrn)) {
 			tournamentFilter = urlTrn;
+		}
+		if (urlScope === 'personal' || urlScope === 'community' || urlScope === 'delta') {
+			viewMode = urlScope;
+		} else if (urlMe) {
+			viewMode = 'community';
 		}
 	});
 </script>
@@ -115,11 +136,17 @@
 		bind:macroFilter
 		bind:windowFilter
 		bind:tournamentFilter
+		bind:majorEventFilter
 		tournaments={DEMO_TOURNAMENTS}
+		majorEvents={DEMO_MAJOR_EVENTS}
 		bind:smoothed
 		{exported}
 		onExportMarkdown={handleExportMarkdown}
 	/>
+
+	{#if filteredMatrix.room_meta}
+		<RoomMetaStrip roomMeta={filteredMatrix.room_meta} />
+	{/if}
 
 	<div class="desktop-matrix">
 		<MatrixTable

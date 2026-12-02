@@ -1,11 +1,18 @@
 <script lang="ts">
-	import type { MacroArchetype, TournamentRecord, ViewMode } from '$lib/types/lattice';
+	import type {
+		MacroArchetype,
+		MajorEventRecord,
+		TournamentRecord,
+		ViewMode
+	} from '$lib/types/lattice';
 
 	export let viewMode: ViewMode = 'personal';
 	export let macroFilter: 'all' | MacroArchetype = 'all';
 	export let windowFilter: 'all_time' | 'last_30' | 'last_2_months' = 'all_time';
 	export let tournamentFilter = '';
+	export let majorEventFilter = '';
 	export let tournaments: TournamentRecord[] = [];
+	export let majorEvents: MajorEventRecord[] = [];
 	export let smoothed = false;
 	export let onExportMarkdown: () => void;
 	export let exported = false;
@@ -22,6 +29,29 @@
 		{ id: 'control', label: 'Control' },
 		{ id: 'combo', label: 'Combo' }
 	];
+
+	$: eventFilterValue = majorEventFilter
+		? `major:${majorEventFilter}`
+		: tournamentFilter
+			? `trn:${tournamentFilter}`
+			: '';
+
+	function handleEventSelectChange(e: Event) {
+		const raw = (e.currentTarget as HTMLSelectElement).value;
+		if (raw.startsWith('major:')) {
+			majorEventFilter = raw.slice(6);
+			tournamentFilter = '';
+			if (viewMode === 'personal') {
+				viewMode = 'community';
+			}
+		} else if (raw.startsWith('trn:')) {
+			tournamentFilter = raw.slice(4);
+			majorEventFilter = '';
+		} else {
+			tournamentFilter = '';
+			majorEventFilter = '';
+		}
+	}
 </script>
 
 <div class="workspace-toolbar" role="toolbar" aria-label="Matrix controls">
@@ -52,18 +82,30 @@
 	</div>
 
 	<div class="toolbar-right">
-		{#if tournaments.length > 0}
+		{#if tournaments.length > 0 || majorEvents.length > 0}
 			<select
 				class="tb-select tb-event"
-				bind:value={tournamentFilter}
-				aria-label="Event or tournament filter"
+				value={eventFilterValue}
+				on:change={handleEventSelectChange}
+				aria-label="Event or Major Event filter"
 			>
 				<option value="">All Events</option>
-				{#each tournaments as trn (trn.tournament_id)}
-					<option value={trn.tournament_id}>
-						{trn.status === 'active' ? '[Live] ' : ''}{trn.name}
-					</option>
-				{/each}
+				{#if majorEvents.length > 0}
+					<optgroup label="Major Events (Crew)">
+						{#each majorEvents as me (me.major_event_id)}
+							<option value={`major:${me.major_event_id}`}>Crew · {me.name}</option>
+						{/each}
+					</optgroup>
+				{/if}
+				{#if tournaments.length > 0}
+					<optgroup label="My Events">
+						{#each tournaments as trn (trn.tournament_id)}
+							<option value={`trn:${trn.tournament_id}`}>
+								{trn.status === 'active' ? '[Live] ' : ''}{trn.name}
+							</option>
+						{/each}
+					</optgroup>
+				{/if}
 			</select>
 		{/if}
 

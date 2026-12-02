@@ -13,6 +13,7 @@
 	} from '$lib/api';
 	import {
 		DEMO_DECKLISTS,
+		DEMO_MAJOR_EVENTS,
 		DEMO_MATCHES,
 		DEMO_METAGAME,
 		DEMO_TOURNAMENTS,
@@ -27,6 +28,7 @@
 	} from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
 	import type {
+		MajorEventRecord,
 		MatchRecord,
 		MetagameEntry,
 		PilotDecklist,
@@ -36,6 +38,7 @@
 	import { formatPct, matchOutcome } from '$lib/utils/metrics';
 
 	let tournaments: TournamentRecord[] = [];
+	let majorEvents: MajorEventRecord[] = [];
 	let matches: MatchRecord[] = [];
 	let decklists: PilotDecklist[] = [];
 	let metaEntries: MetagameEntry[] = [];
@@ -45,6 +48,7 @@
 	let formMode: 'active' | 'completed' = 'active';
 	let name = '';
 	let eventType: MatchRecord['event_type'] = 'paper_local';
+	let majorEventId = '';
 	let pilotArchetypeSlug = '';
 	let pilotDecklistId = '';
 	let deckTouched = false;
@@ -53,11 +57,12 @@
 	let notes = '';
 	let creating = false;
 
-	// Assign matches & deck editor state
+	// Assign matches & event/deck editor state
 	let expandedAssignId: string | null = null;
 	let editingDeckId: string | null = null;
 	let editDeckArchetypeSlug = '';
 	let editDecklistId = '';
+	let editMajorEventId = '';
 	let savingDeck = false;
 	let copiedId: string | null = null;
 
@@ -135,6 +140,7 @@
 	async function loadAll() {
 		if (inDemo) {
 			matches = DEMO_MATCHES.filter((m) => m.format_id === $formatStore);
+			majorEvents = DEMO_MAJOR_EVENTS.filter((me) => me.format_id === $formatStore);
 			tournaments = recomputeDemoStats(
 				DEMO_TOURNAMENTS.filter((t) => t.format_id === $formatStore),
 				matches
@@ -154,6 +160,7 @@
 				fetchMetagame($formatStore).catch(() => null)
 			]);
 			tournaments = trnRes.tournaments || [];
+			majorEvents = trnRes.major_events || [];
 			matches = mRes.matches || [];
 			decklists = dlRes.decklists || [];
 			metaEntries = metaRes?.entries?.length ? metaRes.entries : DEMO_METAGAME.entries;
@@ -175,6 +182,7 @@
 		deckTouched = false;
 		pilotArchetypeSlug = '';
 		pilotDecklistId = '';
+		majorEventId = '';
 		editingDeckId = null;
 		loadAll();
 	}
@@ -247,6 +255,21 @@
 		return { label: archName, isVersioned: false, inferred };
 	}
 
+	function resolveMajorEventName(meId: string | null | undefined): string | null {
+		if (!meId) return null;
+		return majorEvents.find((m) => m.major_event_id === meId)?.name ?? meId;
+	}
+
+	function handleCreateMajorEventChange() {
+		if (!majorEventId) return;
+		const me = majorEvents.find((m) => m.major_event_id === majorEventId);
+		if (!me) return;
+		if (!name.trim()) name = me.name;
+		if (me.event_date) eventDate = me.event_date;
+		if (!location.trim() && me.location) location = me.location;
+		eventType = 'paper_major';
+	}
+
 	function openDeckEditor(trn: TournamentRecord) {
 		if (editingDeckId === trn.tournament_id) {
 			editingDeckId = null;
@@ -255,6 +278,7 @@
 		editingDeckId = trn.tournament_id;
 		editDeckArchetypeSlug = trn.pilot_archetype_slug || '';
 		editDecklistId = trn.pilot_decklist_id || '';
+		editMajorEventId = trn.major_event_id || '';
 	}
 
 	function handleEditArchetypeChange() {
@@ -287,26 +311,33 @@
 		try {
 			const nextArch = editDeckArchetypeSlug || null;
 			const nextDlId = editDecklistId || null;
+			const nextMeId = editMajorEventId || null;
 			if (inDemo) {
 				tournaments = tournaments.map((t) =>
 					t.tournament_id === trn.tournament_id
-						? { ...t, pilot_archetype_slug: nextArch, pilot_decklist_id: nextDlId }
+						? {
+								...t,
+								pilot_archetype_slug: nextArch,
+								pilot_decklist_id: nextDlId,
+								major_event_id: nextMeId
+							}
 						: t
 				);
-				pushToast(`Updated deck for ${trn.name} (Demo)`, 'success');
+				pushToast(`Updated event details for ${trn.name} (Demo)`, 'success');
 				editingDeckId = null;
 				return;
 			}
 			await updateTournament({
 				tournament_id: trn.tournament_id,
 				pilot_archetype_slug: nextArch,
-				pilot_decklist_id: nextDlId
+				pilot_decklist_id: nextDlId,
+				major_event_id: editMajorEventId || ''
 			});
-			pushToast(`Updated deck for ${trn.name}`, 'success');
+			pushToast(`Updated event details for ${trn.name}`, 'success');
 			editingDeckId = null;
 			await loadAll();
 		} catch (err) {
-			pushToast(err instanceof Error ? err.message : 'Failed to update event deck', 'error');
+			pushToast(err instanceof Error ? err.message : 'Failed to update event details', 'error');
 		} finally {
 			savingDeck = false;
 		}
@@ -335,6 +366,7 @@
 					status: formMode,
 					pilot_archetype_slug: pilotArchetypeSlug || null,
 					pilot_decklist_id: pilotDecklistId || null,
+					major_event_id: majorEventId || null,
 					event_date: eventDate,
 					location: location.trim(),
 					notes: notes.trim(),
@@ -355,6 +387,7 @@
 					status: formMode,
 					pilot_archetype_slug: pilotArchetypeSlug || null,
 					pilot_decklist_id: pilotDecklistId || null,
+					major_event_id: majorEventId || null,
 					event_date: eventDate,
 					location: location.trim(),
 					notes: notes.trim(),
@@ -367,6 +400,7 @@
 				await loadAll();
 			}
 			name = '';
+			majorEventId = '';
 			location = '';
 			notes = '';
 		} catch (err) {
@@ -536,6 +570,12 @@
 					<div class="active-badges">
 						<span class="live-pill mono">LIVE EVENT</span>
 						<span class="type-pill mono">{eventTypeLabel(activeTournament.event_type)}</span>
+						{#if activeTournament.major_event_id}
+							<span class="crew-pill mono">
+								<i class="fa-solid fa-users" aria-hidden="true"></i>
+								Crew: {resolveMajorEventName(activeTournament.major_event_id)}
+							</span>
+						{/if}
 						{#if activeDeckInfo}
 							<span class="deck-pill mono" class:versioned={activeDeckInfo.isVersioned}>
 								<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
@@ -586,6 +626,17 @@
 						<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
 						<span>View Matrix</span>
 					</a>
+					{#if activeTournament.major_event_id}
+						<a
+							href="{inDemo ? '/demo' : '/'}?major_event={encodeURIComponent(
+								activeTournament.major_event_id
+							)}&scope=community"
+							class="btn-sec"
+						>
+							<i class="fa-solid fa-users" aria-hidden="true"></i>
+							<span>Crew Matrix</span>
+						</a>
+					{/if}
 					<button
 						type="button"
 						class="btn-sec"
@@ -619,6 +670,24 @@
 				</div>
 
 				<form class="create-form" on:submit|preventDefault={handleCreate}>
+					{#if majorEvents.length > 0}
+						<label class="field">
+							<span class="lbl">Major Event (Crew Tag, optional)</span>
+							<select
+								class="inp"
+								bind:value={majorEventId}
+								on:change={handleCreateMajorEventChange}
+							>
+								<option value="">Personal event only</option>
+								{#each majorEvents as me (me.major_event_id)}
+									<option value={me.major_event_id}>
+										{me.name}{me.event_date ? ` (${me.event_date})` : ''}
+									</option>
+								{/each}
+							</select>
+						</label>
+					{/if}
+
 					<label class="field">
 						<span class="lbl">Event Name</span>
 						<input
@@ -732,6 +801,12 @@
 											{trn.status === 'active' ? 'LIVE' : 'COMPLETED'}
 										</span>
 										<span class="type-pill mono">{eventTypeLabel(trn.event_type)}</span>
+										{#if trn.major_event_id}
+											<span class="crew-pill mono">
+												<i class="fa-solid fa-users" aria-hidden="true"></i>
+												Crew: {resolveMajorEventName(trn.major_event_id)}
+											</span>
+										{/if}
 										{#if deckInfo}
 											<span class="deck-pill mono" class:versioned={deckInfo.isVersioned}>
 												<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
@@ -770,6 +845,17 @@
 									<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
 									<span>View Matrix</span>
 								</a>
+								{#if trn.major_event_id}
+									<a
+										href="{inDemo ? '/demo' : '/'}?major_event={encodeURIComponent(
+											trn.major_event_id
+										)}&scope=community"
+										class="btn-sm"
+									>
+										<i class="fa-solid fa-users" aria-hidden="true"></i>
+										<span>Crew Matrix</span>
+									</a>
+								{/if}
 								<button type="button" class="btn-sm" on:click={() => handleCopyMarkdown(trn)}>
 									<i
 										class={copiedId === trn.tournament_id
@@ -838,6 +924,19 @@
 											</select>
 										</label>
 									</div>
+									{#if majorEvents.length > 0}
+										<label class="field">
+											<span class="lbl">Major Event (Crew Tag)</span>
+											<select class="inp" bind:value={editMajorEventId}>
+												<option value="">Personal event only</option>
+												{#each majorEvents as me (me.major_event_id)}
+													<option value={me.major_event_id}>
+														{me.name}{me.event_date ? ` (${me.event_date})` : ''}
+													</option>
+												{/each}
+											</select>
+										</label>
+									{/if}
 									<div class="deck-edit-actions">
 										<button type="button" class="btn-sm" on:click={() => (editingDeckId = null)}>
 											Cancel
@@ -848,7 +947,7 @@
 											disabled={savingDeck}
 											on:click={() => handleSaveDeck(trn)}
 										>
-											{savingDeck ? 'Saving…' : 'Save Deck'}
+											{savingDeck ? 'Saving…' : 'Save Changes'}
 										</button>
 									</div>
 								</div>
@@ -1005,6 +1104,18 @@
 		background: var(--color-etherium-bg);
 		border-color: var(--color-etherium-border);
 		color: var(--color-etherium);
+	}
+	.crew-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-size: 0.68rem;
+		font-weight: 600;
+		padding: 0.12rem 0.42rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-primary-alpha);
+		border: 1px solid var(--color-primary);
+		color: var(--color-primary);
 	}
 	.loc-pill {
 		font-size: 0.74rem;

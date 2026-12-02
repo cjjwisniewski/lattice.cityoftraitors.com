@@ -1,5 +1,6 @@
 import type {
 	CompactCard,
+	MajorEventRecord,
 	MatchRecord,
 	MatchupDiagnosis,
 	MatrixResponse,
@@ -593,6 +594,17 @@ export const DEMO_DECKLISTS: PilotDecklist[] = [
 	}
 ];
 
+export const DEMO_MAJOR_EVENTS: MajorEventRecord[] = [
+	{
+		major_event_id: 'premodern_lobstercon-2026',
+		format_id: 'premodern',
+		name: 'LobsterCon 2026',
+		event_date: '2026-11-29',
+		location: 'Boston, MA',
+		notes: 'Crew-wide LobsterCon 2026 Swiss rounds across Premodern archetypes.'
+	}
+];
+
 export const DEMO_TOURNAMENTS: TournamentRecord[] = [
 	{
 		tournament_id: 'demo-trn-lobstercon',
@@ -603,6 +615,7 @@ export const DEMO_TOURNAMENTS: TournamentRecord[] = [
 		status: 'active',
 		pilot_archetype_slug: 'landstill',
 		pilot_decklist_id: 'demo_dl_landstill_v14',
+		major_event_id: 'premodern_lobstercon-2026',
 		event_date: '2026-11-29',
 		location: 'Boston, MA',
 		notes: 'Testing +2 Humility main / +2 Seal of Cleansing SB over Wrath and Disenchant.',
@@ -1418,6 +1431,216 @@ export function buildDemoMatrixForTournament(
 				cells: newCells
 			}
 		]
+	};
+}
+
+export function buildDemoMatrixForMajorEvent(
+	majorEventId: string,
+	smoothed = false,
+	scope: MatrixResponse['scope'] = 'community'
+): MatrixResponse {
+	const me =
+		DEMO_MAJOR_EVENTS.find((e) => e.major_event_id === majorEventId) ?? DEMO_MAJOR_EVENTS[0];
+	const basePersonal = buildDemoMatrixForTournament('demo-trn-lobstercon', DEMO_MATCHES, smoothed);
+	const cols = DEMO_MATRIX.columns;
+
+	type CrewCellSeed = { w: number; l: number; d?: number };
+	const crewRowsSeed: Array<{
+		slug: string;
+		name: string;
+		macro: 'aggro' | 'control' | 'combo';
+		versionLabel: string | null;
+		crew: Record<string, CrewCellSeed>;
+	}> = [
+		{
+			slug: 'landstill',
+			name: 'Landstill',
+			macro: 'control',
+			versionLabel: 'UW Landstill v1.4',
+			crew: {
+				replenish: { w: 2, l: 2 },
+				stiflenought: { w: 4, l: 1 },
+				sligh: { w: 2, l: 1 },
+				elves: { w: 2, l: 0 },
+				terrageddon: { w: 1, l: 2 },
+				'the-rock': { w: 1, l: 1 }
+			}
+		},
+		{
+			slug: 'stiflenought',
+			name: 'Stiflenought',
+			macro: 'combo',
+			versionLabel: null,
+			crew: {
+				replenish: { w: 3, l: 1 },
+				stiflenought: { w: 1, l: 1 },
+				sligh: { w: 2, l: 2 },
+				terrageddon: { w: 1, l: 1 },
+				landstill: { w: 0, l: 2 }
+			}
+		},
+		{
+			slug: 'the-rock',
+			name: 'The Rock',
+			macro: 'control',
+			versionLabel: null,
+			crew: {
+				replenish: { w: 1, l: 2 },
+				sligh: { w: 3, l: 0 },
+				elves: { w: 2, l: 1 },
+				terrageddon: { w: 2, l: 1 },
+				landstill: { w: 1, l: 1 }
+			}
+		}
+	];
+
+	const colShare = new Map(cols.map((c) => [c.archetype_slug, c.meta_share_pct]));
+	const personalRow0 = basePersonal.rows[0];
+	const oppCounts = new Map<string, number>();
+
+	const builtRows: MatrixResponse['rows'] = crewRowsSeed.map((seed) => {
+		const cells: MatrixResponse['rows'][number]['cells'] = {};
+		let covered = 0;
+		let wSum = 0;
+		let totW = 0;
+		let totL = 0;
+		let totD = 0;
+
+		for (const col of cols) {
+			const slug = col.archetype_slug;
+			const cs = seed.crew[slug] ?? { w: 0, l: 0, d: 0 };
+			const cW = cs.w;
+			const cL = cs.l;
+			const cD = cs.d ?? 0;
+			const cTot = cW + cL + cD;
+			if (cTot > 0) {
+				oppCounts.set(slug, (oppCounts.get(slug) ?? 0) + cTot);
+			}
+			const cRaw = cTot > 0 ? Number((cW / cTot).toFixed(4)) : null;
+			const cSmooth = cTot > 0 ? Number(bayesianWinRate(cW, cTot).toFixed(4)) : null;
+			const cDisplay = smoothed ? cSmooth : cRaw;
+
+			const pCell = seed.slug === 'landstill' ? personalRow0?.cells[slug] : undefined;
+			const pW = pCell?.wins ?? 0;
+			const pL = pCell?.losses ?? 0;
+			const pD = pCell?.draws ?? 0;
+			const pTot = pCell?.total ?? 0;
+			const pDisplay = pCell?.display_wr ?? null;
+
+			const deltaPilot =
+				pDisplay !== null && cDisplay !== null ? Number((pDisplay - cDisplay).toFixed(4)) : null;
+
+			const activeW = scope === 'community' ? cW : pW;
+			const activeL = scope === 'community' ? cL : pL;
+			const activeD = scope === 'community' ? cD : pD;
+			const activeTot = scope === 'community' ? cTot : pTot;
+			const activeDisplay = scope === 'community' ? cDisplay : pDisplay;
+
+			totW += activeW;
+			totL += activeL;
+			totD += activeD;
+			if (activeTot > 0 && activeDisplay !== null) {
+				const share = colShare.get(slug) ?? col.meta_share_pct;
+				covered += share;
+				wSum += share * activeDisplay;
+			}
+
+			cells[slug] = {
+				wins: pW,
+				losses: pL,
+				draws: pD,
+				total: pTot,
+				raw_wr: pCell?.raw_wr ?? null,
+				smoothed_wr: pCell?.smoothed_wr ?? null,
+				display_wr: pDisplay,
+				confidence_tier: sampleConfidenceTier(pTot),
+				community_wins: cW,
+				community_losses: cL,
+				community_total: cTot,
+				community_wr: cDisplay,
+				delta_pilot: deltaPilot,
+				delta_status:
+					pTot === 0 || deltaPilot === null
+						? 'insufficient_data'
+						: deltaPilot <= -0.05
+							? 'leak'
+							: deltaPilot >= 0.05
+								? 'edge'
+								: 'neutral'
+			};
+		}
+
+		const grandTot = totW + totL + totD;
+		const pField = covered > 0 ? Number((wSum / covered).toFixed(4)) : null;
+		const rawWr = grandTot > 0 ? Number((totW / grandTot).toFixed(4)) : null;
+
+		return {
+			pilot_archetype_slug: seed.slug,
+			canonical_name: seed.name,
+			macro_archetype: seed.macro,
+			active_decklist_id: seed.slug === 'landstill' ? 'demo_dl_landstill_v14' : null,
+			active_version_label: seed.versionLabel,
+			summary: {
+				p_field: pField,
+				raw_win_rate: rawWr,
+				field_coverage_pct: Number(covered.toFixed(1)),
+				uncovered_field_pct: Number(Math.max(0, 100 - covered).toFixed(1)),
+				execution_spread:
+					pField !== null && rawWr !== null ? Number((pField - rawWr).toFixed(4)) : null,
+				total_matches: grandTot,
+				record: { wins: totW, losses: totL, draws: totD }
+			},
+			cells
+		};
+	});
+
+	const totalRoomMatches = Array.from(oppCounts.values()).reduce((a, b) => a + b, 0);
+	const oppBreakdown = cols
+		.map((col) => {
+			const count = oppCounts.get(col.archetype_slug) ?? 0;
+			return {
+				archetype_slug: col.archetype_slug,
+				canonical_name: col.canonical_name,
+				macro_archetype: col.macro_archetype,
+				count,
+				share_pct: totalRoomMatches > 0 ? Number(((count / totalRoomMatches) * 100).toFixed(1)) : 0
+			};
+		})
+		.filter((e) => e.count > 0)
+		.sort((a, b) => b.count - a.count);
+
+	const aggSummary =
+		scope === 'community'
+			? (() => {
+					const w = builtRows.reduce((s, r) => s + r.summary.record.wins, 0);
+					const l = builtRows.reduce((s, r) => s + r.summary.record.losses, 0);
+					const d = builtRows.reduce((s, r) => s + r.summary.record.draws, 0);
+					const t = w + l + d;
+					return {
+						...builtRows[0].summary,
+						raw_win_rate: t > 0 ? Number((w / t).toFixed(4)) : null,
+						total_matches: t,
+						record: { wins: w, losses: l, draws: d }
+					};
+				})()
+			: basePersonal.kpis;
+
+	return {
+		...DEMO_MATRIX,
+		scope,
+		smoothed,
+		major_event_id: me.major_event_id,
+		room_meta: {
+			major_event_id: me.major_event_id,
+			name: me.name,
+			event_date: me.event_date,
+			location: me.location,
+			total_matches: totalRoomMatches,
+			unique_pilots: 5,
+			opponent_breakdown: oppBreakdown
+		},
+		kpis: aggSummary,
+		rows: scope === 'community' ? builtRows : builtRows.slice(0, 1)
 	};
 }
 
