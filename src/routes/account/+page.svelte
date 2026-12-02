@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { getLoginUrl, logoutSession, updateUserPreferences } from '$lib/api';
+	import { getLoginUrl, updateUserPreferences } from '$lib/api';
 	import MarkdownReportExporter from '$lib/components/account/MarkdownReportExporter.svelte';
 	import McpTokenManager from '$lib/components/account/McpTokenManager.svelte';
-	import ThemeToggle from '$lib/components/layout/ThemeToggle.svelte';
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import {
 		authCheckedStore,
@@ -65,11 +63,6 @@
 			pushToast('Clipboard unavailable', 'error');
 		}
 	}
-
-	async function handleLogout(): Promise<void> {
-		await logoutSession();
-		goto('/');
-	}
 </script>
 
 <svelte:head>
@@ -80,7 +73,7 @@
 	{#if $authCheckedStore && !$isAuthenticatedStore}
 		<header class="page-header">
 			<h1>Account Settings</h1>
-			<p class="page-sub">Manage your Lattice format defaults, theme, and MCP client access</p>
+			<p class="page-sub">Manage your Lattice format defaults and MCP client access</p>
 		</header>
 		<div class="surface-card gate-card">
 			<p>Sign in with Discord to manage preferences and issue MCP API tokens.</p>
@@ -195,19 +188,6 @@
 								<option value="legacy">Legacy</option>
 							</select>
 						</div>
-
-						<div class="setting-item">
-							<div class="setting-item-left">
-								<div class="setting-icon-pill">
-									<i class="fa-solid fa-palette" aria-hidden="true"></i>
-								</div>
-								<div class="setting-info">
-									<span class="setting-title">Appearance</span>
-									<span class="setting-desc">Choose Light, Dark, or System color theme.</span>
-								</div>
-							</div>
-							<ThemeToggle />
-						</div>
 					</div>
 
 					<div class="save-row">
@@ -290,28 +270,6 @@
 								{/if}
 							</div>
 						</div>
-					</div>
-				</section>
-
-				<section class="surface-card settings-card danger-zone">
-					<div class="section-title-row">
-						<div class="section-title-icon danger">
-							<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-						</div>
-						<div class="card-head">
-							<h2>Session</h2>
-							<p class="card-sub">Manage your active browser authentication session.</p>
-						</div>
-					</div>
-					<div class="session-row">
-						<div class="setting-info">
-							<span class="setting-title">Sign Out</span>
-							<span class="setting-desc">End your current Lattice session on this device.</span>
-						</div>
-						<button type="button" class="btn-danger" on:click={handleLogout}>
-							<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-							Logout
-						</button>
 					</div>
 				</section>
 			</div>
@@ -499,11 +457,6 @@
 		justify-content: center;
 		font-size: 0.95rem;
 		flex-shrink: 0;
-	}
-
-	.section-title-icon.danger {
-		background: var(--color-error-bg);
-		color: var(--color-error);
 	}
 
 	.account-tabs {
@@ -751,14 +704,6 @@
 		background: var(--color-primary-alpha);
 	}
 
-	.session-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		flex-wrap: wrap;
-	}
-
 	.btn-pri {
 		height: 36px;
 		padding: 0 0.95rem;
@@ -778,26 +723,6 @@
 
 	.btn-pri:hover:not(:disabled) {
 		background: var(--color-primary-dark);
-	}
-
-	.btn-danger {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.45rem;
-		height: 36px;
-		padding: 0 0.95rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-error-border);
-		background: var(--color-error-bg);
-		color: var(--color-error);
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	.btn-danger:hover {
-		filter: brightness(1.06);
 	}
 
 	@media (max-width: 640px) {
@@ -846,8 +771,7 @@
 			font-size: 16px;
 		}
 
-		.save-row .btn-pri,
-		.session-row .btn-danger {
+		.save-row .btn-pri {
 			width: 100%;
 		}
 	}
