@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { focusTrap } from '$lib/actions/focusTrap';
+	import { sanitizeExternalUrl } from '$lib/utils/metrics';
+
 	export let open = false;
 
-	const DISCORD_INVITE_URL = 'https://discord.gg/a5Kyrfekxd';
+	const DISCORD_INVITE_URL = sanitizeExternalUrl('https://discord.gg/a5Kyrfekxd') || '#';
 
 	function close(): void {
 		open = false;
@@ -25,13 +28,17 @@
 		role="dialog"
 		aria-modal="true"
 		aria-labelledby="discord-modal-title"
+		use:focusTrap
 	>
 		<div class="modal-content">
 			<div class="modal-header">
 				<div class="modal-icon">
 					<i class="fa-brands fa-discord" aria-hidden="true"></i>
 				</div>
-				<h2 id="discord-modal-title">Join the City of Traitors</h2>
+				<div class="title-wrap">
+					<span class="invite-tag mono">Temporary Invite</span>
+					<h2 id="discord-modal-title">Join the City of Traitors</h2>
+				</div>
 				<button type="button" class="close-btn" on:click={close} aria-label="Close modal">
 					<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 				</button>
@@ -40,7 +47,8 @@
 			<div class="modal-body">
 				<p>
 					Join the <strong>City of Traitors</strong> Discord server to discuss Premodern and Legacy matchups,
-					share lists, and get Lattice updates.
+					share lists, and get Lattice updates. Once inside, select a role in onboarding to keep your
+					membership.
 				</p>
 
 				<div class="invite-details">
@@ -80,17 +88,18 @@
 	.modal-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.72);
+		background: rgba(2, 6, 23, 0.72);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		z-index: 1000;
+		z-index: 2000;
 		padding: 1rem;
 	}
 
 	.modal-content {
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
+		border-top: 2px solid var(--color-primary);
 		border-radius: var(--radius-md);
 		max-width: 450px;
 		width: 100%;
@@ -105,6 +114,28 @@
 		padding: 1.1rem 1.35rem;
 		border-bottom: 1px solid var(--color-border);
 		position: relative;
+	}
+
+	.title-wrap {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.18rem;
+		min-width: 0;
+	}
+
+	.invite-tag {
+		display: inline-block;
+		width: fit-content;
+		font-size: 0.65rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		padding: 0.08rem 0.4rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-etherium-bg);
+		border: 1px solid var(--color-etherium-border);
+		color: var(--color-etherium);
 	}
 
 	.modal-icon {
@@ -232,5 +263,19 @@
 		background: #4752c4;
 		text-decoration: none;
 		transform: translateY(-1px);
+	}
+
+	@media (max-width: 640px) {
+		.modal-actions {
+			flex-direction: column-reverse;
+			align-items: stretch;
+			padding: 0.9rem 1rem;
+		}
+		.btn-secondary,
+		.btn-discord {
+			width: 100%;
+			min-height: 44px;
+			justify-content: center;
+		}
 	}
 </style>

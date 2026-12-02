@@ -9,6 +9,13 @@
 	function toggle(slug: string) {
 		expandedSlug = expandedSlug === slug ? null : slug;
 	}
+
+	function handleRowKeydown(e: KeyboardEvent, slug: string) {
+		if (e.key === 'Enter' || e.key === ' ') {
+			e.preventDefault();
+			toggle(slug);
+		}
+	}
 </script>
 
 <div class="meta-shell surface-card">
@@ -25,9 +32,23 @@
 		</thead>
 		<tbody>
 			{#each entries as entry, idx (entry.archetype_slug)}
-				<tr class="main-row" on:click={() => toggle(entry.archetype_slug)}>
+				<tr
+					class="main-row"
+					tabindex="0"
+					aria-expanded={expandedSlug === entry.archetype_slug}
+					on:click={() => toggle(entry.archetype_slug)}
+					on:keydown={(e) => handleRowKeydown(e, entry.archetype_slug)}
+				>
 					<td class="mono rank">{idx + 1}</td>
-					<td class="name">{entry.canonical_name}</td>
+					<td class="name">
+						<span class="name-row">
+							<i
+								class={`fa-solid ${expandedSlug === entry.archetype_slug ? 'fa-chevron-down' : 'fa-chevron-right'} chev`}
+								aria-hidden="true"
+							></i>
+							<span>{entry.canonical_name}</span>
+						</span>
+					</td>
 					<td>
 						<span class="macro-badge macro-{entry.macro_archetype}">
 							{entry.macro_archetype}
@@ -110,6 +131,15 @@
 	}
 	.name {
 		font-weight: 600;
+	}
+	.name-row {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+	.chev {
+		font-size: 0.68rem;
+		color: var(--color-text-muted);
 	}
 	.share-wrap {
 		display: flex;

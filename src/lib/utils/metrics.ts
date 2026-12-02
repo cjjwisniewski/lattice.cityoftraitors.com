@@ -61,3 +61,42 @@ export function sanitizeExternalUrl(rawUrl: string | null | undefined): string |
 		return null;
 	}
 }
+
+export function sanitizeInternalPath(rawPath: string | null | undefined, fallback = '/'): string {
+	if (!rawPath || typeof rawPath !== 'string') return fallback;
+	const trimmed = rawPath.trim();
+	if (
+		!trimmed.startsWith('/') ||
+		trimmed.startsWith('//') ||
+		trimmed.includes('\\') ||
+		/[\u0000-\u001f]/.test(trimmed)
+	) {
+		return fallback;
+	}
+	return trimmed;
+}
+
+export function sanitizeMoxfieldUrl(rawUrl: string | null | undefined): string | null {
+	if (!rawUrl || typeof rawUrl !== 'string') return null;
+	try {
+		const parsed = new URL(rawUrl.trim());
+		if (parsed.protocol !== 'https:') return null;
+		const host = parsed.hostname.toLowerCase();
+		if (host !== 'moxfield.com' && host !== 'www.moxfield.com') return null;
+		return parsed.toString();
+	} catch {
+		return null;
+	}
+}
+
+export function sanitizeAvatarUrl(rawUrl: string | null | undefined): string | null {
+	if (!rawUrl || typeof rawUrl !== 'string') return null;
+	try {
+		const parsed = new URL(rawUrl.trim());
+		if (parsed.protocol !== 'https:') return null;
+		if (parsed.hostname.toLowerCase() !== 'cdn.discordapp.com') return null;
+		return parsed.toString();
+	} catch {
+		return null;
+	}
+}

@@ -159,4 +159,28 @@
 		opacity: 0.6;
 		cursor: not-allowed;
 	}
+
+	@media (max-width: 640px) {
+		.popover {
+			position: fixed;
+			top: calc(var(--nav-height) + 6px);
+			left: 0.75rem;
+			right: 0.75rem;
+			width: auto;
+			max-width: none;
+		}
+		.close-btn,
+		.discard-btn {
+			min-width: 36px;
+			min-height: 36px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.retry-btn {
+			min-height: 36px;
+			width: 100%;
+			justify-content: center;
+		}
+	}
 </style>

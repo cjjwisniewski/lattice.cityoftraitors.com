@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { focusTrap } from '$lib/actions/focusTrap';
 	import { createDecklist, fetchMetagame, fetchMoxfieldDeck } from '$lib/api';
 	import PackageDiffPlate from '$lib/components/decks/PackageDiffPlate.svelte';
 	import { DEMO_METAGAME } from '$lib/data/demoData';
@@ -25,19 +26,45 @@
 	let fetchingMoxfield = false;
 	let saving = false;
 	let wasOpen = false;
+	let loadedFormat: string | null = null;
+	let metaSeq = 0;
 
-	onMount(async () => {
-		cards = await getCachedCardDictionary();
+	async function loadMetagameForFormat(fmt: typeof $formatStore) {
+		const seq = ++metaSeq;
+		loadedFormat = fmt;
 		try {
-			const meta = await fetchMetagame($formatStore);
-			metaEntries = meta.entries?.length ? meta.entries : DEMO_METAGAME.entries;
+			const meta = await fetchMetagame(fmt);
+			if (seq !== metaSeq) return;
+			metaEntries = meta.entries?.length
+				? meta.entries
+				: fmt === 'premodern'
+					? DEMO_METAGAME.entries
+					: [];
 		} catch {
-			metaEntries = DEMO_METAGAME.entries;
+			if (seq !== metaSeq) return;
+			metaEntries = fmt === 'premodern' ? DEMO_METAGAME.entries : [];
 		}
 		if (metaEntries.length > 0 && !metaEntries.some((m) => m.archetype_slug === archetypeSlug)) {
 			archetypeSlug = metaEntries[0].archetype_slug;
+		} else if (metaEntries.length === 0) {
+			archetypeSlug = '';
 		}
+	}
+
+	function handleKeydown(e: KeyboardEvent) {
+		if (open && e.key === 'Escape') {
+			onClose();
+		}
+	}
+
+	onMount(async () => {
+		cards = await getCachedCardDictionary();
+		await loadMetagameForFormat($formatStore);
 	});
+
+	$: if (loadedFormat !== null && $formatStore !== loadedFormat) {
+		loadMetagameForFormat($formatStore);
+	}
 
 	$: if (open && !wasOpen) {
 		wasOpen = true;
@@ -119,6 +146,8 @@
 	}
 </script>
 
+<svelte:window on:keydown={handleKeydown} />
+
 {#if open}
 	<div class="modal-backdrop" on:click={onClose} aria-hidden="true"></div>
 	<div
@@ -126,6 +155,7 @@
 		role="dialog"
 		aria-modal="true"
 		aria-label="Import 75-card decklist"
+		use:focusTrap
 	>
 		<div class="modal-head">
 			<h2>Import 75-Card Decklist ({formatLabel($formatStore)})</h2>

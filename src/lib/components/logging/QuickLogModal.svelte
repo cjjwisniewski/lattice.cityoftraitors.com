@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusTrap } from '$lib/actions/focusTrap';
 	import QuickLogForm from '$lib/components/logging/QuickLogForm.svelte';
 	import {
 		closeQuickLogModal,
@@ -18,7 +19,13 @@
 
 {#if $quickLogModalStore.open}
 	<div class="modal-backdrop" on:click={closeQuickLogModal} aria-hidden="true"></div>
-	<div class="modal surface-card" role="dialog" aria-modal="true" aria-label="Quick log match">
+	<div
+		class="modal surface-card"
+		role="dialog"
+		aria-modal="true"
+		aria-label="Quick log match"
+		use:focusTrap
+	>
 		<div class="modal-head">
 			<div class="head-left">
 				<h2 class="modal-title">Log Match</h2>
@@ -40,9 +47,15 @@
 				initialOppSlug={$quickLogModalStore.opponentSlug || ''}
 				initialTournamentId={$quickLogModalStore.tournamentId ?? null}
 				isDemo={Boolean($quickLogModalStore.isDemo)}
-				onSaved={() => {
-					closeQuickLogModal();
-					window.dispatchEvent(new CustomEvent('lattice:match-saved'));
+				onSaved={(match, savedOffline, keepOpen) => {
+					window.dispatchEvent(
+						new CustomEvent('lattice:match-saved', {
+							detail: { match, savedOffline, isDemo: Boolean($quickLogModalStore.isDemo) }
+						})
+					);
+					if (!keepOpen) {
+						closeQuickLogModal();
+					}
 				}}
 			/>
 		</div>

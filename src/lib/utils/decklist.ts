@@ -50,7 +50,7 @@ export function parsePlaintextDecklist(
 			inSideboard = false;
 			continue;
 		}
-		if (lower.startsWith('sideboard')) {
+		if (/^sideboard\s*[:\-]?\s*$/i.test(line)) {
 			inSideboard = true;
 			continue;
 		}

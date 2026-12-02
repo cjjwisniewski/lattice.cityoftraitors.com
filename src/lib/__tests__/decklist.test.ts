@@ -43,4 +43,12 @@ describe('decklist parser and diff', () => {
 		expect(diff.added.main).toEqual({ Humility: 2 });
 		expect(diff.removed.main).toEqual({ 'Wrath of God': 2 });
 	});
+
+	it('parses inline Sideboard: card lines without dropping them', () => {
+		const parsed = parsePlaintextDecklist('4 Standstill\nSideboard: 2 Pyroblast\nsb: 1 Hydroblast');
+		expect(parsed.maindeck).toEqual({ Standstill: 4 });
+		expect(parsed.sideboard).toEqual({ Pyroblast: 2, Hydroblast: 1 });
+		expect(parsed.maindeckCount).toBe(4);
+		expect(parsed.sideboardCount).toBe(3);
+	});
 });

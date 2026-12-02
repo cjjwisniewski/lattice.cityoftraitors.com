@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { isAuthenticatedStore } from '$lib/stores/auth';
 	import DiscordInviteModal from './DiscordInviteModal.svelte';
+	import ThemeToggle from './ThemeToggle.svelte';
 
 	let showDiscordModal = false;
 	const appVersion = '1.0.0';
@@ -22,7 +24,14 @@
 				Join Discord
 			</button>
 		</div>
-		<span class="version">v{appVersion}</span>
+		<div class="footer-right">
+			{#if !$isAuthenticatedStore}
+				<div class="mobile-public-theme">
+					<ThemeToggle />
+				</div>
+			{/if}
+			<span class="version">v{appVersion}</span>
+		</div>
 	</div>
 </footer>
 
@@ -90,6 +99,16 @@
 		text-decoration-color: var(--color-primary);
 	}
 
+	.footer-right {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.mobile-public-theme {
+		display: none;
+	}
+
 	.version {
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
@@ -106,6 +125,12 @@
 
 		.footer-meta {
 			justify-content: center;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.mobile-public-theme {
+			display: block;
 		}
 	}
 </style>

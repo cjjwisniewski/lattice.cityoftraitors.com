@@ -15,6 +15,8 @@
 	let loading = false;
 	let creating = false;
 	let newlyMintedToken: string | null = null;
+	let newlyMintedTokenId: string | null = null;
+	let confirmRevokeId: string | null = null;
 	let copiedUrl = false;
 	let copiedConfig = false;
 	let activeClient: ClientTab = 'gemini';
@@ -141,6 +143,7 @@
 		try {
 			const res = await createApiToken(label.trim());
 			newlyMintedToken = res.token;
+			newlyMintedTokenId = res.token_id;
 			pushToast('MCP token created. Copy it now before leaving this page.', 'success');
 			await loadTokens();
 		} catch (e) {
@@ -153,6 +156,11 @@
 	async function handleRevoke(tokenId: string): Promise<void> {
 		try {
 			await revokeApiToken(tokenId);
+			if (tokenId === newlyMintedTokenId) {
+				newlyMintedToken = null;
+				newlyMintedTokenId = null;
+			}
+			confirmRevokeId = null;
 			pushToast('MCP token revoked', 'info');
 			await loadTokens();
 		} catch (e) {
@@ -217,7 +225,12 @@
 	</div>
 
 	<div class="create-row">
-		<input type="text" bind:value={label} placeholder="Token label (e.g. Gemini CLI)" />
+		<input
+			type="text"
+			bind:value={label}
+			placeholder="Token label (e.g. Gemini CLI)"
+			aria-label="MCP token label"
+		/>
 		<button type="button" class="btn-pri" disabled={creating} on:click={handleCreate}>
 			{creating ? 'Generating...' : 'Generate Token'}
 		</button>
@@ -262,9 +275,28 @@
 							<td class="mono">{tok.token_prefix}…</td>
 							<td class="mono">{new Date(tok.created_utc).toLocaleDateString()}</td>
 							<td class="act-col">
-								<button type="button" class="rev-btn" on:click={() => handleRevoke(tok.token_id)}>
-									Revoke
-								</button>
+								{#if confirmRevokeId === tok.token_id}
+									<span class="rev-confirm">
+										<button
+											type="button"
+											class="rev-btn"
+											on:click={() => handleRevoke(tok.token_id)}
+										>
+											Confirm?
+										</button>
+										<button type="button" class="btn-sm" on:click={() => (confirmRevokeId = null)}>
+											Cancel
+										</button>
+									</span>
+								{:else}
+									<button
+										type="button"
+										class="rev-btn"
+										on:click={() => (confirmRevokeId = tok.token_id)}
+									>
+										Revoke
+									</button>
+								{/if}
 							</td>
 						</tr>
 					{/each}
@@ -347,6 +379,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.section-title-row {
@@ -546,6 +580,12 @@
 		text-align: right;
 	}
 
+	.rev-confirm {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
 	.rev-btn {
 		border: 1px solid var(--color-error-border);
 		background: var(--color-error-bg);
@@ -669,6 +709,8 @@
 		gap: 0.4rem;
 		padding-top: 0.45rem;
 		border-top: 1px solid var(--color-border-light);
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.snippet-head {
@@ -716,6 +758,10 @@
 		}
 		.btn-pri {
 			width: 100%;
+		}
+		.client-tab,
+		.rev-btn {
+			min-height: 36px;
 		}
 	}
 </style>

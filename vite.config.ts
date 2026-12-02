@@ -41,9 +41,9 @@ export default defineConfig({
 				runtimeCaching: [
 					{
 						urlPattern: ({ url }) =>
-							/^\/api\/(matrix|meta|decklists|cards)/.test(url.pathname) ||
-							((url.hostname === 'lattice.azure-api.net' || url.hostname.includes('lattice-api')) &&
-								/^\/api\/(matrix|meta|decklists|cards)/.test(url.pathname)),
+							(url.hostname === 'lattice.azure-api.net' ||
+								url.hostname === 'lattice-api.cityoftraitors.com') &&
+							/^\/api\/(meta|cards)$/.test(url.pathname),
 						handler: 'StaleWhileRevalidate',
 						options: {
 							cacheName: 'lattice-api-telemetry',
@@ -52,7 +52,7 @@ export default defineConfig({
 								maxAgeSeconds: 60 * 60 * 24 * 7
 							},
 							cacheableResponse: {
-								statuses: [0, 200]
+								statuses: [200]
 							}
 						}
 					}

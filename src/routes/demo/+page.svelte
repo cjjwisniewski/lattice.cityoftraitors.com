@@ -40,7 +40,10 @@
 	$: baseWithFlag = majorEventFilter
 		? buildDemoMatrixForMajorEvent(majorEventFilter, smoothed, viewMode)
 		: buildDemoMatrixForTournament(tournamentFilter || null, DEMO_MATCHES, smoothed);
-	$: projected = projectOptimisticMatrix(baseWithFlag, localDemoMatches);
+	$: projected = projectOptimisticMatrix(baseWithFlag, localDemoMatches, {
+		tournamentId: tournamentFilter || null,
+		majorEventId: majorEventFilter || null
+	});
 	$: filteredMatrix = {
 		...projected,
 		columns:
@@ -117,8 +120,20 @@
 		} else if (urlMe) {
 			viewMode = 'community';
 		}
+		const handleDemoSaved = (event: Event) => {
+			const custom = event as CustomEvent<{ match?: QueuedMatch; isDemo?: boolean }>;
+			if (custom.detail?.isDemo && custom.detail.match) {
+				localDemoMatches = [custom.detail.match, ...localDemoMatches];
+			}
+		};
+		window.addEventListener('lattice:match-saved', handleDemoSaved);
+		return () => window.removeEventListener('lattice:match-saved', handleDemoSaved);
 	});
 </script>
+
+<svelte:head>
+	<title>Interactive Demo | Lattice</title>
+</svelte:head>
 
 <div class="page-wide">
 	<header class="page-header">

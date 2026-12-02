@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { focusTrap } from '$lib/actions/focusTrap';
 	import { formatLabel } from '$lib/stores/app';
 	import type { MatchupDiagnosis } from '$lib/types/lattice';
 	import { formatPct } from '$lib/utils/metrics';
@@ -11,10 +12,16 @@
 	export let onQuickLog: (pilotSlug: string, oppSlug: string) => void;
 	export let onDeleteMatch: ((matchId: string) => Promise<void>) | null = null;
 
+	let confirmDeleteMatchId: string | null = null;
+
 	function handleKeydown(e: KeyboardEvent) {
 		if (open && e.key === 'Escape') {
 			onClose();
 		}
+	}
+
+	$: if (!open) {
+		confirmDeleteMatchId = null;
 	}
 
 	function pctWidth(wr: number | null): string {
@@ -27,7 +34,13 @@
 
 {#if open}
 	<div class="drawer-backdrop" on:click={onClose} aria-hidden="true"></div>
-	<aside class="drawer" role="dialog" aria-modal="true" aria-label="Matchup diagnostics">
+	<aside
+		class="drawer"
+		role="dialog"
+		aria-modal="true"
+		aria-label="Matchup diagnostics"
+		use:focusTrap
+	>
 		<div class="drawer-header">
 			<div>
 				{#if diagnosis}
@@ -195,15 +208,37 @@
 												: ''}
 										</span>
 										{#if onDeleteMatch}
-											<button
-												type="button"
-												class="hist-del"
-												on:click={() => onDeleteMatch && onDeleteMatch(m.match_id)}
-												title="Delete match"
-												aria-label="Delete match"
-											>
-												<i class="fa-solid fa-trash" aria-hidden="true"></i>
-											</button>
+											{#if confirmDeleteMatchId === m.match_id}
+												<span class="hist-del-confirm">
+													<button
+														type="button"
+														class="hist-del-yes"
+														on:click={() => {
+															confirmDeleteMatchId = null;
+															onDeleteMatch && onDeleteMatch(m.match_id);
+														}}
+													>
+														Delete?
+													</button>
+													<button
+														type="button"
+														class="hist-del-no"
+														on:click={() => (confirmDeleteMatchId = null)}
+													>
+														Cancel
+													</button>
+												</span>
+											{:else}
+												<button
+													type="button"
+													class="hist-del"
+													on:click={() => (confirmDeleteMatchId = m.match_id)}
+													title="Delete match"
+													aria-label="Delete match"
+												>
+													<i class="fa-solid fa-trash" aria-hidden="true"></i>
+												</button>
+											{/if}
 										{/if}
 									</div>
 									{#if m.observed_opponent_cards.length > 0}
@@ -443,9 +478,37 @@
 		border: none;
 		color: var(--color-text-muted);
 		cursor: pointer;
+		min-width: 28px;
+		min-height: 28px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 	}
 	.hist-del:hover {
 		color: var(--color-error);
+	}
+	.hist-del-confirm {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
+	.hist-del-yes,
+	.hist-del-no {
+		border-radius: var(--radius-xs);
+		padding: 0.16rem 0.45rem;
+		font-size: 0.72rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.hist-del-yes {
+		border: 1px solid var(--color-error-border);
+		background: var(--color-error-bg);
+		color: var(--color-error);
+	}
+	.hist-del-no {
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-elevated);
+		color: var(--color-text-secondary);
 	}
 	.hist-tags {
 		font-size: 0.72rem;
@@ -462,7 +525,7 @@
 		font-size: 0.82rem;
 		color: var(--color-text-muted);
 	}
-	@media (max-width: 640px) {
+	@media (max-width: 768px) {
 		.drawer {
 			width: 100vw;
 			border-left: none;
@@ -472,16 +535,17 @@
 			padding-bottom: calc(1rem + env(safe-area-inset-bottom));
 		}
 		.summary-grid {
+			grid-template-columns: 1fr 1.3fr 1fr;
 			gap: 0.4rem;
 		}
 		.sum-box {
 			padding: 0.45rem 0.5rem;
 		}
 		.sum-val {
-			font-size: 0.8rem;
+			font-size: 0.78rem;
 		}
 		.split-row {
-			grid-template-columns: 78px 1fr 84px;
+			grid-template-columns: 78px 1fr 98px;
 			gap: 0.4rem;
 			font-size: 0.74rem;
 		}
@@ -491,6 +555,15 @@
 		}
 		.close-btn {
 			width: 36px;
+		}
+		.hist-del {
+			min-width: 36px;
+			min-height: 36px;
+		}
+		.hist-del-yes,
+		.hist-del-no {
+			min-height: 32px;
+			padding: 0.2rem 0.55rem;
 		}
 	}
 </style>

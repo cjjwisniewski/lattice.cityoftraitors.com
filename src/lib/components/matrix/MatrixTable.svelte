@@ -48,7 +48,7 @@
 
 <div class="matrix-shell surface-card">
 	<div class="table-scroll">
-		<table class="matrix-table" role="grid" aria-label="Matchup performance matrix">
+		<table class="matrix-table" aria-label="Matchup performance lattice">
 			<thead>
 				<tr>
 					<th class="col-pilot corner" scope="col">
@@ -104,7 +104,6 @@
 									class:low-sample={n > 0 && n < 5}
 									class:high-sample={n >= 15}
 									class:empty={n === 0}
-									role="gridcell"
 									on:click={() => onSelectCell(row.pilot_archetype_slug, col.archetype_slug, n)}
 									aria-label="{row.canonical_name} vs {col.canonical_name}: {cellValue(cell)}"
 								>
@@ -157,7 +156,8 @@
 		overflow: hidden;
 	}
 	.table-scroll {
-		overflow-x: auto;
+		overflow: auto;
+		max-height: calc(100vh - 240px);
 	}
 	.matrix-table {
 		width: 100%;
@@ -293,6 +293,13 @@
 	.heat-cell.low-sample {
 		outline: 1px dashed var(--color-border-hover);
 		outline-offset: -3px;
+		opacity: 0.78;
+	}
+	.heat-cell:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: -2px;
+		opacity: 1;
+		z-index: 3;
 	}
 	.heat-cell.high-sample {
 		box-shadow: inset 0 -2px 0 currentColor;
@@ -342,5 +349,15 @@
 		padding: 0.1rem 0.4rem;
 		border-radius: var(--radius-xs);
 		font-weight: 600;
+	}
+	@media (max-width: 1024px) {
+		.col-pilot {
+			min-width: 190px;
+			max-width: 205px;
+		}
+		.col-opp,
+		.cell-td {
+			min-width: 86px;
+		}
 	}
 </style>

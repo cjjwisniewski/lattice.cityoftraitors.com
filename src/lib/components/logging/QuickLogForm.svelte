@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { fetchDecklists, fetchMetagame, fetchTournaments, logSingleMatch } from '$lib/api';
+	import {
+		ApiError,
+		fetchDecklists,
+		fetchMetagame,
+		fetchTournaments,
+		logSingleMatch
+	} from '$lib/api';
 	import { DEMO_DECKLISTS, DEMO_METAGAME, DEMO_TOURNAMENTS } from '$lib/data/demoData';
 	import OfflineCardAutocomplete from '$lib/components/logging/OfflineCardAutocomplete.svelte';
 	import { enqueueMatch } from '$lib/offline/outbox';
@@ -18,7 +24,8 @@
 	export let initialOppSlug = '';
 	export let initialTournamentId: string | null = null;
 	export let isDemo = false;
-	export let onSaved: ((match: QueuedMatch, savedOffline: boolean) => void) | null = null;
+	export let onSaved:
+		((match: QueuedMatch, savedOffline: boolean, keepOpen: boolean) => void) | null = null;
 
 	const scorePresets = [
 		{ label: '2-0', won: 2, lost: 0, draws: 0, tone: 'win' },
@@ -47,13 +54,31 @@
 	let notes = '';
 	let saving = false;
 
-	$: format = $formatStore;
+	let loadedFormat: FormatId | null = null;
+	let contextSeq = 0;
+	let mounted = false;
 
-	async function loadContext(fmt: FormatId) {
+	$: format = $formatStore;
+	$: if (mounted && format !== loadedFormat) {
+		loadContext(format, loadedFormat !== null);
+	}
+
+	async function loadContext(fmt: FormatId, resetSelections = false) {
+		const seq = ++contextSeq;
+		loadedFormat = fmt;
+		if (resetSelections) {
+			pilotSlug = '';
+			oppSlug = '';
+			pilotDecklistId = '';
+			selectedTournamentId = '';
+		}
+		let nextMeta: MetagameEntry[] = [];
+		let nextDecklists: PilotDecklist[] = [];
+		let nextTournaments: TournamentRecord[] = [];
 		if (isDemo) {
-			metaEntries = DEMO_METAGAME.entries;
-			decklists = DEMO_DECKLISTS;
-			tournaments = DEMO_TOURNAMENTS.filter((t) => t.format_id === fmt);
+			nextMeta = fmt === 'premodern' ? DEMO_METAGAME.entries : [];
+			nextDecklists = DEMO_DECKLISTS.filter((d) => d.format_id === fmt);
+			nextTournaments = DEMO_TOURNAMENTS.filter((t) => t.format_id === fmt);
 		} else {
 			try {
 				const [metaResp, dlResp, trnResp] = await Promise.all([
@@ -61,13 +86,22 @@
 					fetchDecklists(fmt).catch(() => ({ decklists: [] })),
 					fetchTournaments({ format: fmt }).catch(() => ({ tournaments: [] }))
 				]);
-				metaEntries = metaResp?.entries?.length ? metaResp.entries : DEMO_METAGAME.entries;
-				decklists = dlResp.decklists || [];
-				tournaments = trnResp.tournaments || [];
+				nextMeta = metaResp?.entries?.length
+					? metaResp.entries
+					: fmt === 'premodern'
+						? DEMO_METAGAME.entries
+						: [];
+				nextDecklists = dlResp.decklists || [];
+				nextTournaments = trnResp.tournaments || [];
 			} catch {
-				metaEntries = DEMO_METAGAME.entries;
+				nextMeta = fmt === 'premodern' ? DEMO_METAGAME.entries : [];
 			}
 		}
+		if (seq !== contextSeq) return;
+
+		metaEntries = nextMeta;
+		decklists = nextDecklists;
+		tournaments = nextTournaments;
 
 		if (initialTournamentId && tournaments.some((t) => t.tournament_id === initialTournamentId)) {
 			selectedTournamentId = initialTournamentId;
@@ -96,6 +130,14 @@
 		}
 	}
 
+	function handlePilotChange() {
+		const active =
+			decklists.find((d) => d.archetype_slug === pilotSlug && d.is_active) ??
+			decklists.find((d) => d.archetype_slug === pilotSlug) ??
+			null;
+		pilotDecklistId = active?.decklist_id ?? '';
+	}
+
 	function applyTournamentDeck(trnId: string) {
 		const trn = tournaments.find((t) => t.tournament_id === trnId);
 		if (!trn?.pilot_archetype_slug) return;
@@ -118,7 +160,8 @@
 	})();
 
 	onMount(() => {
-		loadContext(format);
+		mounted = true;
+		loadContext(format, false);
 	});
 
 	$: filteredOpponents = oppSearch.trim()
@@ -200,7 +243,16 @@
 						`Logged ${selectedScore.label} vs ${selectedOppEntry?.canonical_name || oppSlug}`,
 						'success'
 					);
-				} catch {
+				} catch (err) {
+					if (
+						err instanceof ApiError &&
+						err.status >= 400 &&
+						err.status < 500 &&
+						err.status !== 429
+					) {
+						pushToast(err.message, 'error');
+						return;
+					}
 					await enqueueMatch(payload);
 					await refreshOutbox();
 					savedOffline = true;
@@ -208,7 +260,7 @@
 				}
 			}
 
-			if (onSaved) onSaved(payload, savedOffline);
+			if (onSaved) onSaved(payload, savedOffline, keepOpen);
 			if (keepOpen) {
 				observedCards = [];
 				notes = '';
@@ -226,7 +278,12 @@
 	<div class="row-split">
 		<div class="field-group">
 			<label class="field-lbl" for="pilot-deck-select">Pilot Deck</label>
-			<select id="pilot-deck-select" class="select-input" bind:value={pilotSlug}>
+			<select
+				id="pilot-deck-select"
+				class="select-input"
+				bind:value={pilotSlug}
+				on:change={handlePilotChange}
+			>
 				{#each pilotOptions as entry (entry.slug)}
 					<option value={entry.slug}>{entry.label}</option>
 				{/each}
@@ -295,6 +352,7 @@
 						type="button"
 						class="score-btn mono {sc.tone}"
 						class:active={selectedScore.label === sc.label}
+						aria-pressed={selectedScore.label === sc.label}
 						on:click={() => (selectedScore = sc)}
 					>
 						{sc.label}
@@ -310,6 +368,7 @@
 					type="button"
 					class="seat-btn"
 					class:active={onPlayG1 === true}
+					aria-pressed={onPlayG1 === true}
 					on:click={() => (onPlayG1 = true)}
 				>
 					On Play
@@ -318,6 +377,7 @@
 					type="button"
 					class="seat-btn"
 					class:active={onPlayG1 === false}
+					aria-pressed={onPlayG1 === false}
 					on:click={() => (onPlayG1 = false)}
 				>
 					On Draw
@@ -382,6 +442,7 @@
 					type="text"
 					class="text-input"
 					bind:value={eventName}
+					aria-label="Event name"
 					placeholder="Event name (e.g. LobsterCon)"
 				/>
 			</div>
@@ -389,6 +450,7 @@
 				class="textarea-input"
 				rows="2"
 				bind:value={notes}
+				aria-label="Sideboard plan and gameplay notes"
 				placeholder="Sideboard plan and gameplay notes..."
 			></textarea>
 		</div>
@@ -502,6 +564,8 @@
 	.seat-btn {
 		flex: 1;
 		min-height: 44px;
+		padding: 0 0.25rem;
+		white-space: nowrap;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
@@ -603,6 +667,10 @@
 		.select-input,
 		.text-input {
 			min-height: 40px;
+		}
+		.tech-chip,
+		.toggle-notes {
+			min-height: 36px;
 		}
 		.form-actions {
 			flex-direction: column-reverse;

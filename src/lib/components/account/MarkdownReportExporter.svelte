@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { fetchDecklists, fetchMatrix, fetchTournaments } from '$lib/api';
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import type { MatrixResponse, PilotDecklist, TournamentRecord } from '$lib/types/lattice';
@@ -11,20 +10,25 @@
 	let selectedTournamentId = '';
 	let selectedPilot = '';
 	let preview = '';
+	let trnSeq = 0;
 
 	async function loadTournaments() {
+		const seq = ++trnSeq;
 		try {
 			const res = await fetchTournaments({ format: $formatStore });
+			if (seq !== trnSeq) return;
 			tournaments = res.tournaments || [];
 		} catch {
+			if (seq !== trnSeq) return;
 			tournaments = [];
 		}
 	}
 
-	onMount(loadTournaments);
-
 	$: if ($formatStore) {
 		selectedTournamentId = '';
+		selectedPilot = '';
+		matrix = null;
+		preview = '';
 		loadTournaments();
 	}
 
@@ -55,8 +59,12 @@
 
 	async function copyReport() {
 		if (!preview) return;
-		await navigator.clipboard.writeText(preview);
-		pushToast('Copied Markdown report', 'success');
+		try {
+			await navigator.clipboard.writeText(preview);
+			pushToast('Copied Markdown report', 'success');
+		} catch {
+			pushToast('Clipboard unavailable', 'warning');
+		}
 	}
 </script>
 
@@ -190,7 +198,7 @@
 		border: 1px solid var(--color-border-light);
 		font-size: 0.76rem;
 		overflow-x: auto;
-		white-space: pre-wrap;
+		white-space: pre;
 	}
 	.btn-sec,
 	.btn-pri {

@@ -1,6 +1,8 @@
 import { writable } from 'svelte/store';
 import type { UserProfile } from '$lib/types/lattice';
-import { exitDemoMode } from '$lib/stores/app';
+import { setOutboxUserScope } from '$lib/offline/outbox';
+import { exitDemoMode, resetSessionAppState } from '$lib/stores/app';
+import { sanitizeInternalPath } from '$lib/utils/metrics';
 
 // TODO(security): Migrate session JWT from localStorage / hash-fragment capture to an HttpOnly, Secure, SameSite=Lax BFF cookie.
 export const TOKEN_STORAGE_KEY = 'lattice_auth_token';
@@ -88,6 +90,7 @@ export function readCachedUser(): UserProfile | null {
 
 export function setCachedUser(profile: UserProfile | null): void {
 	userStore.set(profile);
+	setOutboxUserScope(profile?.user_id ?? null);
 	writeStorageItem(CACHED_USER_STORAGE_KEY, profile ? JSON.stringify(profile) : null);
 }
 
@@ -122,11 +125,12 @@ export function restoreAuthSession(): string | null {
 	const cached = readCachedUser();
 	if (cached) {
 		userStore.set(cached);
+		setOutboxUserScope(cached.user_id);
 	}
 	return token;
 }
 
-export function captureHashToken(): string | null {
+export function captureHashToken(): { token: string; redirectTo: string } | null {
 	if (typeof window === 'undefined') return null;
 	const hash = window.location.hash;
 	if (!hash || !hash.includes('token=')) return null;
@@ -136,12 +140,9 @@ export function captureHashToken(): string | null {
 	const state = params.get('state');
 	if (token) {
 		setSessionToken(token);
-		const safeTarget =
-			state && state.startsWith('/') && !state.startsWith('//') && !state.includes('\\')
-				? state
-				: window.location.pathname;
-		window.history.replaceState({}, '', safeTarget);
-		return token;
+		const safeTarget = sanitizeInternalPath(state, window.location.pathname);
+		window.history.replaceState({}, '', window.location.pathname + window.location.search);
+		return { token, redirectTo: safeTarget };
 	}
 	return null;
 }
@@ -152,5 +153,9 @@ export function clearAuthSession(): void {
 	writeStorageItem(CACHED_USER_STORAGE_KEY, null);
 	isAuthenticatedStore.set(false);
 	userStore.set(null);
-	exitDemoMode();
+	setOutboxUserScope(null);
+	resetSessionAppState();
+	if (typeof caches !== 'undefined') {
+		void caches.delete('lattice-api-telemetry').catch(() => {});
+	}
 }

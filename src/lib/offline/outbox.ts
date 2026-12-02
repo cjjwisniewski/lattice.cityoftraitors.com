@@ -2,33 +2,51 @@ import { get, set } from 'idb-keyval';
 import type { MatrixCell, MatrixResponse, QueuedMatch } from '$lib/types/lattice';
 import { bayesianWinRate, sampleConfidenceTier } from '$lib/utils/metrics';
 
-const OUTBOX_KEY = 'lattice_match_outbox_v1';
+const OUTBOX_KEY_PREFIX = 'lattice_match_outbox_v1';
 
-let memoryOutbox: QueuedMatch[] = [];
+let activeOutboxScope = 'anon';
+const memoryOutboxByScope = new Map<string, QueuedMatch[]>();
+let activeFlushPromise: Promise<{
+	flushed: number;
+	remaining: number;
+	error: string | null;
+}> | null = null;
+
+function activeOutboxKey(): string {
+	return `${OUTBOX_KEY_PREFIX}:${activeOutboxScope}`;
+}
+
+export function setOutboxUserScope(userId: string | null | undefined): void {
+	const cleaned = typeof userId === 'string' && userId.trim() ? userId.trim() : 'anon';
+	activeOutboxScope = cleaned;
+}
 
 function hasIndexedDb(): boolean {
 	return typeof indexedDB !== 'undefined';
 }
 
 export async function getQueuedMatches(): Promise<QueuedMatch[]> {
+	const mem = memoryOutboxByScope.get(activeOutboxScope) ?? [];
 	if (!hasIndexedDb()) {
-		return [...memoryOutbox];
+		return [...mem];
 	}
 	try {
-		const data = await get<QueuedMatch[]>(OUTBOX_KEY);
+		const data = await get<QueuedMatch[]>(activeOutboxKey());
 		return Array.isArray(data) ? data : [];
 	} catch {
-		return [...memoryOutbox];
+		return [...mem];
 	}
 }
 
 async function saveQueue(items: QueuedMatch[]): Promise<void> {
-	memoryOutbox = [...items];
+	const targetKey = activeOutboxKey();
+	const targetScope = activeOutboxScope;
+	memoryOutboxByScope.set(targetScope, [...items]);
 	if (!hasIndexedDb()) return;
 	try {
-		await set(OUTBOX_KEY, items);
+		await set(targetKey, items);
 	} catch {
-		// Fallback stays in memoryOutbox
+		// Fallback stays in memoryOutboxByScope
 	}
 }
 
@@ -63,35 +81,52 @@ export interface FlushBatchResult {
 export async function flushOutbox(
 	sendBatch: (matches: QueuedMatch[]) => Promise<FlushBatchResult>
 ): Promise<{ flushed: number; remaining: number; error: string | null }> {
-	const queue = await getQueuedMatches();
-	if (queue.length === 0) {
-		return { flushed: 0, remaining: 0, error: null };
+	if (activeFlushPromise) {
+		return activeFlushPromise;
 	}
 
-	try {
-		const resp = await sendBatch(queue);
-		const failedIndices = new Set((resp.errors || []).map((e) => e.index));
-		const syncedIds = new Set<string>();
-		queue.forEach((item, idx) => {
-			if (!failedIndices.has(idx)) {
-				syncedIds.add(item.client_id);
+	activeFlushPromise = (async () => {
+		const scopeAtStart = activeOutboxScope;
+		const queue = await getQueuedMatches();
+		if (queue.length === 0) {
+			return { flushed: 0, remaining: 0, error: null };
+		}
+
+		try {
+			const resp = await sendBatch(queue);
+			const failedIndices = new Set((resp.errors || []).map((e) => e.index));
+			const syncedIds = new Set<string>();
+			queue.forEach((item, idx) => {
+				if (!failedIndices.has(idx)) {
+					syncedIds.add(item.client_id);
+				}
+			});
+			// Re-read latest queue so matches enqueued while sendBatch was in flight are preserved
+			const remainingItems =
+				activeOutboxScope === scopeAtStart
+					? (await getQueuedMatches()).filter((item) => !syncedIds.has(item.client_id))
+					: queue.filter((item) => !syncedIds.has(item.client_id));
+			if (activeOutboxScope === scopeAtStart) {
+				await saveQueue(remainingItems);
 			}
-		});
-		const remainingItems = queue.filter((item) => !syncedIds.has(item.client_id));
-		await saveQueue(remainingItems);
-		return {
-			flushed: syncedIds.size,
-			remaining: remainingItems.length,
-			error:
-				resp.errors && resp.errors.length > 0 ? resp.errors.map((e) => e.error).join('; ') : null
-		};
-	} catch (err) {
-		return {
-			flushed: 0,
-			remaining: queue.length,
-			error: err instanceof Error ? err.message : 'Sync failed'
-		};
-	}
+			return {
+				flushed: syncedIds.size,
+				remaining: remainingItems.length,
+				error:
+					resp.errors && resp.errors.length > 0 ? resp.errors.map((e) => e.error).join('; ') : null
+			};
+		} catch (err) {
+			return {
+				flushed: 0,
+				remaining: queue.length,
+				error: err instanceof Error ? err.message : 'Sync failed'
+			};
+		} finally {
+			activeFlushPromise = null;
+		}
+	})();
+
+	return activeFlushPromise;
 }
 
 function emptyCell(): MatrixCell {
@@ -115,9 +150,17 @@ function emptyCell(): MatrixCell {
 
 export function projectOptimisticMatrix(
 	matrix: MatrixResponse,
-	queued: QueuedMatch[]
+	queued: QueuedMatch[],
+	filter?: { tournamentId?: string | null; majorEventId?: string | null }
 ): MatrixResponse {
-	const relevant = queued.filter((q) => q.format_id === matrix.format);
+	if (matrix.scope === 'community' || filter?.majorEventId) {
+		return matrix;
+	}
+	const relevant = queued.filter((q) => {
+		if (q.format_id !== matrix.format) return false;
+		if (filter?.tournamentId && q.tournament_id !== filter.tournamentId) return false;
+		return true;
+	});
 	if (relevant.length === 0) return matrix;
 
 	const cloned: MatrixResponse = JSON.parse(JSON.stringify(matrix));
@@ -200,10 +243,7 @@ export function projectOptimisticMatrix(
 		}
 
 		const rTotal = rWins + rLosses + rDraws;
-		const rRaw =
-			rTotal > 0
-				? Number((cloned.smoothed ? bayesianWinRate(rWins, rTotal, 4) : rWins / rTotal).toFixed(4))
-				: null;
+		const rRaw = rTotal > 0 ? Number((rWins / rTotal).toFixed(4)) : null;
 		const pField = cov > 0 ? Number((weightedSum / cov).toFixed(4)) : null;
 		row.summary = {
 			p_field: pField,
@@ -233,15 +273,7 @@ export function projectOptimisticMatrix(
 	}
 
 	const overallTotal = overallWins + overallLosses + overallDraws;
-	const overallRaw =
-		overallTotal > 0
-			? Number(
-					(cloned.smoothed
-						? bayesianWinRate(overallWins, overallTotal, 4)
-						: overallWins / overallTotal
-					).toFixed(4)
-				)
-			: null;
+	const overallRaw = overallTotal > 0 ? Number((overallWins / overallTotal).toFixed(4)) : null;
 	const overallPField = totalCov > 0 ? Number((totalWeighted / totalCov).toFixed(4)) : null;
 
 	cloned.kpis = {

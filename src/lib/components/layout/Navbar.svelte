@@ -3,6 +3,7 @@
 	import { page } from '$app/stores';
 	import { logoutSession } from '$lib/api';
 	import Logo from '$lib/components/brand/Logo.svelte';
+	import OutboxPopover from '$lib/components/layout/OutboxPopover.svelte';
 	import ThemeToggle from '$lib/components/layout/ThemeToggle.svelte';
 	import {
 		demoModeStore,
@@ -15,8 +16,10 @@
 	} from '$lib/stores/app';
 	import { isAuthenticatedStore, userStore } from '$lib/stores/auth';
 	import type { ActiveFormatId } from '$lib/types/lattice';
+	import { sanitizeAvatarUrl } from '$lib/utils/metrics';
 
 	let dropdownOpen = false;
+	let outboxOpen = false;
 
 	$: pathname = $page.url.pathname;
 	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
@@ -25,6 +28,7 @@
 		? $userStore?.username || $userStore?.display_name || 'Pilot'
 		: 'Demo Pilot';
 	$: initial = navUsername.charAt(0).toUpperCase();
+	$: safeAvatarUrl = sanitizeAvatarUrl($userStore?.avatar_url);
 
 	function setFormat(next: ActiveFormatId): void {
 		formatStore.set(next);
@@ -32,20 +36,35 @@
 
 	function toggleDropdown(event: MouseEvent): void {
 		event.stopPropagation();
+		outboxOpen = false;
 		dropdownOpen = !dropdownOpen;
+	}
+
+	function toggleOutbox(event: MouseEvent): void {
+		event.stopPropagation();
+		dropdownOpen = false;
+		outboxOpen = !outboxOpen;
 	}
 
 	function closeMenu(): void {
 		dropdownOpen = false;
+		outboxOpen = false;
 	}
 
-	function handleWindowClick(): void {
-		if (dropdownOpen) dropdownOpen = false;
+	function handleWindowClick(e: MouseEvent): void {
+		const target = e.target as HTMLElement | null;
+		if (dropdownOpen && !target?.closest('.user-dropdown')) {
+			dropdownOpen = false;
+		}
+		if (outboxOpen && !target?.closest('.outbox-wrap')) {
+			outboxOpen = false;
+		}
 	}
 
 	function handleWindowKeydown(e: KeyboardEvent): void {
-		if (e.key === 'Escape' && dropdownOpen) {
+		if (e.key === 'Escape') {
 			dropdownOpen = false;
+			outboxOpen = false;
 		}
 	}
 
@@ -84,6 +103,7 @@
 					type="button"
 					class="fmt-btn"
 					class:active={$formatStore === 'premodern'}
+					aria-pressed={$formatStore === 'premodern'}
 					on:click={() => setFormat('premodern')}
 				>
 					<span class="fmt-full">Premodern</span>
@@ -93,6 +113,7 @@
 					type="button"
 					class="fmt-btn"
 					class:active={$formatStore === 'legacy'}
+					aria-pressed={$formatStore === 'legacy'}
 					on:click={() => setFormat('legacy')}
 				>
 					<span class="fmt-full">Legacy</span>
@@ -166,23 +187,36 @@
 			</a>
 
 			{#if !$onlineStore || $outboxStore.length > 0}
-				<span
-					class="outbox-badge mono"
-					class:offline={!$onlineStore}
-					title={!$onlineStore
-						? 'Offline mode: matches queue locally'
-						: `${$outboxStore.length} queued matches pending sync`}
-				>
-					{#if !$onlineStore}
-						<i class="fa-solid fa-wifi" aria-hidden="true"></i>
-						<span class="nav-label">Offline</span>
-					{:else if $syncingOutboxStore}
-						<i class="fa-solid fa-rotate fa-spin" aria-hidden="true"></i>
-						<span class="nav-label">Syncing</span>
-					{:else}
-						{$outboxStore.length}
+				<div class="outbox-wrap">
+					<button
+						type="button"
+						class="outbox-badge mono"
+						class:offline={!$onlineStore || ($outboxStore.length > 0 && !$syncingOutboxStore)}
+						class:syncing={$onlineStore && $syncingOutboxStore}
+						on:click={toggleOutbox}
+						aria-expanded={outboxOpen}
+						aria-haspopup="dialog"
+						title={!$onlineStore
+							? 'Offline mode: matches queue locally'
+							: `${$outboxStore.length} queued matches pending sync`}
+					>
+						{#if !$onlineStore}
+							<i class="fa-solid fa-wifi" aria-hidden="true"></i>
+							<span>
+								{$outboxStore.length > 0 ? `Offline · ${$outboxStore.length}` : 'Offline'}
+							</span>
+						{:else if $syncingOutboxStore}
+							<i class="fa-solid fa-rotate fa-spin" aria-hidden="true"></i>
+							<span>Syncing {$outboxStore.length}…</span>
+						{:else}
+							<i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+							<span>{$outboxStore.length} Queued</span>
+						{/if}
+					</button>
+					{#if outboxOpen}
+						<OutboxPopover onClose={() => (outboxOpen = false)} />
 					{/if}
-				</span>
+				</div>
 			{/if}
 
 			{#if hasSessionOrDemo}
@@ -205,8 +239,8 @@
 						aria-expanded={dropdownOpen}
 						aria-haspopup="menu"
 					>
-						{#if $isAuthenticatedStore && $userStore?.avatar_url}
-							<img src={$userStore.avatar_url} alt={navUsername} class="user-avatar" />
+						{#if $isAuthenticatedStore && safeAvatarUrl}
+							<img src={safeAvatarUrl} alt={navUsername} class="user-avatar" />
 						{:else}
 							<div class="user-avatar default-avatar">{initial}</div>
 						{/if}
@@ -215,12 +249,7 @@
 					</button>
 
 					{#if dropdownOpen}
-						<div
-							class="dropdown-menu"
-							role="menu"
-							tabindex="-1"
-							on:mouseleave={() => (dropdownOpen = false)}
-						>
+						<div class="dropdown-menu" role="menu" tabindex="-1">
 							{#if $isAuthenticatedStore}
 								<a href="/account" class="dropdown-item" role="menuitem" on:click={closeMenu}>
 									<i class="fa-solid fa-user" aria-hidden="true"></i>
@@ -496,6 +525,11 @@
 		opacity: 1;
 	}
 
+	.outbox-wrap {
+		position: relative;
+		display: inline-flex;
+	}
+
 	.outbox-badge {
 		display: inline-flex;
 		align-items: center;
@@ -503,18 +537,25 @@
 		height: 30px;
 		padding: 0 0.55rem;
 		border-radius: var(--radius-xs);
-		border: 1px solid var(--color-etherium-border);
-		background: var(--color-etherium-bg);
-		color: var(--color-etherium);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
 		font-size: 0.72rem;
 		font-weight: 600;
 		white-space: nowrap;
+		cursor: pointer;
 	}
 
 	.outbox-badge.offline {
-		border-color: var(--color-warning);
+		border-color: var(--color-warning-border);
 		background: var(--color-warning-bg);
 		color: var(--color-warning);
+	}
+
+	.outbox-badge.syncing {
+		border-color: var(--color-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
 	}
 
 	.log-btn {
@@ -735,7 +776,7 @@
 	.demo-nav-btn:hover {
 		background: var(--color-etherium);
 		border-color: var(--color-etherium);
-		color: #ffffff;
+		color: var(--color-text-on-etherium);
 	}
 
 	.mobile-only-item {

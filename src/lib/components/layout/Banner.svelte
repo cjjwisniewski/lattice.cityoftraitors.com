@@ -65,6 +65,7 @@
 
 <style>
 	.banner {
+		position: relative;
 		width: 100%;
 		padding: 0.75rem 1rem;
 		z-index: 1001;
@@ -127,12 +128,12 @@
 
 	.banner-warning {
 		background: var(--color-warning);
-		color: #111827;
+		color: var(--color-text-on-warning);
 	}
 
 	.banner-error {
 		background: var(--color-error);
-		color: #ffffff;
+		color: var(--color-text-on-error);
 	}
 
 	@media (max-width: 768px) {

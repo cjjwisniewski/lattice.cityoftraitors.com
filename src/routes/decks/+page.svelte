@@ -8,6 +8,7 @@
 	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
 	import type { PilotDecklist } from '$lib/types/lattice';
 	import { formatMtgoPlaintext } from '$lib/utils/decklist';
+	import { sanitizeMoxfieldUrl } from '$lib/utils/metrics';
 
 	let decklists: PilotDecklist[] = [];
 	let selectedId: string | null = null;
@@ -15,6 +16,8 @@
 	let resyncMoxfieldUrl = '';
 	let resyncArchetypeSlug = '';
 	let loading = false;
+	let loadSeq = 0;
+	let confirmDeleteId: string | null = null;
 
 	function openFreshImport() {
 		resyncMoxfieldUrl = '';
@@ -31,12 +34,15 @@
 	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
 
 	async function loadDecks() {
+		const seq = ++loadSeq;
 		if (inDemo) {
 			const matching = DEMO_DECKLISTS.filter((d) => d.format_id === $formatStore);
-			decklists = matching.length > 0 ? matching : DEMO_DECKLISTS;
+			decklists = matching;
 			if (decklists.length > 0 && !decklists.some((d) => d.decklist_id === selectedId)) {
 				const active = decklists.find((d) => d.is_active) ?? decklists[0];
 				selectedId = active.decklist_id;
+			} else if (decklists.length === 0) {
+				selectedId = null;
 			}
 			return;
 		}
@@ -44,23 +50,31 @@
 		loading = true;
 		try {
 			const res = await fetchDecklists($formatStore);
+			if (seq !== loadSeq) return;
 			decklists = res.decklists || [];
 			if (decklists.length > 0 && !decklists.some((d) => d.decklist_id === selectedId)) {
 				const active = decklists.find((d) => d.is_active) ?? decklists[0];
 				selectedId = active.decklist_id;
+			} else if (decklists.length === 0) {
+				selectedId = null;
 			}
 		} catch (err) {
+			if (seq !== loadSeq) return;
 			pushToast(err instanceof Error ? err.message : 'Failed to load decklists', 'error');
 		} finally {
-			loading = false;
+			if (seq === loadSeq) {
+				loading = false;
+			}
 		}
 	}
 
 	$: if (($isAuthenticatedStore || inDemo) && $formatStore) {
+		confirmDeleteId = null;
 		loadDecks();
 	}
 
 	$: selected = decklists.find((d) => d.decklist_id === selectedId) ?? null;
+	$: safeMoxfieldHref = selected ? sanitizeMoxfieldUrl(selected.moxfield_url) : null;
 
 	async function handleSetActive(dl: PilotDecklist) {
 		try {
@@ -75,6 +89,7 @@
 	async function handleDelete(dl: PilotDecklist) {
 		try {
 			await deleteDecklist(dl.decklist_id);
+			confirmDeleteId = null;
 			pushToast(`Deleted ${dl.version_label}`, 'success');
 			await loadDecks();
 		} catch (err) {
@@ -84,10 +99,18 @@
 
 	async function handleCopyMtgo(dl: PilotDecklist) {
 		const text = formatMtgoPlaintext(dl.maindeck, dl.sideboard);
-		await navigator.clipboard.writeText(text);
-		pushToast('Copied MTGO decklist', 'success');
+		try {
+			await navigator.clipboard.writeText(text);
+			pushToast('Copied MTGO decklist', 'success');
+		} catch {
+			pushToast('Clipboard unavailable', 'warning');
+		}
 	}
 </script>
+
+<svelte:head>
+	<title>Decks | Lattice</title>
+</svelte:head>
 
 <div class="page-wide">
 	<header class="page-header">
@@ -95,7 +118,9 @@
 		<p class="page-sub">Versioned 75-card builds with automatic parent-revision Package Diffs</p>
 	</header>
 
-	{#if $authCheckedStore && !$isAuthenticatedStore && !inDemo}
+	{#if !$authCheckedStore}
+		<div class="surface-card auth-card"><p class="muted">Loading decklists…</p></div>
+	{:else if !$isAuthenticatedStore && !inDemo}
 		<div class="surface-card auth-card">
 			<p>Sign in with Discord to manage versioned decklists.</p>
 			<div class="auth-actions">
@@ -123,9 +148,9 @@
 								{#if selected.is_active}
 									<span class="active-stamp mono">ACTIVE</span>
 								{/if}
-								{#if selected.moxfield_url && selected.moxfield_url.startsWith('https://')}
+								{#if safeMoxfieldHref}
 									<a
-										href={selected.moxfield_url}
+										href={safeMoxfieldHref}
 										target="_blank"
 										rel="noopener noreferrer"
 										class="mox-stamp mono"
@@ -168,14 +193,27 @@
 								<span>Copy MTGO</span>
 							</button>
 							{#if !inDemo}
-								<button
-									type="button"
-									class="btn-danger"
-									on:click={() => selected && handleDelete(selected)}
-									aria-label="Delete decklist"
-								>
-									<i class="fa-solid fa-trash" aria-hidden="true"></i>
-								</button>
+								{#if confirmDeleteId === selected.decklist_id}
+									<button
+										type="button"
+										class="btn-danger"
+										on:click={() => selected && handleDelete(selected)}
+									>
+										Confirm Delete
+									</button>
+									<button type="button" class="btn-sec" on:click={() => (confirmDeleteId = null)}>
+										Cancel
+									</button>
+								{:else}
+									<button
+										type="button"
+										class="btn-danger"
+										on:click={() => (confirmDeleteId = selected?.decklist_id ?? null)}
+										aria-label="Delete decklist"
+									>
+										<i class="fa-solid fa-trash" aria-hidden="true"></i>
+									</button>
+								{/if}
 							{/if}
 						</div>
 					</div>
@@ -246,7 +284,7 @@
 	.page-wide {
 		max-width: 1540px;
 		margin: 0 auto;
-		padding: 1.25rem 1rem 0;
+		padding: 1.25rem 1rem 2rem;
 	}
 	.page-header {
 		margin-bottom: 0.85rem;
@@ -255,6 +293,7 @@
 		margin: 0;
 		font-size: 1.35rem;
 		font-weight: 700;
+		letter-spacing: -0.02em;
 	}
 	.page-sub {
 		margin: 0.2rem 0 0;
@@ -399,6 +438,10 @@
 		.decks-layout,
 		.cards-grid {
 			grid-template-columns: 1fr;
+		}
+		.decks-layout > :global(:first-child) {
+			max-height: 220px;
+			overflow-y: auto;
 		}
 	}
 </style>

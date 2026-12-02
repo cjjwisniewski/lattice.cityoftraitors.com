@@ -39,7 +39,7 @@
 		<div class="login-logo">
 			<Logo size="4rem" />
 		</div>
-		<h2>Welcome to Lattice</h2>
+		<h1>Welcome to Lattice</h1>
 		<p class="subtitle">Competitive matchup telemetry for Premodern &amp; Legacy.</p>
 
 		{#if errorMessage}
@@ -69,6 +69,7 @@
 			Explore a seeded Premodern &amp; Legacy lattice, inspect versioned 75-card decklists, and test
 			quick match logging locally.
 		</p>
+		<a href="/" class="back-link">← Back to Lattice</a>
 	</div>
 </div>
 
@@ -104,7 +105,7 @@
 		justify-content: center;
 	}
 
-	.login-box h2 {
+	.login-box h1 {
 		margin: 0;
 		font-size: 1.65rem;
 		font-weight: 700;
@@ -226,7 +227,7 @@
 	.demo-button:hover {
 		background: var(--color-etherium);
 		border-color: var(--color-etherium);
-		color: #ffffff;
+		color: var(--color-text-on-etherium);
 	}
 
 	.demo-hint {
@@ -234,6 +235,20 @@
 		font-size: 0.78rem;
 		color: var(--color-text-muted);
 		line-height: 1.45;
+	}
+
+	.back-link {
+		display: inline-block;
+		margin-top: 1rem;
+		font-size: 0.8rem;
+		font-weight: 500;
+		color: var(--color-text-secondary);
+		text-decoration: none;
+	}
+
+	.back-link:hover {
+		color: var(--color-primary);
+		text-decoration: underline;
 	}
 
 	@media (max-width: 480px) {
@@ -245,7 +260,7 @@
 			padding: 1.5rem 1.15rem;
 		}
 
-		.login-box h2 {
+		.login-box h1 {
 			font-size: 1.35rem;
 		}
 	}

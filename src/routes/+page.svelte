@@ -56,9 +56,13 @@
 	let drawerMetaPct = 0;
 	let showDiscordModal = false;
 	let hydratedTournamentParam = false;
+	let previousFormat: typeof $formatStore | null = null;
+	let loadSeq = 0;
+	let diagSeq = 0;
 
 	async function loadMatrix() {
 		if (!$isAuthenticatedStore) return;
+		const seq = ++loadSeq;
 		loading = true;
 		try {
 			const [mat, dls, trns] = await Promise.all([
@@ -78,14 +82,18 @@
 					major_events: []
 				}))
 			]);
+			if (seq !== loadSeq) return;
 			matrix = mat;
 			decklists = dls.decklists || [];
 			tournaments = trns.tournaments || [];
 			majorEvents = trns.major_events || [];
 		} catch (err) {
+			if (seq !== loadSeq) return;
 			pushToast(err instanceof Error ? err.message : 'Failed to load lattice', 'error');
 		} finally {
-			loading = false;
+			if (seq === loadSeq) {
+				loading = false;
+			}
 		}
 	}
 
@@ -104,11 +112,21 @@
 		} else if (urlMe) {
 			viewMode = 'community';
 		}
+		previousFormat = $formatStore;
 		hydratedTournamentParam = true;
 		const onSaved = () => loadMatrix();
 		window.addEventListener('lattice:match-saved', onSaved);
 		return () => window.removeEventListener('lattice:match-saved', onSaved);
 	});
+
+	$: if (hydratedTournamentParam && previousFormat !== null && $formatStore !== previousFormat) {
+		previousFormat = $formatStore;
+		tournamentFilter = '';
+		majorEventFilter = '';
+		focusPilotSlug = null;
+		drawerOpen = false;
+		diagnosis = null;
+	}
 
 	$: if (
 		hydratedTournamentParam &&
@@ -139,6 +157,7 @@
 	}
 
 	$: if (
+		hydratedTournamentParam &&
 		$isAuthenticatedStore &&
 		$formatStore &&
 		viewMode &&
@@ -151,7 +170,12 @@
 		loadMatrix();
 	}
 
-	$: projectedMatrix = matrix ? projectOptimisticMatrix(matrix, $outboxStore) : null;
+	$: projectedMatrix = matrix
+		? projectOptimisticMatrix(matrix, $outboxStore, {
+				tournamentId: tournamentFilter || null,
+				majorEventId: majorEventFilter || null
+			})
+		: null;
 	$: focusedRow = projectedMatrix?.rows.find((r) => r.pilot_archetype_slug === focusPilotSlug);
 	$: activeKpis = focusedRow ? focusedRow.summary : projectedMatrix?.kpis;
 	$: focusLabel = focusedRow
@@ -169,22 +193,28 @@
 			});
 			return;
 		}
+		const seq = ++diagSeq;
 		drawerOpen = true;
 		drawerLoading = true;
 		drawerMetaPct =
 			projectedMatrix?.columns.find((c) => c.archetype_slug === oppSlug)?.meta_share_pct ?? 0;
 		try {
-			diagnosis = await fetchMatchupDiagnosis({
+			const nextDiag = await fetchMatchupDiagnosis({
 				format: $formatStore,
 				pilot_deck: pilotSlug,
 				opponent_deck: oppSlug,
 				tournament_id: tournamentFilter || null,
 				major_event_id: majorEventFilter || null
 			});
+			if (seq !== diagSeq) return;
+			diagnosis = nextDiag;
 		} catch (err) {
+			if (seq !== diagSeq) return;
 			pushToast(err instanceof Error ? err.message : 'Failed to load diagnosis', 'error');
 		} finally {
-			drawerLoading = false;
+			if (seq === diagSeq) {
+				drawerLoading = false;
+			}
 		}
 	}
 
@@ -379,7 +409,7 @@
 	.page-wide {
 		max-width: 1540px;
 		margin: 0 auto;
-		padding: 1.25rem 1rem 0;
+		padding: 1.25rem 1rem 2rem;
 	}
 	.page-header {
 		margin-bottom: 0.85rem;
@@ -554,6 +584,18 @@
 	}
 	.mobile-matrix {
 		display: none;
+	}
+	@media (max-width: 640px) {
+		.action-bar-buttons {
+			width: 100%;
+			flex-direction: column;
+			align-items: stretch;
+		}
+		.action-btn-primary,
+		.action-btn-secondary {
+			width: 100%;
+			height: 40px;
+		}
 	}
 	@media (max-width: 768px) {
 		.desktop-matrix {

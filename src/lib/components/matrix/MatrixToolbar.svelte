@@ -61,6 +61,7 @@
 				type="button"
 				class="seg-btn"
 				class:active={viewMode === m.id}
+				aria-pressed={viewMode === m.id}
 				on:click={() => (viewMode = m.id)}
 			>
 				{m.label}
@@ -74,6 +75,7 @@
 				type="button"
 				class="seg-btn"
 				class:active={macroFilter === mc.id}
+				aria-pressed={macroFilter === mc.id}
 				on:click={() => (macroFilter = mc.id)}
 			>
 				{mc.label}

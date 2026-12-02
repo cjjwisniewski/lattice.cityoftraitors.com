@@ -52,6 +52,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
+		flex-wrap: wrap;
 		margin-bottom: 0.45rem;
 	}
 	.diff-left {

@@ -203,6 +203,12 @@ export async function triggerOutboxFlush(
 	}
 }
 
+export function resetSessionAppState(): void {
+	exitDemoMode();
+	outboxStore.set([]);
+	tournamentsStore.set([]);
+}
+
 export function openQuickLogModal(opts: Omit<QuickLogModalState, 'open'> = {}): void {
 	quickLogModalStore.set({ open: true, ...opts });
 }

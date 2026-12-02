@@ -11,16 +11,23 @@
 	const macroOptions: Array<'all' | MacroArchetype> = ['all', 'aggro', 'control', 'combo'];
 	let snapshot: MetagameSnapshot | null = null;
 	let loading = false;
+	let loadSeq = 0;
 
 	async function loadMeta() {
+		const seq = ++loadSeq;
+		const fmt = $formatStore;
 		loading = true;
 		try {
-			const res = await fetchMetagame($formatStore, timeframe);
-			snapshot = res.entries.length > 0 ? res : DEMO_METAGAME;
+			const res = await fetchMetagame(fmt, timeframe);
+			if (seq !== loadSeq) return;
+			snapshot = res.entries.length > 0 ? res : fmt === 'premodern' ? DEMO_METAGAME : res;
 		} catch {
-			snapshot = DEMO_METAGAME;
+			if (seq !== loadSeq) return;
+			snapshot = fmt === 'premodern' ? DEMO_METAGAME : null;
 		} finally {
-			loading = false;
+			if (seq === loadSeq) {
+				loading = false;
+			}
 		}
 	}
 
@@ -32,6 +39,10 @@
 		(e) => macroFilter === 'all' || e.macro_archetype === macroFilter
 	);
 </script>
+
+<svelte:head>
+	<title>Metagame | Lattice</title>
+</svelte:head>
 
 <div class="page-wide">
 	<header class="page-header">
@@ -47,6 +58,7 @@
 				type="button"
 				class="seg-btn"
 				class:active={timeframe === 'last_2_weeks'}
+				aria-pressed={timeframe === 'last_2_weeks'}
 				on:click={() => (timeframe = 'last_2_weeks')}
 			>
 				Last 2 Weeks
@@ -55,6 +67,7 @@
 				type="button"
 				class="seg-btn"
 				class:active={timeframe === 'last_2_months'}
+				aria-pressed={timeframe === 'last_2_months'}
 				on:click={() => (timeframe = 'last_2_months')}
 			>
 				Last 2 Months
@@ -63,6 +76,7 @@
 				type="button"
 				class="seg-btn"
 				class:active={timeframe === 'major_events'}
+				aria-pressed={timeframe === 'major_events'}
 				on:click={() => (timeframe = 'major_events')}
 			>
 				Major Events
@@ -75,6 +89,7 @@
 					type="button"
 					class="seg-btn"
 					class:active={macroFilter === mc}
+					aria-pressed={macroFilter === mc}
 					on:click={() => (macroFilter = mc)}
 				>
 					{mc === 'all' ? 'All' : mc[0].toUpperCase() + mc.slice(1)}
@@ -89,11 +104,15 @@
 		{/if}
 	</div>
 
-	{#if snapshot}
+	{#if snapshot && snapshot.entries.length > 0}
 		<MacroDistributionBar breakdown={snapshot.macro_breakdown} />
 		<MetaArchetypeTable entries={visibleEntries} />
 	{:else if loading}
 		<div class="surface-card empty-card">Loading metagame snapshot…</div>
+	{:else}
+		<div class="surface-card empty-card">
+			No MTGTop8 metagame snapshot available for {formatLabel($formatStore)} in this window yet.
+		</div>
 	{/if}
 </div>
 
@@ -101,7 +120,7 @@
 	.page-wide {
 		max-width: 1540px;
 		margin: 0 auto;
-		padding: 1.25rem 1rem 0;
+		padding: 1.25rem 1rem 2rem;
 	}
 	.page-header {
 		margin-bottom: 0.85rem;
@@ -110,6 +129,7 @@
 		margin: 0;
 		font-size: 1.35rem;
 		font-weight: 700;
+		letter-spacing: -0.02em;
 	}
 	.page-sub {
 		margin: 0.2rem 0 0;

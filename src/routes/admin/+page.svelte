@@ -23,6 +23,7 @@
 		MajorEventRecord,
 		UnmappedArchetype
 	} from '$lib/types/lattice';
+	import { sanitizeAvatarUrl } from '$lib/utils/metrics';
 
 	type AdminTab = 'overview' | 'users' | 'archetypes' | 'major_events' | 'banner';
 
@@ -30,6 +31,9 @@
 	let loading = false;
 	let loadedOnce = false;
 	let lastLoadedFormat: FormatId | null = null;
+	let archSeq = 0;
+	let meSeq = 0;
+	let overviewSeq = 0;
 
 	// Overview & users
 	let overview: AdminOverviewResponse | null = null;
@@ -74,12 +78,16 @@
 	$: canAccessAdmin = $isAuthenticatedStore && Boolean($userStore?.is_admin);
 
 	async function loadOverviewData(): Promise<void> {
+		const seq = ++overviewSeq;
 		const data = await fetchAdminOverview();
+		if (seq !== overviewSeq) return;
 		overview = data;
 	}
 
 	async function loadArchetypesData(fmt: FormatId): Promise<void> {
+		const seq = ++archSeq;
 		const res = await fetchAdminArchetypes(fmt);
+		if (seq !== archSeq) return;
 		canonical = res.archetypes;
 		unmapped = res.unmapped;
 		for (const u of unmapped) {
@@ -104,7 +112,9 @@
 	}
 
 	async function loadMajorEventsData(fmt: FormatId): Promise<void> {
+		const seq = ++meSeq;
 		const res = await fetchTournaments({ format: fmt });
+		if (seq !== meSeq) return;
 		majorEvents = res.major_events || [];
 	}
 
@@ -302,12 +312,16 @@
 		{/if}
 	</header>
 
-	{#if $authCheckedStore && !$isAuthenticatedStore}
+	{#if !$authCheckedStore}
+		<div class="surface-card gate-card">
+			<p>Loading admin console…</p>
+		</div>
+	{:else if !$isAuthenticatedStore}
 		<div class="surface-card gate-card">
 			<p>Sign in with an administrator account to access the Lattice Admin Console.</p>
 			<a href={getLoginUrl('/admin')} class="btn-pri">Continue with Discord</a>
 		</div>
-	{:else if $authCheckedStore && !$userStore?.is_admin}
+	{:else if !$userStore?.is_admin}
 		<div class="surface-card gate-card">
 			<p>
 				<i class="fa-solid fa-lock" aria-hidden="true"></i> Administrator privileges are required to view
@@ -523,11 +537,12 @@
 								</thead>
 								<tbody>
 									{#each filteredUsers as u (u.user_id)}
+										{@const safeUserAvatar = sanitizeAvatarUrl(u.avatar_url)}
 										<tr>
 											<td>
 												<div class="user-cell">
-													{#if u.avatar_url}
-														<img src={u.avatar_url} alt={u.display_name} class="row-avatar" />
+													{#if safeUserAvatar}
+														<img src={safeUserAvatar} alt={u.display_name} class="row-avatar" />
 													{:else}
 														<span class="row-avatar-fallback">
 															{u.display_name.charAt(0).toUpperCase()}
@@ -595,7 +610,10 @@
 											<td class="mono">{u.meta_share_pct}%</td>
 											<td>{u.macro_archetype}</td>
 											<td>
-												<select bind:value={targetSelection[u.row_key]}>
+												<select
+													bind:value={targetSelection[u.row_key]}
+													aria-label={`Canonical archetype for ${u.raw_name}`}
+												>
 													{#each canonical as a (a.slug)}
 														<option value={a.slug}>{a.canonical_name}</option>
 													{/each}
@@ -603,7 +621,7 @@
 											</td>
 											<td>
 												<button type="button" class="btn-pri sm" on:click={() => handleMap(u)}>
-													Map ->
+													Map →
 												</button>
 											</td>
 										</tr>
@@ -768,6 +786,7 @@
 									type="button"
 									class="type-pill info"
 									class:active={bannerType === 'info'}
+									aria-pressed={bannerType === 'info'}
 									on:click={() => (bannerType = 'info')}
 								>
 									<i class="fa-solid fa-circle-info" aria-hidden="true"></i> Info
@@ -776,6 +795,7 @@
 									type="button"
 									class="type-pill warning"
 									class:active={bannerType === 'warning'}
+									aria-pressed={bannerType === 'warning'}
 									on:click={() => (bannerType = 'warning')}
 								>
 									<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Warning
@@ -784,6 +804,7 @@
 									type="button"
 									class="type-pill error"
 									class:active={bannerType === 'error'}
+									aria-pressed={bannerType === 'error'}
 									on:click={() => (bannerType = 'error')}
 								>
 									<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Alert
@@ -1033,6 +1054,11 @@
 		color: var(--color-text-muted);
 	}
 
+	.search-wrap:focus-within {
+		border-color: var(--color-primary);
+		box-shadow: 0 0 0 2px var(--color-primary-alpha);
+	}
+
 	.search-wrap input {
 		border: none;
 		background: transparent;
@@ -1246,9 +1272,9 @@
 	}
 
 	.type-pill.info.active {
-		background: var(--color-etherium-bg);
-		border-color: var(--color-etherium-border);
-		color: var(--color-etherium);
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary);
+		color: var(--color-primary);
 	}
 
 	.type-pill.warning.active {
@@ -1290,18 +1316,21 @@
 	}
 
 	.preview-info {
-		background: var(--color-etherium-bg);
-		border-color: var(--color-etherium-border);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.preview-warning {
-		background: var(--color-warning-bg);
+		background: var(--color-warning);
 		border-color: var(--color-warning);
+		color: var(--color-text-on-warning);
 	}
 
 	.preview-error {
-		background: var(--color-error-bg);
+		background: var(--color-error);
 		border-color: var(--color-error);
+		color: var(--color-text-on-error);
 	}
 
 	.editor-actions {

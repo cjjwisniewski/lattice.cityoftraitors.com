@@ -5,6 +5,10 @@
 	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
 </script>
 
+<svelte:head>
+	<title>Log Match | Lattice</title>
+</svelte:head>
+
 <div class="page-focused">
 	<header class="page-header">
 		<h1>Log Match</h1>
@@ -13,7 +17,11 @@
 		</p>
 	</header>
 
-	{#if $authCheckedStore && !$isAuthenticatedStore && !$demoModeStore}
+	{#if !$authCheckedStore}
+		<div class="surface-card auth-box">
+			<p class="muted">Loading session…</p>
+		</div>
+	{:else if !$isAuthenticatedStore && !$demoModeStore}
 		<div class="surface-card auth-box">
 			<p>Sign in with Discord to save matches to your telemetry ledger.</p>
 			<div class="auth-actions">
@@ -35,7 +43,7 @@
 	.page-focused {
 		max-width: 920px;
 		margin: 0 auto;
-		padding: 1.25rem 1rem 0;
+		padding: 1.25rem 1rem 2rem;
 	}
 	.page-header {
 		margin-bottom: 0.85rem;
@@ -57,6 +65,11 @@
 	}
 	.auth-box {
 		text-align: center;
+	}
+	.muted {
+		margin: 0;
+		color: var(--color-text-muted);
+		font-size: 0.85rem;
 	}
 	.auth-actions {
 		display: flex;

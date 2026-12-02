@@ -65,6 +65,9 @@
 	let editMajorEventId = '';
 	let savingDeck = false;
 	let copiedId: string | null = null;
+	let loadSeq = 0;
+	let confirmDeleteId: string | null = null;
+	let mobileCreateOpen = false;
 
 	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
 	$: activeTournament = tournaments.find((t) => t.status === 'active') ?? null;
@@ -138,6 +141,7 @@
 	}
 
 	async function loadAll() {
+		const seq = ++loadSeq;
 		if (inDemo) {
 			matches = DEMO_MATCHES.filter((m) => m.format_id === $formatStore);
 			majorEvents = DEMO_MAJOR_EVENTS.filter((me) => me.format_id === $formatStore);
@@ -146,7 +150,7 @@
 				matches
 			);
 			decklists = DEMO_DECKLISTS.filter((d) => d.format_id === $formatStore);
-			metaEntries = DEMO_METAGAME.entries;
+			metaEntries = $formatStore === 'premodern' ? DEMO_METAGAME.entries : [];
 			applyDefaultDeckSelection();
 			return;
 		}
@@ -159,16 +163,24 @@
 				fetchDecklists($formatStore).catch(() => ({ decklists: [] })),
 				fetchMetagame($formatStore).catch(() => null)
 			]);
+			if (seq !== loadSeq) return;
 			tournaments = trnRes.tournaments || [];
 			majorEvents = trnRes.major_events || [];
 			matches = mRes.matches || [];
 			decklists = dlRes.decklists || [];
-			metaEntries = metaRes?.entries?.length ? metaRes.entries : DEMO_METAGAME.entries;
+			metaEntries = metaRes?.entries?.length
+				? metaRes.entries
+				: $formatStore === 'premodern'
+					? DEMO_METAGAME.entries
+					: [];
 			applyDefaultDeckSelection();
 		} catch (err) {
+			if (seq !== loadSeq) return;
 			pushToast(err instanceof Error ? err.message : 'Failed to load events', 'error');
 		} finally {
-			loading = false;
+			if (seq === loadSeq) {
+				loading = false;
+			}
 		}
 	}
 
@@ -491,11 +503,13 @@
 				m.tournament_id === trn.tournament_id ? { ...m, tournament_id: null } : m
 			);
 			tournaments = tournaments.filter((t) => t.tournament_id !== trn.tournament_id);
+			confirmDeleteId = null;
 			pushToast(`Deleted ${trn.name} (matches preserved)`, 'info');
 			return;
 		}
 		try {
 			await deleteTournament(trn.tournament_id);
+			confirmDeleteId = null;
 			pushToast(`Deleted ${trn.name} (matches preserved)`, 'info');
 			await loadAll();
 		} catch (err) {
@@ -547,7 +561,11 @@
 		</div>
 	</header>
 
-	{#if $authCheckedStore && !$isAuthenticatedStore && !inDemo}
+	{#if !$authCheckedStore}
+		<div class="surface-card auth-card">
+			<p>Loading events…</p>
+		</div>
+	{:else if !$isAuthenticatedStore && !inDemo}
 		<div class="surface-card auth-card">
 			<p>Sign in with Discord to create and track tournament sessions.</p>
 			<div class="auth-actions">
@@ -648,13 +666,32 @@
 			</section>
 		{/if}
 
+		{#if tournaments.length > 0}
+			<div class="mobile-create-bar">
+				<button
+					type="button"
+					class="btn-pri full"
+					aria-expanded={mobileCreateOpen}
+					on:click={() => (mobileCreateOpen = !mobileCreateOpen)}
+				>
+					<i class={`fa-solid ${mobileCreateOpen ? 'fa-chevron-up' : 'fa-plus'}`} aria-hidden="true"
+					></i>
+					<span>{mobileCreateOpen ? 'Hide Event Form' : 'New Live / Past Event'}</span>
+				</button>
+			</div>
+		{/if}
+
 		<div class="events-grid">
-			<section class="surface-card create-card">
+			<section
+				class="surface-card create-card"
+				class:mobile-visible={mobileCreateOpen || tournaments.length === 0}
+			>
 				<div class="mode-switch" role="group" aria-label="Event mode">
 					<button
 						type="button"
 						class="mode-btn"
 						class:active={formMode === 'active'}
+						aria-pressed={formMode === 'active'}
 						on:click={() => (formMode = 'active')}
 					>
 						Start Live Tournament
@@ -663,6 +700,7 @@
 						type="button"
 						class="mode-btn"
 						class:active={formMode === 'completed'}
+						aria-pressed={formMode === 'completed'}
 						on:click={() => (formMode = 'completed')}
 					>
 						Record Historical Event
@@ -882,14 +920,24 @@
 								<button type="button" class="btn-sm" on:click={() => handleToggleStatus(trn)}>
 									{trn.status === 'active' ? 'Complete' : 'Reopen'}
 								</button>
-								<button
-									type="button"
-									class="btn-sm danger"
-									on:click={() => handleDelete(trn)}
-									title="Delete event (logged matches are preserved)"
-								>
-									<i class="fa-solid fa-trash" aria-hidden="true"></i>
-								</button>
+								{#if confirmDeleteId === trn.tournament_id}
+									<button type="button" class="btn-sm danger" on:click={() => handleDelete(trn)}>
+										Confirm Delete
+									</button>
+									<button type="button" class="btn-sm" on:click={() => (confirmDeleteId = null)}>
+										Cancel
+									</button>
+								{:else}
+									<button
+										type="button"
+										class="btn-sm danger"
+										on:click={() => (confirmDeleteId = trn.tournament_id)}
+										title="Delete event (logged matches are preserved)"
+										aria-label="Delete event"
+									>
+										<i class="fa-solid fa-trash" aria-hidden="true"></i>
+									</button>
+								{/if}
 							</div>
 
 							{#if editingDeckId === trn.tournament_id}
@@ -1019,7 +1067,11 @@
 	.page-wide {
 		max-width: 1540px;
 		margin: 0 auto;
-		padding: 1.25rem 1rem 0;
+		padding: 1.25rem 1rem 2rem;
+	}
+	.mobile-create-bar {
+		display: none;
+		margin-bottom: 0.75rem;
 	}
 	.page-header {
 		margin-bottom: 0.9rem;
@@ -1364,6 +1416,12 @@
 		color: var(--color-error);
 	}
 	@media (max-width: 960px) {
+		.mobile-create-bar {
+			display: block;
+		}
+		.create-card:not(.mobile-visible) {
+			display: none;
+		}
 		.events-grid,
 		.assign-panel,
 		.row-2 {

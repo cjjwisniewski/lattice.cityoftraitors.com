@@ -10,6 +10,7 @@
 	import '$lib/styles/theme.css';
 
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import {
 		ApiError,
@@ -24,6 +25,7 @@
 	import Navbar from '$lib/components/layout/Navbar.svelte';
 	import QuickLogModal from '$lib/components/logging/QuickLogModal.svelte';
 	import { getCachedCardDictionary, saveCachedCardDictionary } from '$lib/offline/cardIndex';
+	import { setOutboxUserScope } from '$lib/offline/outbox';
 	import type { BannerData } from '$lib/types/lattice';
 	import {
 		demoModeStore,
@@ -41,6 +43,7 @@
 		clearAuthSession,
 		getSessionToken,
 		isAuthenticatedStore,
+		readCachedUser,
 		restoreAuthSession,
 		setCachedUser,
 		TOKEN_STORAGE_KEY
@@ -56,8 +59,9 @@
 		onlineStore.set(typeof navigator !== 'undefined' ? navigator.onLine : true);
 
 		const bootstrap = async () => {
-			captureHashToken();
+			const captured = captureHashToken();
 			restoreAuthSession();
+			setOutboxUserScope(readCachedUser()?.user_id ?? null);
 			await refreshOutbox();
 
 			try {
@@ -70,6 +74,7 @@
 				try {
 					const profile = await fetchUserInfo();
 					setCachedUser(profile);
+					await refreshOutbox();
 					if (profile.default_format === 'premodern' || profile.default_format === 'legacy') {
 						formatStore.set(profile.default_format);
 					}
@@ -81,6 +86,10 @@
 				}
 			}
 			authCheckedStore.set(true);
+
+			if (captured?.redirectTo && captured.redirectTo !== window.location.pathname) {
+				await goto(captured.redirectTo, { replaceState: true });
+			}
 
 			// Warm offline card index in background
 			try {
@@ -111,9 +120,20 @@
 			}
 		};
 
-		const handleStorage = (event: StorageEvent) => {
-			if (event.key === TOKEN_STORAGE_KEY && !event.newValue) {
+		const handleStorage = async (event: StorageEvent) => {
+			if (event.key === null || (event.key === TOKEN_STORAGE_KEY && !event.newValue)) {
 				clearAuthSession();
+				return;
+			}
+			if (event.key === TOKEN_STORAGE_KEY && event.newValue) {
+				restoreAuthSession();
+				try {
+					const profile = await fetchUserInfo();
+					setCachedUser(profile);
+					await refreshOutbox();
+				} catch {
+					clearAuthSession();
+				}
 			}
 		};
 

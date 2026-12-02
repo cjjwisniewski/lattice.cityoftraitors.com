@@ -16,47 +16,99 @@
 	let query = '';
 	let cards: CompactCard[] = [];
 	let results: CompactCard[] = [];
+	let activeIndex = -1;
+	let openMenu = false;
+	let wrapEl: HTMLDivElement | null = null;
 
-	onMount(async () => {
-		const cached = await getCachedCardDictionary();
-		if (cached.length > 0) {
-			cards = cached;
-		} else {
-			cards = DEMO_CARDS;
-			try {
-				const remote = await fetchCardDictionary();
-				if (remote.cards && remote.cards.length > 0) {
-					cards = remote.cards;
-					await saveCachedCardDictionary(remote.cards, remote.updated_utc);
+	onMount(() => {
+		void (async () => {
+			const cached = await getCachedCardDictionary();
+			if (cached.length > 0) {
+				cards = cached;
+			} else {
+				cards = DEMO_CARDS;
+				try {
+					const remote = await fetchCardDictionary();
+					if (remote.cards && remote.cards.length > 0) {
+						cards = remote.cards;
+						await saveCachedCardDictionary(remote.cards, remote.updated_utc);
+					}
+				} catch {
+					// Offline or uncached: keep fallback
 				}
-			} catch {
-				// Offline or uncached: keep fallback
 			}
-		}
+		})();
+
+		const handleDocClick = (event: MouseEvent) => {
+			if (wrapEl && !wrapEl.contains(event.target as Node)) {
+				openMenu = false;
+			}
+		};
+		document.addEventListener('click', handleDocClick);
+		return () => document.removeEventListener('click', handleDocClick);
 	});
 
 	$: results = query.trim().length >= 2 ? searchCardIndex(cards, query, format, 8) : [];
+	$: if (results.length === 0) {
+		activeIndex = -1;
+	}
 
 	function selectCard(cardName: string) {
 		onAddCard(cardName);
 		query = '';
 		results = [];
+		activeIndex = -1;
+		openMenu = false;
+	}
+
+	function handleInputKeydown(e: KeyboardEvent) {
+		if (!openMenu || results.length === 0) {
+			if (e.key === 'Escape') {
+				openMenu = false;
+			}
+			return;
+		}
+		if (e.key === 'ArrowDown') {
+			e.preventDefault();
+			activeIndex = (activeIndex + 1) % results.length;
+		} else if (e.key === 'ArrowUp') {
+			e.preventDefault();
+			activeIndex = activeIndex <= 0 ? results.length - 1 : activeIndex - 1;
+		} else if (e.key === 'Enter' && activeIndex >= 0 && results[activeIndex]) {
+			e.preventDefault();
+			selectCard(results[activeIndex].n);
+		} else if (e.key === 'Escape') {
+			e.preventDefault();
+			openMenu = false;
+		}
 	}
 </script>
 
-<div class="ac-wrap">
+<div class="ac-wrap" bind:this={wrapEl}>
 	<input
 		type="text"
 		class="ac-input"
+		role="combobox"
 		bind:value={query}
+		on:focus={() => (openMenu = true)}
+		on:input={() => (openMenu = true)}
+		on:keydown={handleInputKeydown}
 		{placeholder}
 		aria-label="Search card name"
+		aria-autocomplete="list"
+		aria-controls="ac-listbox"
+		aria-expanded={openMenu && results.length > 0}
 	/>
-	{#if results.length > 0}
-		<ul class="ac-menu surface-card" role="listbox">
-			{#each results as card (card.o)}
-				<li>
-					<button type="button" class="ac-opt" on:click={() => selectCard(card.n)}>
+	{#if openMenu && results.length > 0}
+		<ul id="ac-listbox" class="ac-menu surface-card" role="listbox">
+			{#each results as card, idx (card.o)}
+				<li role="option" aria-selected={idx === activeIndex}>
+					<button
+						type="button"
+						class="ac-opt"
+						class:active={idx === activeIndex}
+						on:click={() => selectCard(card.n)}
+					>
 						<span>{card.n}</span>
 						<span class="mono ac-mana">{card.m || card.t}</span>
 					</button>
@@ -107,8 +159,14 @@
 		cursor: pointer;
 		text-align: left;
 	}
-	.ac-opt:hover {
+	.ac-opt:hover,
+	.ac-opt.active {
 		background: var(--color-bg-hover);
+	}
+	@media (max-width: 768px) {
+		.ac-input {
+			font-size: 16px;
+		}
 	}
 	.ac-mana {
 		font-size: 0.72rem;

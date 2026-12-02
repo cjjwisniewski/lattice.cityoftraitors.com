@@ -1,4 +1,5 @@
 import { clearAuthSession, getSessionToken } from '$lib/stores/auth';
+import { sanitizeInternalPath } from '$lib/utils/metrics';
 import type {
 	ApiTokenItem,
 	CanonicalArchetype,
@@ -70,13 +71,22 @@ export async function apiFetch<T>(
 }
 
 export function getLoginUrl(redirectPath = '/'): string {
-	const safe = redirectPath.startsWith('/') ? redirectPath : '/';
+	const safe = sanitizeInternalPath(redirectPath, '/');
 	return `${API_BASE_URL}/auth/login?state=${encodeURIComponent(safe)}`;
 }
 
 export async function logoutSession(): Promise<void> {
+	const token = getSessionToken();
+	const headers: Record<string, string> = {};
+	if (token) {
+		headers.Authorization = `Bearer ${token}`;
+	}
 	try {
-		await fetch(`${API_BASE_URL}/auth/logout`, { method: 'POST', credentials: 'include' });
+		await fetch(`${API_BASE_URL}/auth/logout`, {
+			method: 'POST',
+			credentials: 'include',
+			headers
+		});
 	} finally {
 		clearAuthSession();
 	}
@@ -407,7 +417,7 @@ export async function triggerAdminMetaSync(formats: FormatId[]): Promise<Record<
 }
 
 export async function fetchBanner(): Promise<import('./types/lattice').BannerData> {
-	return apiFetch('/api/banner');
+	return apiFetch('/api/banner', {}, false);
 }
 
 export async function updateAdminBanner(payload: {

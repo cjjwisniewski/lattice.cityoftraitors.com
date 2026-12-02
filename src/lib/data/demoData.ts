@@ -1334,7 +1334,60 @@ export function buildDemoMatrixForTournament(
 	smoothed = false
 ): MatrixResponse {
 	if (!tournamentId) {
-		return { ...DEMO_MATRIX, smoothed };
+		if (!smoothed) {
+			return { ...DEMO_MATRIX, smoothed: false };
+		}
+		const colBySlug = new Map(DEMO_MATRIX.columns.map((c) => [c.archetype_slug, c]));
+		const nextRows = DEMO_MATRIX.rows.map((row) => {
+			const nextCells: MatrixResponse['rows'][number]['cells'] = {};
+			let covered = 0;
+			let weighted = 0;
+			for (const [slug, cell] of Object.entries(row.cells)) {
+				const displayWr = cell.smoothed_wr ?? cell.display_wr;
+				const deltaPilot =
+					displayWr !== null && cell.community_wr !== null
+						? Number((displayWr - cell.community_wr).toFixed(4))
+						: cell.delta_pilot;
+				const deltaStatus =
+					cell.total === 0 || deltaPilot === null
+						? 'insufficient_data'
+						: deltaPilot <= -0.05
+							? 'leak'
+							: deltaPilot >= 0.05
+								? 'edge'
+								: 'neutral';
+				nextCells[slug] = {
+					...cell,
+					display_wr: displayWr,
+					delta_pilot: deltaPilot,
+					delta_status: deltaStatus
+				};
+				if (cell.total > 0 && displayWr !== null) {
+					const share = colBySlug.get(slug)?.meta_share_pct ?? 0;
+					covered += share;
+					weighted += share * displayWr;
+				}
+			}
+			const pField = covered > 0 ? Number((weighted / covered).toFixed(4)) : row.summary.p_field;
+			const rawWr = row.summary.raw_win_rate;
+			return {
+				...row,
+				summary: {
+					...row.summary,
+					p_field: pField,
+					execution_spread:
+						pField !== null && rawWr !== null ? Number((pField - rawWr).toFixed(4)) : null
+				},
+				cells: nextCells
+			};
+		});
+		const firstKpis = nextRows[0]?.summary ?? DEMO_MATRIX.kpis;
+		return {
+			...DEMO_MATRIX,
+			smoothed: true,
+			kpis: firstKpis,
+			rows: nextRows
+		};
 	}
 
 	const filtered = matches.filter((m) => m.tournament_id === tournamentId);

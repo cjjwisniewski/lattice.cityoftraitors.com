@@ -273,7 +273,7 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 	--delta-leak-bg: rgba(240, 101, 101, 0.2);
 	--delta-leak-text: #ff8a8a;
 
-	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 0L56 28L28 56L0 28Z' fill='none' stroke='rgba(43,184,172,0.075)' stroke-width='1'/%3E%3C/svg%3E");
+	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z' fill='none' stroke='rgba(43,184,172,0.075)' stroke-width='1'/%3E%3C/svg%3E");
 }
 ```
 
@@ -298,9 +298,9 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 ## 5. Surfaces, Radii, Sticky Layering & Z-Index Scale
 
 - **Page Widths**:
-  - Wide workspace views (`/`, `/decks`, `/meta`, navbar, demo banner, footer): `max-width: 1540px; margin: 0 auto; padding: 0 1rem;`
-  - Focused content views (`/log`, `/account`, `/admin`): `max-width: 920px; margin: 0 auto; padding: 0 1rem;`
-  - Auth card (`/login`): `max-width: 420px`.
+  - Wide workspace views (`/`, `/events`, `/decks`, `/meta`, `/admin`, navbar, demo banner, footer): `max-width: 1540px; margin: 0 auto; padding: 0 1rem;`
+  - Focused content views (`/log`, `/account`, `/about`): `max-width: 860px–920px; margin: 0 auto; padding: 0 1rem;`
+  - Auth card (`/login`): `max-width: 410px`.
 - **Border Radius Scale**:
   - `var(--radius-xs)` (`4px`): Macro-archetype tags, version stamps (`v1.4`), nemesis/package chips, score micro-badges, format pills (`PREM`, `LE`).
   - `var(--radius-sm)` (`6px`): Buttons, inputs, selects, nav links, `34px` toolbar controls, segmented switches, matrix inner focus frames.
@@ -364,7 +364,7 @@ Tournament venues frequently have spotty Wi-Fi. Keep offline state calm, visible
   - `>= 1025px`: Full desktop matrix (`max-width: 1540px`), right-anchored `480px` Matchup Diagnostic slide-over drawer, 2-pane `/decks` workspace.
   - `769px – 1024px`: Compact desktop matrix (tighter `86px` opponent columns, sticky pilot column preserved), single-row scrollable toolbar.
   - `<= 768px`:
-    - Navbar collapses route labels to `34px × 34px` icon buttons; format switcher (`PREM` / `LE`) and `+` quick-log button stay visible.
+    - Primary route links move from the top bar into a fixed 5-tab mobile bottom navigation bar (`Matchups`, `Events`, `Log`, `Decks`, `Meta`, or `Home`/`About` when logged out, with `env(safe-area-inset-bottom)` padding); format switcher (`PM` / `LEG`) and user/login controls remain cleanly in the sticky top bar.
     - Matrix (`/`) transforms into stacked solid elevated **Archetype Summary Cards** (`--color-bg-elevated`, `--radius-md`) with a 2- or 3-column grid of opponent matchup heat tiles — zero awkward page-level horizontal scroll.
     - Matchup Diagnostic Drawer opens as a full-screen slide-over sheet (`100vw`).
   - `<= 640px`: Tournament-floor logger (`/log`) enforces `>= 44px` tall touch targets for all score buttons (`2-0`, `2-1`, `1-2`, `0-2`, `1-1-1`), `Play`/`Draw` toggles, and opponent quick-pick tiles.

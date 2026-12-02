@@ -5,8 +5,14 @@
 	import McpTokenManager from '$lib/components/account/McpTokenManager.svelte';
 	import ThemeToggle from '$lib/components/layout/ThemeToggle.svelte';
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
-	import { authCheckedStore, isAuthenticatedStore, userStore } from '$lib/stores/auth';
+	import {
+		authCheckedStore,
+		isAuthenticatedStore,
+		setCachedUser,
+		userStore
+	} from '$lib/stores/auth';
 	import type { ActiveFormatId } from '$lib/types/lattice';
+	import { sanitizeAvatarUrl } from '$lib/utils/metrics';
 
 	type AccountTab = 'preferences' | 'mcp' | 'account';
 
@@ -29,6 +35,7 @@
 	$: numericUserId = ($userStore?.user_id || '').replace(/^discord_/, '');
 	$: userIdChunks = numericUserId.match(/.{1,4}/g) || [];
 	$: handleUsername = $userStore?.username || '';
+	$: safeAvatarUrl = sanitizeAvatarUrl($userStore?.avatar_url);
 
 	async function savePreferences(): Promise<void> {
 		saving = true;
@@ -36,7 +43,7 @@
 			const updated = await updateUserPreferences({
 				default_format: defaultFormat
 			});
-			userStore.set(updated);
+			setCachedUser(updated);
 			formatStore.set(defaultFormat);
 			pushToast('Account preferences saved', 'success');
 		} catch (e) {
@@ -83,8 +90,8 @@
 		<div class="surface-card profile-card">
 			<div class="profile-left">
 				<div class="avatar-wrap">
-					{#if $userStore.avatar_url}
-						<img src={$userStore.avatar_url} alt={$userStore.display_name} class="profile-avatar" />
+					{#if safeAvatarUrl}
+						<img src={safeAvatarUrl} alt={$userStore.display_name} class="profile-avatar" />
 					{:else}
 						<div class="avatar-placeholder">{avatarInitial}</div>
 					{/if}
@@ -557,6 +564,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1.15rem;
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.settings-card {

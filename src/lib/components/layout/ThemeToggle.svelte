@@ -32,7 +32,7 @@
 		align-items: center;
 		gap: 0.25rem;
 		background-color: var(--color-bg-secondary);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 0.2rem;
 		border: 1px solid var(--color-border);
 	}
@@ -43,7 +43,7 @@
 		border: none;
 		background: none;
 		cursor: pointer;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		color: var(--color-text-secondary);
 		font-size: 0.8rem;
 		text-align: center;
@@ -68,6 +68,6 @@
 	.theme-option.active {
 		background-color: var(--color-primary);
 		color: var(--color-text-on-primary);
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+		box-shadow: var(--shadow-sm);
 	}
 </style>

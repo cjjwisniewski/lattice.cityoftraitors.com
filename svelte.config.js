@@ -11,6 +11,7 @@ const config = {
 			precompress: false,
 			strict: true
 		}),
+		// TODO(security): Enforce HTTP Content-Security-Policy (frame-ancestors 'none'), X-Frame-Options: DENY, and X-Content-Type-Options: nosniff at the Cloudflare edge.
 		csp: {
 			mode: 'hash',
 			directives: {
@@ -31,6 +32,7 @@ const config = {
 					'https://lattice-api.cityoftraitors.com',
 					'https://api.scryfall.com'
 				],
+				'form-action': ['self'],
 				'base-uri': ['self'],
 				'object-src': ['none']
 			}

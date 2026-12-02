@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { API_BASE_URL } from '$lib/api';
 	import { demoModeStore } from '$lib/stores/app';
 	import { isAuthenticatedStore } from '$lib/stores/auth';
 
@@ -161,8 +162,8 @@
 		<h2>Remote MCP Integration</h2>
 		<p>
 			Lattice exposes a remote JSON-RPC 2.0 MCP server at
-			<code class="inline-code">https://lattice.azure-api.net/mcp</code> authenticated with your
-			personal bearer token from
+			<code class="inline-code">{API_BASE_URL}/mcp</code> authenticated with your personal bearer
+			token from
 			<a href="/account">Account Settings</a>.
 		</p>
 

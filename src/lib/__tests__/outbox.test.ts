@@ -56,4 +56,65 @@ describe('offline match outbox', () => {
 		expect(flushed.remaining).toBe(0);
 		expect(await getQueuedMatches()).toHaveLength(0);
 	});
+
+	it('preserves matches enqueued while flushOutbox is in flight and keeps raw_win_rate unsmoothed', async () => {
+		const first: QueuedMatch = {
+			client_id: 'offline-a',
+			format_id: 'premodern',
+			pilot_archetype_slug: 'landstill',
+			opponent_archetype_slug: 'replenish',
+			games_won: 2,
+			games_lost: 0,
+			draws: 0,
+			on_play_g1: true,
+			event_type: 'paper_local',
+			event_name: 'Weekly',
+			observed_opponent_cards: [],
+			notes: '',
+			played_utc: '2026-12-01T18:00:00Z',
+			queued_at: '2026-12-01T18:00:00Z'
+		};
+		const concurrent: QueuedMatch = {
+			...first,
+			client_id: 'offline-b',
+			games_won: 0,
+			games_lost: 2
+		};
+
+		await enqueueMatch(first);
+
+		const deferred: { resolve?: () => void } = {};
+		const gate = new Promise<void>((res) => {
+			deferred.resolve = res;
+		});
+
+		const flushPromise = flushOutbox(async (batch) => {
+			await gate;
+			return {
+				created: batch.length,
+				deduplicated: 0,
+				results: batch.map((m, i) => ({
+					index: i,
+					deduplicated: false,
+					match: { client_id: m.client_id }
+				})),
+				errors: []
+			};
+		});
+
+		await enqueueMatch(concurrent);
+		deferred.resolve?.();
+
+		const res = await flushPromise;
+		expect(res.flushed).toBe(1);
+		expect(res.remaining).toBe(1);
+		const leftover = await getQueuedMatches();
+		expect(leftover.map((m) => m.client_id)).toEqual(['offline-b']);
+
+		const smoothedBase = { ...DEMO_MATRIX, smoothed: true };
+		const projected = projectOptimisticMatrix(smoothedBase, leftover);
+		const expectedTotal = DEMO_MATRIX.kpis.total_matches + 1;
+		const expectedWins = DEMO_MATRIX.kpis.record.wins;
+		expect(projected.kpis.raw_win_rate).toBe(Number((expectedWins / expectedTotal).toFixed(4)));
+	});
 });
