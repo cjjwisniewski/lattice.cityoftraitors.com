@@ -79,8 +79,8 @@
 		<p class="about-lead">
 			Lattice is a competitive Magic: The Gathering matchup telemetry platform built for Premodern
 			and Legacy pilots. Log rounds offline at tournaments, track 75-card decklist revisions with
-			automatic Package Diffs, compare your results against MTGTop8 field shares, and connect Claude
-			or Cursor directly via Model Context Protocol (MCP).
+			automatic Package Diffs, compare your results against MTGTop8 field shares, and connect
+			Gemini, Claude, or Cursor directly via Model Context Protocol (MCP).
 		</p>
 
 		<div class="contact-card">
@@ -142,7 +142,7 @@
 				</div>
 				<p>
 					Rounds logged without venue cell service queue safely in IndexedDB, project into your
-					Matrix immediately, and sync idempotently when back online.
+					Lattice immediately, and sync idempotently when back online.
 				</p>
 			</article>
 
@@ -161,7 +161,7 @@
 		<h2>Remote MCP Integration</h2>
 		<p>
 			Lattice exposes a remote JSON-RPC 2.0 MCP server at
-			<code class="inline-code">https://lattice.azure-api.net/api/mcp</code> authenticated with your
+			<code class="inline-code">https://lattice.azure-api.net/mcp</code> authenticated with your
 			personal bearer token from
 			<a href="/account">Account Settings</a>.
 		</p>

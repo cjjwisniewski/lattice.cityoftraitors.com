@@ -2,23 +2,128 @@ import { writable } from 'svelte/store';
 import type { UserProfile } from '$lib/types/lattice';
 import { exitDemoMode } from '$lib/stores/app';
 
-// TODO(security): Migrate session JWT from in-memory hash-fragment capture to an HttpOnly, Secure, SameSite=Lax BFF cookie.
+// TODO(security): Migrate session JWT from localStorage / hash-fragment capture to an HttpOnly, Secure, SameSite=Lax BFF cookie.
+export const TOKEN_STORAGE_KEY = 'lattice_auth_token';
+export const CACHED_USER_STORAGE_KEY = 'lattice_cached_user';
+
 let inMemoryToken: string | null = null;
 
 export const userStore = writable<UserProfile | null>(null);
 export const authCheckedStore = writable<boolean>(false);
 export const isAuthenticatedStore = writable<boolean>(false);
 
+function decodeBase64Url(segment: string): string {
+	const normalized = segment.replace(/-/g, '+').replace(/_/g, '/');
+	const padding = (4 - (normalized.length % 4)) % 4;
+	return atob(`${normalized}${'='.repeat(padding)}`);
+}
+
+export function parseJwtExp(token: string): number | null {
+	try {
+		const parts = token.split('.');
+		if (parts.length !== 3) return null;
+		const payload = JSON.parse(decodeBase64Url(parts[1])) as { exp?: unknown };
+		return typeof payload.exp === 'number' && Number.isFinite(payload.exp) ? payload.exp : null;
+	} catch {
+		return null;
+	}
+}
+
+export function isTokenExpired(token: string, nowMs = Date.now()): boolean {
+	const exp = parseJwtExp(token);
+	return exp !== null && nowMs >= exp * 1000;
+}
+
+function getStorage(): Storage | null {
+	if (typeof window === 'undefined') return null;
+	try {
+		return window.localStorage ?? null;
+	} catch {
+		return null;
+	}
+}
+
+function writeStorageItem(key: string, value: string | null): void {
+	const storage = getStorage();
+	if (!storage) return;
+	try {
+		if (value === null) {
+			storage.removeItem(key);
+		} else {
+			storage.setItem(key, value);
+		}
+	} catch {
+		// Ignore storage quota or private-browsing errors
+	}
+}
+
+function readStoredToken(): string | null {
+	const storage = getStorage();
+	if (!storage) return null;
+	try {
+		const stored = storage.getItem(TOKEN_STORAGE_KEY);
+		if (!stored) return null;
+		if (isTokenExpired(stored)) {
+			storage.removeItem(TOKEN_STORAGE_KEY);
+			storage.removeItem(CACHED_USER_STORAGE_KEY);
+			return null;
+		}
+		return stored;
+	} catch {
+		return null;
+	}
+}
+
+export function readCachedUser(): UserProfile | null {
+	const storage = getStorage();
+	if (!storage) return null;
+	try {
+		const raw = storage.getItem(CACHED_USER_STORAGE_KEY);
+		if (!raw) return null;
+		return JSON.parse(raw) as UserProfile;
+	} catch {
+		return null;
+	}
+}
+
+export function setCachedUser(profile: UserProfile | null): void {
+	userStore.set(profile);
+	writeStorageItem(CACHED_USER_STORAGE_KEY, profile ? JSON.stringify(profile) : null);
+}
+
 export function getSessionToken(): string | null {
+	if (!inMemoryToken) {
+		inMemoryToken = readStoredToken();
+	}
+	if (inMemoryToken && isTokenExpired(inMemoryToken)) {
+		clearAuthSession();
+		return null;
+	}
 	return inMemoryToken;
 }
 
 export function setSessionToken(token: string | null): void {
 	inMemoryToken = token;
+	writeStorageItem(TOKEN_STORAGE_KEY, token);
 	isAuthenticatedStore.set(Boolean(token));
 	if (token) {
 		exitDemoMode();
 	}
+}
+
+export function restoreAuthSession(): string | null {
+	const token = getSessionToken();
+	if (!token) {
+		isAuthenticatedStore.set(false);
+		return null;
+	}
+	isAuthenticatedStore.set(true);
+	exitDemoMode();
+	const cached = readCachedUser();
+	if (cached) {
+		userStore.set(cached);
+	}
+	return token;
 }
 
 export function captureHashToken(): string | null {
@@ -42,7 +147,10 @@ export function captureHashToken(): string | null {
 }
 
 export function clearAuthSession(): void {
-	setSessionToken(null);
+	inMemoryToken = null;
+	writeStorageItem(TOKEN_STORAGE_KEY, null);
+	writeStorageItem(CACHED_USER_STORAGE_KEY, null);
+	isAuthenticatedStore.set(false);
 	userStore.set(null);
 	exitDemoMode();
 }

@@ -165,7 +165,7 @@
 						<div class="card-head">
 							<h2>Pilot Preferences</h2>
 							<p class="card-sub">
-								Defaults for your personal matchup matrix, decklists, and match logger.
+								Defaults for your personal matchup lattice, decklists, and match logger.
 							</p>
 						</div>
 					</div>
@@ -179,7 +179,7 @@
 								<div class="setting-info">
 									<label class="setting-title" for="default-format-select">Default Format</label>
 									<span class="setting-desc">
-										Format loaded automatically across your matrix, events, and decklist tools.
+										Format loaded automatically across your matchups, events, and decklist tools.
 									</span>
 								</div>
 							</div>

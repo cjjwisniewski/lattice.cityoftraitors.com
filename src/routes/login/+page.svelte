@@ -66,7 +66,7 @@
 			Try Interactive Demo (No Login Required)
 		</button>
 		<p class="demo-hint">
-			Explore a seeded Premodern &amp; Legacy matrix, inspect versioned 75-card decklists, and test
+			Explore a seeded Premodern &amp; Legacy lattice, inspect versioned 75-card decklists, and test
 			quick match logging locally.
 		</p>
 	</div>

@@ -11,7 +11,13 @@
 
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
-	import { fetchBanner, fetchCardDictionary, fetchUserInfo, logMatchBatch } from '$lib/api';
+	import {
+		ApiError,
+		fetchBanner,
+		fetchCardDictionary,
+		fetchUserInfo,
+		logMatchBatch
+	} from '$lib/api';
 	import DemoBanner from '$lib/components/brand/DemoBanner.svelte';
 	import Banner from '$lib/components/layout/Banner.svelte';
 	import Footer from '$lib/components/layout/Footer.svelte';
@@ -35,7 +41,9 @@
 		clearAuthSession,
 		getSessionToken,
 		isAuthenticatedStore,
-		userStore
+		restoreAuthSession,
+		setCachedUser,
+		TOKEN_STORAGE_KEY
 	} from '$lib/stores/auth';
 
 	let bannerData: BannerData | null = null;
@@ -49,6 +57,7 @@
 
 		const bootstrap = async () => {
 			captureHashToken();
+			restoreAuthSession();
 			await refreshOutbox();
 
 			try {
@@ -60,13 +69,15 @@
 			if (getSessionToken()) {
 				try {
 					const profile = await fetchUserInfo();
-					userStore.set(profile);
+					setCachedUser(profile);
 					if (profile.default_format === 'premodern' || profile.default_format === 'legacy') {
 						formatStore.set(profile.default_format);
 					}
 					await triggerOutboxFlush(logMatchBatch);
-				} catch {
-					clearAuthSession();
+				} catch (err) {
+					if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+						clearAuthSession();
+					}
 				}
 			}
 			authCheckedStore.set(true);
@@ -100,13 +111,21 @@
 			}
 		};
 
+		const handleStorage = (event: StorageEvent) => {
+			if (event.key === TOKEN_STORAGE_KEY && !event.newValue) {
+				clearAuthSession();
+			}
+		};
+
 		window.addEventListener('online', handleOnline);
 		window.addEventListener('offline', handleOffline);
+		window.addEventListener('storage', handleStorage);
 		document.addEventListener('visibilitychange', handleVisibility);
 
 		return () => {
 			window.removeEventListener('online', handleOnline);
 			window.removeEventListener('offline', handleOffline);
+			window.removeEventListener('storage', handleStorage);
 			document.removeEventListener('visibilitychange', handleVisibility);
 		};
 	});

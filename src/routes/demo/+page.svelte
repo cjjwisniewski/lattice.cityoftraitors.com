@@ -122,7 +122,7 @@
 
 <div class="page-wide">
 	<header class="page-header">
-		<h1>Premodern Matchup Matrix</h1>
+		<h1>Premodern Matchup Lattice</h1>
 		<p class="page-sub">
 			Interactive sandbox preview · Click any cell to inspect play/draw splits, package deltas, and
 			nemesis cards

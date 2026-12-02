@@ -542,7 +542,7 @@
 			<h1>Events &amp; Tournaments ({formatLabel($formatStore)})</h1>
 			<p class="page-sub">
 				Run live events with automatic round attachment, track the deck you played, or slice your
-				Matrix by event.
+				Lattice by event.
 			</p>
 		</div>
 	</header>
@@ -624,7 +624,7 @@
 						class="btn-sec"
 					>
 						<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
-						<span>View Matrix</span>
+						<span>View Lattice</span>
 					</a>
 					{#if activeTournament.major_event_id}
 						<a
@@ -634,7 +634,7 @@
 							class="btn-sec"
 						>
 							<i class="fa-solid fa-users" aria-hidden="true"></i>
-							<span>Crew Matrix</span>
+							<span>Crew Lattice</span>
 						</a>
 					{/if}
 					<button
@@ -843,7 +843,7 @@
 									class="btn-sm"
 								>
 									<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
-									<span>View Matrix</span>
+									<span>View Lattice</span>
 								</a>
 								{#if trn.major_event_id}
 									<a
@@ -853,7 +853,7 @@
 										class="btn-sm"
 									>
 										<i class="fa-solid fa-users" aria-hidden="true"></i>
-										<span>Crew Matrix</span>
+										<span>Crew Lattice</span>
 									</a>
 								{/if}
 								<button type="button" class="btn-sm" on:click={() => handleCopyMarkdown(trn)}>

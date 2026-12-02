@@ -6,12 +6,18 @@
 
 	export let tokenCount = 0;
 
+	type ClientTab = 'gemini' | 'claude' | 'cursor';
+
+	const mcpEndpointUrl = `${API_BASE_URL}/mcp`;
+
 	let tokens: ApiTokenItem[] = [];
-	let label = 'Claude Desktop';
+	let label = 'Gemini CLI';
 	let loading = false;
 	let creating = false;
 	let newlyMintedToken: string | null = null;
+	let copiedUrl = false;
 	let copiedConfig = false;
+	let activeClient: ClientTab = 'gemini';
 
 	$: tokenCount = tokens.length;
 
@@ -56,23 +62,66 @@
 		}
 	];
 
-	$: claudeSnippet = JSON.stringify(
-		{
-			mcpServers: {
-				lattice: {
-					command: 'npx',
-					args: [
-						'mcp-remote',
-						`${API_BASE_URL}/api/mcp`,
-						'--header',
-						`Authorization: Bearer ${newlyMintedToken || '<YOUR_LATTICE_TOKEN>'}`
-					]
+	$: activeTokenPlaceholder = newlyMintedToken || '<YOUR_LATTICE_TOKEN>';
+
+	$: configHeaderLabel =
+		activeClient === 'gemini'
+			? 'Gemini CLI / Antigravity (~/.gemini/settings.json)'
+			: activeClient === 'claude'
+				? 'Claude Desktop (claude_desktop_config.json)'
+				: 'Cursor / OpenCode (.cursor/mcp.json)';
+
+	$: activeConfigSnippet = (() => {
+		if (activeClient === 'gemini') {
+			return JSON.stringify(
+				{
+					mcpServers: {
+						lattice: {
+							httpUrl: mcpEndpointUrl,
+							headers: {
+								Authorization: `Bearer ${activeTokenPlaceholder}`
+							}
+						}
+					}
+				},
+				null,
+				2
+			);
+		}
+		if (activeClient === 'claude') {
+			return JSON.stringify(
+				{
+					mcpServers: {
+						lattice: {
+							command: 'npx',
+							args: [
+								'mcp-remote',
+								mcpEndpointUrl,
+								'--header',
+								`Authorization: Bearer ${activeTokenPlaceholder}`
+							]
+						}
+					}
+				},
+				null,
+				2
+			);
+		}
+		return JSON.stringify(
+			{
+				mcpServers: {
+					lattice: {
+						url: mcpEndpointUrl,
+						headers: {
+							Authorization: `Bearer ${activeTokenPlaceholder}`
+						}
+					}
 				}
-			}
-		},
-		null,
-		2
-	);
+			},
+			null,
+			2
+		);
+	})();
 
 	async function loadTokens(): Promise<void> {
 		loading = true;
@@ -111,19 +160,29 @@
 		}
 	}
 
-	async function copyText(text: string, labelText: string): Promise<void> {
+	async function copyText(text: string, labelText: string): Promise<boolean> {
 		try {
 			await navigator.clipboard.writeText(text);
 			pushToast(`${labelText} copied to clipboard`, 'success');
+			return true;
 		} catch {
 			pushToast('Clipboard unavailable', 'error');
+			return false;
+		}
+	}
+
+	async function handleCopyEndpoint(): Promise<void> {
+		if (await copyText(mcpEndpointUrl, 'MCP endpoint URL')) {
+			copiedUrl = true;
+			setTimeout(() => (copiedUrl = false), 2000);
 		}
 	}
 
 	async function handleCopyConfig(): Promise<void> {
-		await copyText(claudeSnippet, 'MCP config JSON');
-		copiedConfig = true;
-		setTimeout(() => (copiedConfig = false), 2000);
+		if (await copyText(activeConfigSnippet, 'MCP config JSON')) {
+			copiedConfig = true;
+			setTimeout(() => (copiedConfig = false), 2000);
+		}
 	}
 
 	onMount(loadTokens);
@@ -135,16 +194,30 @@
 			<i class="fa-solid fa-key" aria-hidden="true"></i>
 		</div>
 		<div class="head">
-			<h2>MCP API Tokens</h2>
+			<h2>MCP API Integration</h2>
 			<p class="sub">
-				Connect Claude Desktop, Cursor, or OpenCode to your live Lattice ledger via Model Context
-				Protocol (`{API_BASE_URL}/api/mcp`).
+				Connect Gemini CLI, Antigravity, Claude Desktop, Cursor, or OpenCode to your live Lattice
+				ledger via Model Context Protocol.
 			</p>
 		</div>
 	</div>
 
+	<div class="endpoint-box">
+		<div class="endpoint-meta">
+			<span class="endpoint-lbl mono">MCP Server Endpoint</span>
+			<span class="endpoint-tag mono">Streamable HTTP · Bearer Auth</span>
+		</div>
+		<div class="endpoint-row">
+			<code class="endpoint-url mono">{mcpEndpointUrl}</code>
+			<button type="button" class="btn-sm copy-url-btn" on:click={handleCopyEndpoint}>
+				<i class={`fa-solid ${copiedUrl ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"></i>
+				{copiedUrl ? 'Copied' : 'Copy URL'}
+			</button>
+		</div>
+	</div>
+
 	<div class="create-row">
-		<input type="text" bind:value={label} placeholder="Token label (e.g. Claude Desktop)" />
+		<input type="text" bind:value={label} placeholder="Token label (e.g. Gemini CLI)" />
 		<button type="button" class="btn-pri" disabled={creating} on:click={handleCreate}>
 			{creating ? 'Generating...' : 'Generate Token'}
 		</button>
@@ -200,6 +273,55 @@
 		</div>
 	{/if}
 
+	<div class="snippet-box">
+		<div class="client-tabs" role="tablist" aria-label="MCP client presets">
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeClient === 'gemini'}
+				class="client-tab"
+				class:active={activeClient === 'gemini'}
+				on:click={() => (activeClient = 'gemini')}
+			>
+				Gemini CLI / Antigravity
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeClient === 'claude'}
+				class="client-tab"
+				class:active={activeClient === 'claude'}
+				on:click={() => (activeClient = 'claude')}
+			>
+				Claude Desktop
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeClient === 'cursor'}
+				class="client-tab"
+				class:active={activeClient === 'cursor'}
+				on:click={() => (activeClient = 'cursor')}
+			>
+				Cursor / OpenCode
+			</button>
+		</div>
+
+		<div class="snippet-head">
+			<div class="snippet-lbl mono">{configHeaderLabel}</div>
+			<button type="button" class="btn-sm" on:click={handleCopyConfig}>
+				<i class={`fa-solid ${copiedConfig ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"></i>
+				{copiedConfig ? 'Copied' : 'Copy JSON'}
+			</button>
+		</div>
+		<pre class="mono">{activeConfigSnippet}</pre>
+		<p class="auth-note">
+			Auth header: <code class="mono">Authorization: Bearer &lt;token&gt;</code>. Clients that
+			require OAuth 2.1 dynamic registration without a Bearer header option (such as consumer web
+			connectors without a token field) require a client that accepts Bearer headers.
+		</p>
+	</div>
+
 	<div class="tools-section">
 		<div class="tools-head">
 			<h3>Exposed MCP Tools ({MCP_TOOLS.length})</h3>
@@ -216,17 +338,6 @@
 				</div>
 			{/each}
 		</div>
-	</div>
-
-	<div class="snippet-box">
-		<div class="snippet-head">
-			<div class="snippet-lbl mono">MCP Client Config (Claude / Cursor / OpenCode)</div>
-			<button type="button" class="btn-sm" on:click={handleCopyConfig}>
-				<i class={`fa-solid ${copiedConfig ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"></i>
-				{copiedConfig ? 'Copied' : 'Copy JSON'}
-			</button>
-		</div>
-		<pre class="mono">{claudeSnippet}</pre>
 	</div>
 </section>
 
@@ -276,6 +387,58 @@
 		margin: 0.2rem 0 0;
 		font-size: 0.84rem;
 		color: var(--color-text-secondary);
+	}
+
+	.endpoint-box {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		padding: 0.75rem 0.9rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+	}
+
+	.endpoint-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+
+	.endpoint-lbl {
+		font-size: 0.72rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.endpoint-tag {
+		font-size: 0.72rem;
+		color: var(--color-primary);
+		background: var(--color-primary-alpha);
+		border: 1px solid var(--color-primary-alpha);
+		padding: 0.1rem 0.42rem;
+		border-radius: var(--radius-xs);
+	}
+
+	.endpoint-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.65rem;
+	}
+
+	.endpoint-url {
+		font-size: 0.82rem;
+		color: var(--color-text-primary);
+		word-break: break-all;
+		min-width: 0;
+	}
+
+	.copy-url-btn {
+		flex-shrink: 0;
 	}
 
 	.create-row {
@@ -335,6 +498,7 @@
 	.btn-sm {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.35rem;
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-elevated);
@@ -344,6 +508,7 @@
 		font-size: 0.76rem;
 		font-weight: 500;
 		cursor: pointer;
+		white-space: nowrap;
 	}
 
 	.btn-sm:hover {
@@ -390,6 +555,44 @@
 		font-size: 0.76rem;
 		font-weight: 600;
 		cursor: pointer;
+	}
+
+	.client-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-bottom: 0.25rem;
+	}
+
+	.client-tab {
+		height: 30px;
+		padding: 0 0.7rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
+		font-size: 0.78rem;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.client-tab:hover {
+		color: var(--color-text-primary);
+		background: var(--color-bg-hover);
+	}
+
+	.client-tab.active {
+		border-color: var(--color-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		font-weight: 600;
+	}
+
+	.auth-note {
+		margin: 0.2rem 0 0;
+		font-size: 0.78rem;
+		color: var(--color-text-muted);
+		line-height: 1.45;
 	}
 
 	.tools-section {
@@ -463,7 +666,9 @@
 	.snippet-box {
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: 0.4rem;
+		padding-top: 0.45rem;
+		border-top: 1px solid var(--color-border-light);
 	}
 
 	.snippet-head {
@@ -471,6 +676,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
+		flex-wrap: wrap;
 	}
 
 	.snippet-lbl {
@@ -492,6 +698,14 @@
 	@media (max-width: 640px) {
 		.mcp-panel {
 			padding: 1rem;
+		}
+		.endpoint-row {
+			flex-direction: column;
+			align-items: stretch;
+		}
+		.copy-url-btn {
+			min-height: 36px;
+			width: 100%;
 		}
 		.create-row {
 			flex-direction: column;

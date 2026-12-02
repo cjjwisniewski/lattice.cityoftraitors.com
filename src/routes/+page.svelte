@@ -83,7 +83,7 @@
 			tournaments = trns.tournaments || [];
 			majorEvents = trns.major_events || [];
 		} catch (err) {
-			pushToast(err instanceof Error ? err.message : 'Failed to load matrix', 'error');
+			pushToast(err instanceof Error ? err.message : 'Failed to load lattice', 'error');
 		} finally {
 			loading = false;
 		}
@@ -248,7 +248,7 @@
 			<div class="spec-grid">
 				<div class="spec-cell">
 					<h3>
-						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Field-Weighted Matrix
+						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Field-Weighted Lattice
 					</h3>
 					<p>
 						Weight matchup win rates against current MTGTop8 metagame shares and community records.
@@ -268,7 +268,8 @@
 						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Offline &amp; MCP Support
 					</h3>
 					<p>
-						Queue rounds offline between rounds or query your ledger from Claude and Cursor via MCP.
+						Queue rounds offline between rounds or query your ledger from Gemini, Claude, and Cursor
+						via MCP.
 					</p>
 				</div>
 			</div>
@@ -277,14 +278,14 @@
 				<div class="action-bar-copy">
 					<strong>Try the interactive demo without signing in.</strong>
 					<span>
-						Browse a seeded Premodern matrix, check package deltas and play/draw splits, and log
+						Browse a seeded Premodern lattice, check package deltas and play/draw splits, and log
 						rounds locally.
 					</span>
 				</div>
 				<div class="action-bar-buttons">
 					<a href="/demo" class="action-btn-primary">
 						<i class="fa-solid fa-flask" aria-hidden="true"></i>
-						<span>Open Demo Matrix</span>
+						<span>Open Demo</span>
 					</a>
 					<button
 						type="button"
@@ -300,7 +301,7 @@
 	{:else}
 		<header class="page-header">
 			<div>
-				<h1>Matchup Matrix</h1>
+				<h1>Matchup Lattice</h1>
 				<p class="page-sub">
 					{formatLabel($formatStore)} field-weighted telemetry · Click any cell to inspect play/draw &
 					card splits
@@ -330,7 +331,7 @@
 		{/if}
 
 		{#if loading && !projectedMatrix}
-			<div class="surface-card empty-card">Loading matchup matrix…</div>
+			<div class="surface-card empty-card">Loading matchup lattice…</div>
 		{:else if projectedMatrix && projectedMatrix.rows.length > 0}
 			<div class="desktop-matrix">
 				<MatrixTable

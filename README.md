@@ -37,7 +37,7 @@ flowchart TD
 
     subgraph Compute["Azure Functions (lattice-functions-prod, APIM IP-Restricted)"]
         API["HTTP APIs (Matrix, Matches, Tournaments, Decklists, Moxfield Proxy, Meta, Admin)"]
-        MCP["MCP JSON-RPC 2.0 (/api/mcp)"]
+        MCP["MCP JSON-RPC 2.0 (/mcp)"]
         Timers["Scheduled Pipelines (Scryfall Cards, MTGTop8 Meta, Table Backups)"]
     end
 
@@ -50,7 +50,7 @@ flowchart TD
     Browser <-->|"Offline Queue & Optimistic Matrix"| IDB
     Browser -->|"Static Assets"| CF --> WebStorage
     Browser -->|"REST /api/* & /auth/*"| Strip
-    MCPClient["Claude Desktop / Cursor / OpenCode"] -->|"Bearer lat_live_..."| Strip
+    MCPClient["Gemini CLI / Claude / Cursor"] -->|"Bearer lat_live_..."| Strip
     CORS --> API & MCP
     API & MCP & Timers --> Tables & Queues & Blobs
 ```
@@ -98,9 +98,9 @@ sequenceDiagram
 
 ---
 
-## Remote MCP Tools (`/api/mcp`)
+## Remote MCP Tools (`/mcp`)
 
-Authenticated via `Authorization: Bearer lat_live_<token>` over JSON-RPC 2.0 at `https://lattice.azure-api.net/api/mcp`:
+Authenticated via `Authorization: Bearer lat_live_<token>` over Streamable HTTP JSON-RPC 2.0 at `https://lattice.azure-api.net/mcp`:
 
 1. `get_metagame_snapshot` — MTGTop8 archetype shares and staple inclusion rates.
 2. `get_performance_matrix` — Personal, Community, or Pilot Delta matchup grid (`tournament_id` filter supported).

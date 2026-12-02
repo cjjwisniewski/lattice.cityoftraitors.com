@@ -109,12 +109,12 @@
 				aria-current={(inDemo ? pathname.startsWith('/demo') : pathname === '/')
 					? 'page'
 					: undefined}
-				title="Matchup Matrix"
-				aria-label="Matchup Matrix"
+				title="Matchup Lattice"
+				aria-label="Matchup Lattice"
 				on:click={closeMenu}
 			>
 				<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
-				<span class="nav-label">Matrix</span>
+				<span class="nav-label">Matchups</span>
 			</a>
 			<a
 				href="/events"
@@ -305,7 +305,7 @@
 		on:click={closeMenu}
 	>
 		<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
-		<span>{hasSessionOrDemo ? 'Matrix' : 'Home'}</span>
+		<span>{hasSessionOrDemo ? 'Matchups' : 'Home'}</span>
 	</a>
 	<a
 		href="/events"

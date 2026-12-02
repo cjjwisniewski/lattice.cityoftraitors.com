@@ -313,7 +313,7 @@
 				<i class="fa-solid fa-lock" aria-hidden="true"></i> Administrator privileges are required to view
 				system telemetry, manage canonical archetypes, or publish site banners.
 			</p>
-			<a href="/" class="btn-sec">Return to Matrix</a>
+			<a href="/" class="btn-sec">Return to Lattice</a>
 		</div>
 	{:else}
 		<div class="admin-tabs" role="tablist" aria-label="Admin sections">
@@ -634,7 +634,7 @@
 							<h2>Canonical Major Events ({formatLabel($formatStore)})</h2>
 							<p class="muted">
 								Define shared tournament tags so crew members can link personal runs into one
-								Combined Room Matrix.
+								Combined Room Lattice.
 							</p>
 						</div>
 					</div>
