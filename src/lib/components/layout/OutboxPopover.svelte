@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { logMatchBatch } from '$lib/api';
 	import { removeQueuedMatch } from '$lib/offline/outbox';
-	import { outboxStore, refreshOutbox, syncingOutboxStore, triggerOutboxFlush } from '$lib/stores/app';
+	import {
+		outboxStore,
+		refreshOutbox,
+		syncingOutboxStore,
+		triggerOutboxFlush
+	} from '$lib/stores/app';
 
 	export let onClose: () => void;
 
@@ -30,8 +35,12 @@
 			{#each $outboxStore as item (item.client_id)}
 				<li class="queue-item">
 					<div class="q-meta">
-						<span class="mono q-score">{item.games_won}-{item.games_lost}{item.draws ? `-${item.draws}` : ''}</span>
-						<span class="q-decks">{item.pilot_archetype_slug} vs {item.opponent_archetype_slug}</span>
+						<span class="mono q-score"
+							>{item.games_won}-{item.games_lost}{item.draws ? `-${item.draws}` : ''}</span
+						>
+						<span class="q-decks"
+							>{item.pilot_archetype_slug} vs {item.opponent_archetype_slug}</span
+						>
 					</div>
 					<button
 						type="button"
@@ -46,12 +55,7 @@
 			{/each}
 		</ul>
 		<div class="pop-actions">
-			<button
-				type="button"
-				class="retry-btn"
-				disabled={$syncingOutboxStore}
-				on:click={handleRetry}
-			>
+			<button type="button" class="retry-btn" disabled={$syncingOutboxStore} on:click={handleRetry}>
 				<i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
 				<span>{$syncingOutboxStore ? 'Syncing…' : 'Retry Sync'}</span>
 			</button>

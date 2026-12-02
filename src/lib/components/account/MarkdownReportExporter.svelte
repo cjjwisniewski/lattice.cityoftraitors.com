@@ -1,25 +1,53 @@
 <script lang="ts">
-	import { fetchDecklists, fetchMatrix } from '$lib/api';
+	import { onMount } from 'svelte';
+	import { fetchDecklists, fetchMatrix, fetchTournaments } from '$lib/api';
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
-	import type { MatrixResponse, PilotDecklist } from '$lib/types/lattice';
+	import type { MatrixResponse, PilotDecklist, TournamentRecord } from '$lib/types/lattice';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
 
 	let matrix: MatrixResponse | null = null;
 	let decklists: PilotDecklist[] = [];
+	let tournaments: TournamentRecord[] = [];
+	let selectedTournamentId = '';
 	let selectedPilot = '';
 	let preview = '';
+
+	async function loadTournaments() {
+		try {
+			const res = await fetchTournaments({ format: $formatStore });
+			tournaments = res.tournaments || [];
+		} catch {
+			tournaments = [];
+		}
+	}
+
+	onMount(loadTournaments);
+
+	$: if ($formatStore) {
+		selectedTournamentId = '';
+		loadTournaments();
+	}
 
 	async function buildReport() {
 		try {
 			const [mat, dls] = await Promise.all([
-				fetchMatrix({ format: $formatStore, scope: 'personal', smoothed: false }),
+				fetchMatrix({
+					format: $formatStore,
+					scope: 'personal',
+					smoothed: false,
+					tournament_id: selectedTournamentId || null
+				}),
 				fetchDecklists($formatStore)
 			]);
 			matrix = mat;
 			decklists = dls.decklists || [];
 			const focus = selectedPilot || matrix.rows[0]?.pilot_archetype_slug || null;
 			const activeDl = decklists.find((d) => d.archetype_slug === focus && d.is_active) ?? null;
-			preview = generateTournamentMarkdownReport(matrix, focus, activeDl);
+			const chosenTrn = tournaments.find((t) => t.tournament_id === selectedTournamentId) ?? null;
+			const label = chosenTrn
+				? `${chosenTrn.name}${chosenTrn.event_date ? ` (${chosenTrn.event_date})` : ''}`
+				: 'All Logged Matches';
+			preview = generateTournamentMarkdownReport(matrix, focus, activeDl, label);
 		} catch (err) {
 			pushToast(err instanceof Error ? err.message : 'Could not build report', 'error');
 		}
@@ -48,13 +76,30 @@
 		</div>
 	</div>
 
-	{#if matrix && matrix.rows.length > 1}
-		<select class="select-inp" bind:value={selectedPilot} on:change={buildReport}>
-			{#each matrix.rows as r (r.pilot_archetype_slug)}
-				<option value={r.pilot_archetype_slug}>{r.canonical_name}</option>
-			{/each}
-		</select>
-	{/if}
+	<div class="filters-row">
+		<label class="flt-field">
+			<span class="flt-lbl">Event / Tournament</span>
+			<select class="select-inp" bind:value={selectedTournamentId} on:change={buildReport}>
+				<option value="">All Logged Matches</option>
+				{#each tournaments as trn (trn.tournament_id)}
+					<option value={trn.tournament_id}>
+						{trn.name}{trn.event_date ? ` (${trn.event_date})` : ''}
+					</option>
+				{/each}
+			</select>
+		</label>
+
+		{#if matrix && matrix.rows.length > 1}
+			<label class="flt-field">
+				<span class="flt-lbl">Pilot Archetype</span>
+				<select class="select-inp" bind:value={selectedPilot} on:change={buildReport}>
+					{#each matrix.rows as r (r.pilot_archetype_slug)}
+						<option value={r.pilot_archetype_slug}>{r.canonical_name}</option>
+					{/each}
+				</select>
+			</label>
+		{/if}
+	</div>
 
 	{#if preview}
 		<pre class="md-preview mono">{preview}</pre>
@@ -88,13 +133,31 @@
 		display: flex;
 		gap: 0.45rem;
 	}
+	.filters-row {
+		display: flex;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+	}
+	.flt-field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+	.flt-lbl {
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: var(--color-text-secondary);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
 	.select-inp {
 		height: 34px;
-		max-width: 260px;
+		max-width: 280px;
 		padding: 0 0.6rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
 	}
 	.md-preview {
 		margin: 0;

@@ -52,15 +52,15 @@
 	--color-error-border: rgba(201, 42, 42, 0.32);
 
 	/* Diverging Win-Rate Heatmap */
-	--heat-pos-strong-bg: rgba(22, 121, 76, 0.16);
-	--heat-pos-strong-text: #0f5c39;
-	--heat-pos-mild-bg: rgba(22, 121, 76, 0.08);
-	--heat-pos-mild-text: #16794c;
-	--heat-even-bg: rgba(71, 82, 102, 0.055);
+	--heat-pos-strong-bg: rgba(16, 138, 76, 0.24);
+	--heat-pos-strong-text: #0a5030;
+	--heat-pos-mild-bg: rgba(15, 118, 110, 0.13);
+	--heat-pos-mild-text: #0f6b63;
+	--heat-even-bg: rgba(71, 82, 102, 0.065);
 	--heat-even-text: #3a4559;
-	--heat-neg-mild-bg: rgba(201, 42, 42, 0.08);
-	--heat-neg-mild-text: #b92424;
-	--heat-neg-strong-bg: rgba(201, 42, 42, 0.16);
+	--heat-neg-mild-bg: rgba(217, 119, 6, 0.16);
+	--heat-neg-mild-text: #9a4d06;
+	--heat-neg-strong-bg: rgba(220, 38, 38, 0.25);
 	--heat-neg-strong-text: #991b1b;
 
 	/* Pilot Delta (Δ) Diverging Scale */
@@ -130,16 +130,16 @@
 	--color-error-bg: rgba(240, 101, 101, 0.13);
 	--color-error-border: rgba(240, 101, 101, 0.36);
 
-	--heat-pos-strong-bg: rgba(52, 199, 123, 0.19);
-	--heat-pos-strong-text: #4ade80;
-	--heat-pos-mild-bg: rgba(52, 199, 123, 0.1);
-	--heat-pos-mild-text: #34c77b;
-	--heat-even-bg: rgba(154, 167, 188, 0.07);
-	--heat-even-text: #b4c0d2;
-	--heat-neg-mild-bg: rgba(240, 101, 101, 0.11);
-	--heat-neg-mild-text: #f27c7c;
-	--heat-neg-strong-bg: rgba(240, 101, 101, 0.21);
-	--heat-neg-strong-text: #ff8a8a;
+	--heat-pos-strong-bg: rgba(34, 197, 94, 0.28);
+	--heat-pos-strong-text: #6ee7b7;
+	--heat-pos-mild-bg: rgba(45, 212, 191, 0.15);
+	--heat-pos-mild-text: #5eead4;
+	--heat-even-bg: rgba(148, 163, 184, 0.08);
+	--heat-even-text: #b8c4d6;
+	--heat-neg-mild-bg: rgba(245, 158, 11, 0.19);
+	--heat-neg-mild-text: #fbbf24;
+	--heat-neg-strong-bg: rgba(239, 68, 68, 0.3);
+	--heat-neg-strong-text: #fca5a5;
 
 	--delta-pos-bg: rgba(43, 184, 172, 0.18);
 	--delta-pos-text: #5eead4;

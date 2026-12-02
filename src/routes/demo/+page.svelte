@@ -1,27 +1,30 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/stores';
 	import KpiStrip from '$lib/components/matrix/KpiStrip.svelte';
 	import MatchupDrawer from '$lib/components/matrix/MatchupDrawer.svelte';
 	import MatrixMobileCards from '$lib/components/matrix/MatrixMobileCards.svelte';
 	import MatrixTable from '$lib/components/matrix/MatrixTable.svelte';
 	import MatrixToolbar from '$lib/components/matrix/MatrixToolbar.svelte';
-	import { DEMO_DECKLISTS, DEMO_MATRIX, buildDemoDiagnosis } from '$lib/data/demoData';
+	import {
+		DEMO_DECKLISTS,
+		DEMO_MATCHES,
+		DEMO_MATRIX,
+		DEMO_TOURNAMENTS,
+		buildDemoDiagnosis,
+		buildDemoMatrixForTournament
+	} from '$lib/data/demoData';
 	import { projectOptimisticMatrix } from '$lib/offline/outbox';
 	import { enterDemoMode, openQuickLogModal, pushToast } from '$lib/stores/app';
 	import { isAuthenticatedStore } from '$lib/stores/auth';
-	import type {
-		MacroArchetype,
-		MatchupDiagnosis,
-		MatrixResponse,
-		QueuedMatch,
-		ViewMode
-	} from '$lib/types/lattice';
+	import type { MacroArchetype, MatchupDiagnosis, QueuedMatch, ViewMode } from '$lib/types/lattice';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
 
 	let localDemoMatches: QueuedMatch[] = [];
 	let viewMode: ViewMode = 'personal';
 	let macroFilter: 'all' | MacroArchetype = 'all';
 	let windowFilter: 'all_time' | 'last_30' | 'last_2_months' = 'all_time';
+	let tournamentFilter = '';
 	let smoothed = false;
 	let focusPilotSlug: string | null = null;
 	let exported = false;
@@ -30,7 +33,7 @@
 	let diagnosis: MatchupDiagnosis | null = null;
 	let drawerMetaPct = 0;
 
-	$: baseWithFlag = { ...DEMO_MATRIX, smoothed } as MatrixResponse;
+	$: baseWithFlag = buildDemoMatrixForTournament(tournamentFilter || null, DEMO_MATCHES, smoothed);
 	$: projected = projectOptimisticMatrix(baseWithFlag, localDemoMatches);
 	$: filteredMatrix = {
 		...projected,
@@ -44,24 +47,37 @@
 	$: focusLabel = focusedRow
 		? focusedRow.active_version_label || focusedRow.canonical_name
 		: 'All Pilot Decks';
+	$: activeTournament = DEMO_TOURNAMENTS.find((t) => t.tournament_id === tournamentFilter) ?? null;
 
 	function handleSelectCell(pilotSlug: string, oppSlug: string, total: number) {
 		if (total === 0) {
-			openQuickLogModal({ pilotSlug, opponentSlug: oppSlug, isDemo: true });
+			openQuickLogModal({
+				pilotSlug,
+				opponentSlug: oppSlug,
+				tournamentId: tournamentFilter || null,
+				isDemo: true
+			});
 			return;
 		}
 		drawerMetaPct =
 			filteredMatrix.columns.find((c) => c.archetype_slug === oppSlug)?.meta_share_pct ?? 0;
-		diagnosis = buildDemoDiagnosis(pilotSlug, oppSlug);
+		const fullDiag = buildDemoDiagnosis(pilotSlug, oppSlug);
+		diagnosis = tournamentFilter
+			? {
+					...fullDiag,
+					match_history: fullDiag.match_history.filter((m) => m.tournament_id === tournamentFilter)
+				}
+			: fullDiag;
 		drawerOpen = true;
 	}
 
 	async function handleExportMarkdown() {
+		const windowLabel = activeTournament ? activeTournament.name : 'Demo Premodern Sample';
 		const md = generateTournamentMarkdownReport(
 			filteredMatrix,
 			focusPilotSlug,
 			DEMO_DECKLISTS[0],
-			'Demo Premodern Sample'
+			windowLabel
 		);
 		try {
 			await navigator.clipboard.writeText(md);
@@ -75,6 +91,10 @@
 	onMount(() => {
 		if (!$isAuthenticatedStore) {
 			enterDemoMode();
+		}
+		const urlTrn = $page.url.searchParams.get('tournament');
+		if (urlTrn && DEMO_TOURNAMENTS.some((t) => t.tournament_id === urlTrn)) {
+			tournamentFilter = urlTrn;
 		}
 	});
 </script>
@@ -94,6 +114,8 @@
 		bind:viewMode
 		bind:macroFilter
 		bind:windowFilter
+		bind:tournamentFilter
+		tournaments={DEMO_TOURNAMENTS}
 		bind:smoothed
 		{exported}
 		onExportMarkdown={handleExportMarkdown}

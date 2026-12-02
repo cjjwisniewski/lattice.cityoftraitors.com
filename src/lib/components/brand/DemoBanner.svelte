@@ -19,8 +19,8 @@
 				DEMO
 			</span>
 			<span class="demo-copy">
-				Simulated Premodern &amp; Legacy telemetry seeded from MTGTop8 snapshots &mdash; stored
-				locally in your browser.
+				Sample Premodern and Legacy data seeded from MTGTop8 snapshots. Changes stay in your
+				browser.
 			</span>
 		</div>
 

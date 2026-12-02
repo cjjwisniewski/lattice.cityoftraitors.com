@@ -39,8 +39,8 @@
 
 			<div class="modal-body">
 				<p>
-					You're invited to join the <strong>City of Traitors</strong> Discord server — connect with other
-					Eternal Magic players, discuss matchups, and get Lattice &amp; Seeker updates.
+					Join the <strong>City of Traitors</strong> Discord server to discuss Premodern and Legacy matchups,
+					share lists, and get Lattice updates.
 				</p>
 
 				<div class="invite-details">
@@ -86,13 +86,12 @@
 		justify-content: center;
 		z-index: 1000;
 		padding: 1rem;
-		backdrop-filter: blur(4px);
 	}
 
 	.modal-content {
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
+		border-radius: var(--radius-md);
 		max-width: 450px;
 		width: 100%;
 		box-shadow: var(--shadow-lg);

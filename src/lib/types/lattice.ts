@@ -116,6 +116,8 @@ export interface MatchRecord {
 	on_play_g1: boolean | null;
 	event_type: 'league' | 'challenge' | 'paper_local' | 'paper_major' | 'testing';
 	event_name: string;
+	tournament_id?: string | null;
+	round_number?: number | null;
 	observed_opponent_cards: ObservedCardTag[];
 	pilot_notable_cards: ObservedCardTag[];
 	notes: string;
@@ -134,6 +136,8 @@ export interface QueuedMatch {
 	on_play_g1: boolean | null;
 	event_type: 'league' | 'challenge' | 'paper_local' | 'paper_major' | 'testing';
 	event_name: string;
+	tournament_id?: string | null;
+	round_number?: number | null;
 	observed_opponent_cards: ObservedCardTag[];
 	notes: string;
 	played_utc: string;
@@ -210,9 +214,48 @@ export interface PilotDecklist {
 	sideboard: Record<string, number>;
 	package_diff: PackageDiff | null;
 	sideboard_plans: Record<string, { in?: Record<string, number>; out?: Record<string, number> }>;
+	moxfield_url?: string | null;
 	is_active: boolean;
 	created_utc: string;
 	unresolved_cards?: string[];
+}
+
+export interface MoxfieldImportResponse {
+	moxfield_id: string;
+	moxfield_url: string;
+	deck_name: string;
+	moxfield_format: string;
+	maindeck: Record<string, number>;
+	sideboard: Record<string, number>;
+	plaintext: string;
+	unresolved_cards: string[];
+}
+
+export type TournamentStatus = 'active' | 'completed';
+
+export interface TournamentStats {
+	wins: number;
+	losses: number;
+	draws: number;
+	total_matches: number;
+	win_rate: number | null;
+}
+
+export interface TournamentRecord {
+	tournament_id: string;
+	user_id: string;
+	format_id: FormatId;
+	name: string;
+	event_type: MatchRecord['event_type'];
+	status: TournamentStatus;
+	pilot_archetype_slug?: string | null;
+	pilot_decklist_id?: string | null;
+	event_date: string;
+	location: string;
+	notes: string;
+	started_utc: string;
+	ended_utc: string | null;
+	stats: TournamentStats;
 }
 
 export interface ApiTokenItem {

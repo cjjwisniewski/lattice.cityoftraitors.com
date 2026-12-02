@@ -3,7 +3,10 @@
 
 	export let breakdown: Record<MacroArchetype, number> = { aggro: 0, control: 0, combo: 0 };
 
-	$: total = Math.max(1, (breakdown.aggro || 0) + (breakdown.control || 0) + (breakdown.combo || 0));
+	$: total = Math.max(
+		1,
+		(breakdown.aggro || 0) + (breakdown.control || 0) + (breakdown.combo || 0)
+	);
 	$: aggroW = ((breakdown.aggro || 0) / total) * 100;
 	$: controlW = ((breakdown.control || 0) / total) * 100;
 	$: comboW = ((breakdown.combo || 0) / total) * 100;
@@ -16,9 +19,15 @@
 		<div class="seg combo" style="width: {comboW.toFixed(1)}%"></div>
 	</div>
 	<div class="bar-labels mono">
-		<span class="lbl"><span class="dot aggro"></span> AGGRO {(breakdown.aggro || 0).toFixed(1)}%</span>
-		<span class="lbl"><span class="dot control"></span> CONTROL {(breakdown.control || 0).toFixed(1)}%</span>
-		<span class="lbl"><span class="dot combo"></span> COMBO {(breakdown.combo || 0).toFixed(1)}%</span>
+		<span class="lbl"
+			><span class="dot aggro"></span> AGGRO {(breakdown.aggro || 0).toFixed(1)}%</span
+		>
+		<span class="lbl"
+			><span class="dot control"></span> CONTROL {(breakdown.control || 0).toFixed(1)}%</span
+		>
+		<span class="lbl"
+			><span class="dot combo"></span> COMBO {(breakdown.combo || 0).toFixed(1)}%</span
+		>
 	</div>
 </div>
 

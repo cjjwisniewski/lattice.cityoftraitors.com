@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { createDecklist, fetchMetagame } from '$lib/api';
+	import { createDecklist, fetchMetagame, fetchMoxfieldDeck } from '$lib/api';
 	import PackageDiffPlate from '$lib/components/decks/PackageDiffPlate.svelte';
 	import { DEMO_METAGAME } from '$lib/data/demoData';
 	import { getCachedCardDictionary } from '$lib/offline/cardIndex';
@@ -10,6 +10,8 @@
 
 	export let open = false;
 	export let existingLists: PilotDecklist[] = [];
+	export let initialMoxfieldUrl = '';
+	export let initialArchetypeSlug = '';
 	export let onClose: () => void;
 	export let onCreated: (dl: PilotDecklist) => void;
 
@@ -18,7 +20,11 @@
 	let archetypeSlug = 'landstill';
 	let versionLabel = '';
 	let rawDecklist = '';
+	let moxfieldInput = '';
+	let fetchedMoxfieldUrl = '';
+	let fetchingMoxfield = false;
 	let saving = false;
+	let wasOpen = false;
 
 	onMount(async () => {
 		cards = await getCachedCardDictionary();
@@ -32,6 +38,22 @@
 			archetypeSlug = metaEntries[0].archetype_slug;
 		}
 	});
+
+	$: if (open && !wasOpen) {
+		wasOpen = true;
+		if (initialArchetypeSlug) {
+			archetypeSlug = initialArchetypeSlug;
+		}
+		if (initialMoxfieldUrl) {
+			moxfieldInput = initialMoxfieldUrl;
+			fetchedMoxfieldUrl = initialMoxfieldUrl;
+		} else {
+			moxfieldInput = '';
+			fetchedMoxfieldUrl = '';
+		}
+	} else if (!open && wasOpen) {
+		wasOpen = false;
+	}
 
 	$: parsed = parsePlaintextDecklist(rawDecklist, cards);
 	$: parentList =
@@ -48,6 +70,27 @@
 				)
 			: null;
 
+	async function handleFetchMoxfield() {
+		const target = moxfieldInput.trim();
+		if (!target || fetchingMoxfield) return;
+		fetchingMoxfield = true;
+		try {
+			const res = await fetchMoxfieldDeck(target);
+			rawDecklist = res.plaintext;
+			fetchedMoxfieldUrl = res.moxfield_url;
+			if (!versionLabel.trim() && res.deck_name) {
+				versionLabel = res.deck_name.slice(0, 64);
+			}
+			const mb = Object.values(res.maindeck).reduce((a, b) => a + b, 0);
+			const sb = Object.values(res.sideboard).reduce((a, b) => a + b, 0);
+			pushToast(`Imported "${res.deck_name}" (${mb} MB / ${sb} SB) from Moxfield`, 'success');
+		} catch (err) {
+			pushToast(err instanceof Error ? err.message : 'Moxfield import failed', 'error');
+		} finally {
+			fetchingMoxfield = false;
+		}
+	}
+
 	async function handleSubmit() {
 		if (!versionLabel.trim() || (!parsed.maindeckCount && !parsed.sideboardCount)) return;
 		saving = true;
@@ -58,11 +101,14 @@
 				version_label: versionLabel.trim(),
 				raw_decklist: rawDecklist,
 				parent_decklist_id: parentList?.decklist_id ?? null,
+				moxfield_url: fetchedMoxfieldUrl || null,
 				is_active: true
 			});
 			pushToast(`Saved ${res.decklist.version_label}`, 'success');
 			versionLabel = '';
 			rawDecklist = '';
+			moxfieldInput = '';
+			fetchedMoxfieldUrl = '';
 			onCreated(res.decklist);
 			onClose();
 		} catch (err) {
@@ -89,6 +135,29 @@
 		</div>
 
 		<form class="modal-body" on:submit|preventDefault={handleSubmit}>
+			<div class="mox-box">
+				<label class="field" for="moxfield-url-input">
+					<span class="lbl">Import from Moxfield (Public Deck URL or ID)</span>
+					<div class="mox-row">
+						<input
+							id="moxfield-url-input"
+							type="text"
+							class="inp"
+							bind:value={moxfieldInput}
+							placeholder="https://www.moxfield.com/decks/..."
+						/>
+						<button
+							type="button"
+							class="btn-sec"
+							disabled={!moxfieldInput.trim() || fetchingMoxfield}
+							on:click={handleFetchMoxfield}
+						>
+							<i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i>
+							<span>{fetchingMoxfield ? 'Fetching…' : 'Fetch'}</span>
+						</button>
+					</div>
+				</label>
+			</div>
 			<div class="row-2">
 				<label class="field">
 					<span class="lbl">Archetype</span>
@@ -187,6 +256,21 @@
 		flex-direction: column;
 		gap: 0.8rem;
 	}
+	.mox-box {
+		padding: 0.65rem 0.75rem;
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-secondary);
+		border: 1px dashed var(--color-border-hover);
+	}
+	.mox-row {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+	}
+	.mox-row .inp {
+		flex: 1;
+		background: var(--color-bg-elevated);
+	}
 	.row-2 {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -208,6 +292,7 @@
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
 		font-size: 0.85rem;
 	}
 	.inp {

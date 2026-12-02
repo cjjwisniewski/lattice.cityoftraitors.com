@@ -38,6 +38,7 @@
 			<QuickLogForm
 				initialPilotSlug={$quickLogModalStore.pilotSlug || ''}
 				initialOppSlug={$quickLogModalStore.opponentSlug || ''}
+				initialTournamentId={$quickLogModalStore.tournamentId ?? null}
 				isDemo={Boolean($quickLogModalStore.isDemo)}
 				onSaved={() => {
 					closeQuickLogModal();

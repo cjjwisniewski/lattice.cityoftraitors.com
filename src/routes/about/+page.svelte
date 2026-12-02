@@ -48,11 +48,15 @@
 		},
 		{
 			name: 'get_performance_matrix',
-			desc: 'Personal, community, or delta matchup win rates with Field-Weighted Performance (P_field).'
+			desc: 'Personal, community, or delta matchup win rates with Field-Weighted Performance (P_field) and optional tournament filtering.'
+		},
+		{
+			name: 'list_tournaments',
+			desc: 'List active and completed tournament sessions with W-L-D records and dates.'
 		},
 		{
 			name: 'log_match_result',
-			desc: 'Log a match with canonical archetype/card resolution and idempotent dual-table indexing.'
+			desc: 'Log a match (optionally attached to a tournament/round) with canonical archetype/card resolution.'
 		},
 		{
 			name: 'diagnose_matchup',

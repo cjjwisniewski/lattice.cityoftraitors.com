@@ -18,10 +18,6 @@
 				community
 			</span>
 			<span class="footer-sep" aria-hidden="true">&middot;</span>
-			<a href="https://seeker.cityoftraitors.com" target="_blank" rel="noopener noreferrer"
-				>Seeker</a
-			>
-			<span class="footer-sep" aria-hidden="true">&middot;</span>
 			<button type="button" class="footer-discord-btn" on:click={() => (showDiscordModal = true)}>
 				Join Discord
 			</button>

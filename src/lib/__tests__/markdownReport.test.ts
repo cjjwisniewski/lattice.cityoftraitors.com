@@ -12,7 +12,7 @@ describe('markdown report exporter', () => {
 		);
 		expect(md).toContain('## Lattice Telemetry Report — Landstill (UW Landstill v1.4) [PREMODERN]');
 		expect(md).toContain('### Matchup Breakdown');
-		expect(md).toContain('| Replenish | 12.4% | 5-7 | 41.7% | -6.1% |');
+		expect(md).toContain('| Replenish | 12.5% | 5-7 | 41.7% | -4.2% |');
 		expect(md).toContain('pkg-04a9b2');
 	});
 });

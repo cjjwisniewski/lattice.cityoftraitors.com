@@ -83,9 +83,7 @@ export async function flushOutbox(
 			flushed: syncedIds.size,
 			remaining: remainingItems.length,
 			error:
-				resp.errors && resp.errors.length > 0
-					? resp.errors.map((e) => e.error).join('; ')
-					: null
+				resp.errors && resp.errors.length > 0 ? resp.errors.map((e) => e.error).join('; ') : null
 		};
 	} catch (err) {
 		return {
@@ -123,9 +121,7 @@ export function projectOptimisticMatrix(
 	if (relevant.length === 0) return matrix;
 
 	const cloned: MatrixResponse = JSON.parse(JSON.stringify(matrix));
-	const metaShareBySlug = new Map(
-		cloned.columns.map((c) => [c.archetype_slug, c.meta_share_pct])
-	);
+	const metaShareBySlug = new Map(cloned.columns.map((c) => [c.archetype_slug, c.meta_share_pct]));
 
 	for (const item of relevant) {
 		let row = cloned.rows.find((r) => r.pilot_archetype_slug === item.pilot_archetype_slug);
@@ -165,11 +161,7 @@ export function projectOptimisticMatrix(
 		if (cell.display_wr !== null && cell.community_wr !== null) {
 			cell.delta_pilot = Number((cell.display_wr - cell.community_wr).toFixed(4));
 			cell.delta_status =
-				cell.delta_pilot <= -0.1
-					? 'leak'
-					: cell.delta_pilot >= 0.1
-						? 'edge'
-						: 'neutral';
+				cell.delta_pilot <= -0.1 ? 'leak' : cell.delta_pilot >= 0.1 ? 'edge' : 'neutral';
 		}
 
 		row.cells[item.opponent_archetype_slug] = cell;
@@ -210,9 +202,7 @@ export function projectOptimisticMatrix(
 		const rTotal = rWins + rLosses + rDraws;
 		const rRaw =
 			rTotal > 0
-				? Number(
-						(cloned.smoothed ? bayesianWinRate(rWins, rTotal, 4) : rWins / rTotal).toFixed(4)
-					)
+				? Number((cloned.smoothed ? bayesianWinRate(rWins, rTotal, 4) : rWins / rTotal).toFixed(4))
 				: null;
 		const pField = cov > 0 ? Number((weightedSum / cov).toFixed(4)) : null;
 		row.summary = {
@@ -236,9 +226,7 @@ export function projectOptimisticMatrix(
 	for (const [oppSlug, rec] of overallByOpp.entries()) {
 		const share = metaShareBySlug.get(oppSlug) || 0;
 		if (share > 0 && rec.total > 0) {
-			const wr = cloned.smoothed
-				? bayesianWinRate(rec.wins, rec.total, 4)
-				: rec.wins / rec.total;
+			const wr = cloned.smoothed ? bayesianWinRate(rec.wins, rec.total, 4) : rec.wins / rec.total;
 			totalCov += share;
 			totalWeighted += share * wr;
 		}

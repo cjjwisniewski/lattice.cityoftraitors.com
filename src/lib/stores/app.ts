@@ -1,5 +1,6 @@
 import { writable } from 'svelte/store';
-import type { ActiveFormatId, QueuedMatch } from '$lib/types/lattice';
+import { fetchTournaments } from '$lib/api';
+import type { ActiveFormatId, FormatId, QueuedMatch, TournamentRecord } from '$lib/types/lattice';
 import { flushOutbox, getQueuedMatches } from '$lib/offline/outbox';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -128,6 +129,7 @@ export interface QuickLogModalState {
 	open: boolean;
 	pilotSlug?: string;
 	opponentSlug?: string;
+	tournamentId?: string | null;
 	isDemo?: boolean;
 }
 
@@ -136,6 +138,18 @@ export const syncingOutboxStore = writable<boolean>(false);
 export const onlineStore = writable<boolean>(true);
 export const toastsStore = writable<ToastMessage[]>([]);
 export const quickLogModalStore = writable<QuickLogModalState>({ open: false });
+export const tournamentsStore = writable<TournamentRecord[]>([]);
+
+export async function refreshTournaments(format?: FormatId): Promise<TournamentRecord[]> {
+	try {
+		const res = await fetchTournaments(format ? { format } : undefined);
+		const list = res.tournaments || [];
+		tournamentsStore.set(list);
+		return list;
+	} catch {
+		return [];
+	}
+}
 
 let toastCounter = 0;
 

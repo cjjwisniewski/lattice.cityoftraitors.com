@@ -1,6 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { deleteMatch, fetchDecklists, fetchMatchupDiagnosis, fetchMatrix } from '$lib/api';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
+	import {
+		deleteMatch,
+		fetchDecklists,
+		fetchMatchupDiagnosis,
+		fetchMatrix,
+		fetchTournaments
+	} from '$lib/api';
 	import DiscordInviteModal from '$lib/components/layout/DiscordInviteModal.svelte';
 	import KpiStrip from '$lib/components/matrix/KpiStrip.svelte';
 	import MatchupDrawer from '$lib/components/matrix/MatchupDrawer.svelte';
@@ -21,12 +29,15 @@
 		MatchupDiagnosis,
 		MatrixResponse,
 		PilotDecklist,
+		TournamentRecord,
 		ViewMode
 	} from '$lib/types/lattice';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
 
 	let matrix: MatrixResponse | null = null;
 	let decklists: PilotDecklist[] = [];
+	let tournaments: TournamentRecord[] = [];
+	let tournamentFilter = '';
 	let loading = false;
 	let viewMode: ViewMode = 'personal';
 	let macroFilter: 'all' | MacroArchetype = 'all';
@@ -40,24 +51,28 @@
 	let diagnosis: MatchupDiagnosis | null = null;
 	let drawerMetaPct = 0;
 	let showDiscordModal = false;
+	let hydratedTournamentParam = false;
 
 	async function loadMatrix() {
 		if (!$isAuthenticatedStore) return;
 		loading = true;
 		try {
-			const [mat, dls] = await Promise.all([
+			const [mat, dls, trns] = await Promise.all([
 				fetchMatrix({
 					format: $formatStore,
 					scope: viewMode,
 					smoothed,
 					last_n_matches: windowFilter === 'last_30' ? 30 : null,
 					timeframe: windowFilter === 'last_2_months' ? 'last_2_months' : null,
+					tournament_id: tournamentFilter || null,
 					macro: macroFilter
 				}),
-				fetchDecklists($formatStore).catch(() => ({ decklists: [] }))
+				fetchDecklists($formatStore).catch(() => ({ decklists: [] })),
+				fetchTournaments({ format: $formatStore }).catch(() => ({ tournaments: [] }))
 			]);
 			matrix = mat;
 			decklists = dls.decklists || [];
+			tournaments = trns.tournaments || [];
 		} catch (err) {
 			pushToast(err instanceof Error ? err.message : 'Failed to load matrix', 'error');
 		} finally {
@@ -66,10 +81,34 @@
 	}
 
 	onMount(() => {
+		const urlTrn = $page.url.searchParams.get('tournament') || '';
+		if (urlTrn) {
+			tournamentFilter = urlTrn;
+		}
+		hydratedTournamentParam = true;
 		const onSaved = () => loadMatrix();
 		window.addEventListener('lattice:match-saved', onSaved);
 		return () => window.removeEventListener('lattice:match-saved', onSaved);
 	});
+
+	$: if (
+		hydratedTournamentParam &&
+		typeof window !== 'undefined' &&
+		$page.url.pathname === '/' &&
+		($page.url.searchParams.get('tournament') || '') !== tournamentFilter
+	) {
+		const nextUrl = new URL($page.url);
+		if (tournamentFilter) {
+			nextUrl.searchParams.set('tournament', tournamentFilter);
+		} else {
+			nextUrl.searchParams.delete('tournament');
+		}
+		goto(`${nextUrl.pathname}${nextUrl.search}`, {
+			replaceState: true,
+			keepFocus: true,
+			noScroll: true
+		});
+	}
 
 	$: if (
 		$isAuthenticatedStore &&
@@ -77,6 +116,7 @@
 		viewMode &&
 		macroFilter &&
 		windowFilter !== undefined &&
+		tournamentFilter !== undefined &&
 		smoothed !== undefined
 	) {
 		loadMatrix();
@@ -88,10 +128,15 @@
 	$: focusLabel = focusedRow
 		? focusedRow.active_version_label || focusedRow.canonical_name
 		: 'All Pilot Decks';
+	$: activeTournament = tournaments.find((t) => t.tournament_id === tournamentFilter) ?? null;
 
 	async function handleSelectCell(pilotSlug: string, oppSlug: string, total: number) {
 		if (total === 0) {
-			openQuickLogModal({ pilotSlug, opponentSlug: oppSlug });
+			openQuickLogModal({
+				pilotSlug,
+				opponentSlug: oppSlug,
+				tournamentId: tournamentFilter || null
+			});
 			return;
 		}
 		drawerOpen = true;
@@ -102,7 +147,8 @@
 			diagnosis = await fetchMatchupDiagnosis({
 				format: $formatStore,
 				pilot_deck: pilotSlug,
-				opponent_deck: oppSlug
+				opponent_deck: oppSlug,
+				tournament_id: tournamentFilter || null
 			});
 		} catch (err) {
 			pushToast(err instanceof Error ? err.message : 'Failed to load diagnosis', 'error');
@@ -119,7 +165,8 @@
 				diagnosis = await fetchMatchupDiagnosis({
 					format: $formatStore,
 					pilot_deck: diagnosis.pilot_archetype.slug,
-					opponent_deck: diagnosis.opponent_archetype.slug
+					opponent_deck: diagnosis.opponent_archetype.slug,
+					tournament_id: tournamentFilter || null
 				});
 			}
 			await loadMatrix();
@@ -131,7 +178,15 @@
 	async function handleExportMarkdown() {
 		if (!projectedMatrix) return;
 		const activeDl = decklists.find((d) => d.is_active) ?? null;
-		const md = generateTournamentMarkdownReport(projectedMatrix, focusPilotSlug, activeDl);
+		const windowLabel = activeTournament
+			? `${activeTournament.name}${activeTournament.event_date ? ` (${activeTournament.event_date})` : ''}`
+			: 'All Logged Matches';
+		const md = generateTournamentMarkdownReport(
+			projectedMatrix,
+			focusPilotSlug,
+			activeDl,
+			windowLabel
+		);
 		try {
 			await navigator.clipboard.writeText(md);
 			exported = true;
@@ -149,11 +204,10 @@
 	{:else if !$isAuthenticatedStore}
 		<div class="home-container">
 			<div class="search-hero">
-				<h1 class="hero-title">Track every round. Measure what wins.</h1>
+				<h1 class="hero-title">Matchup tracking for Premodern and Legacy.</h1>
 				<p class="hero-prompt">
-					Competitive Magic: The Gathering matchup telemetry, field-weighted win rates (<span
-						class="mono">P_field</span
-					>), and 75-card decklist package diffs for Premodern and Legacy.
+					Log matches, measure field-weighted win rates (<span class="mono">P_field</span>), and
+					compare 75-card decklist revisions.
 				</p>
 			</div>
 
@@ -163,8 +217,7 @@
 						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Field-Weighted Matrix
 					</h3>
 					<p>
-						Cross-reference your matchup records against live MTGTop8 metagame shares and pilot
-						execution deltas.
+						Weight matchup win rates against current MTGTop8 metagame shares and community records.
 					</p>
 				</div>
 				<div class="spec-cell">
@@ -172,27 +225,26 @@
 						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Versioned 75-Card Builds
 					</h3>
 					<p>
-						Import decklist revisions, track Package Diffs, and isolate flex-slot win-rate impacts
+						Import from Moxfield or plaintext, track Package Diffs, and test flex-slot changes
 						across events.
 					</p>
 				</div>
 				<div class="spec-cell">
 					<h3>
-						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Offline &amp; MCP Ready
+						<span class="spec-diamond" aria-hidden="true">&#9670;</span> Offline &amp; MCP Support
 					</h3>
 					<p>
-						Queue rounds offline at the tournament table or connect Claude &amp; Cursor via Model
-						Context Protocol.
+						Queue rounds offline between rounds or query your ledger from Claude and Cursor via MCP.
 					</p>
 				</div>
 			</div>
 
 			<div class="action-bar">
 				<div class="action-bar-copy">
-					<strong>Try the interactive demo &mdash; no login required.</strong>
+					<strong>Try the interactive demo without signing in.</strong>
 					<span>
-						Explore a seeded Premodern matrix, inspect package deltas &amp; play/draw splits, and
-						test quick match logging locally.
+						Browse a seeded Premodern matrix, check package deltas and play/draw splits, and log
+						rounds locally.
 					</span>
 				</div>
 				<div class="action-bar-buttons">
@@ -230,6 +282,8 @@
 			bind:viewMode
 			bind:macroFilter
 			bind:windowFilter
+			bind:tournamentFilter
+			{tournaments}
 			bind:smoothed
 			{exported}
 			onExportMarkdown={handleExportMarkdown}
@@ -269,7 +323,11 @@
 	onClose={() => (drawerOpen = false)}
 	onQuickLog={(pilotSlug, oppSlug) => {
 		drawerOpen = false;
-		openQuickLogModal({ pilotSlug, opponentSlug: oppSlug });
+		openQuickLogModal({
+			pilotSlug,
+			opponentSlug: oppSlug,
+			tournamentId: tournamentFilter || null
+		});
 	}}
 	onDeleteMatch={handleDeleteMatch}
 />

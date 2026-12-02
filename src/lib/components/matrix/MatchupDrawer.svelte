@@ -190,7 +190,9 @@
 										</span>
 										<span class="mono hist-meta">
 											{m.on_play_g1 === true ? 'Play' : m.on_play_g1 === false ? 'Draw' : 'Seat?'}
-											· {m.event_name || m.event_type}
+											· {m.event_name || m.event_type}{m.round_number
+												? ` · Rd ${m.round_number}`
+												: ''}
 										</span>
 										{#if onDeleteMatch}
 											<button

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { fetchDecklists, fetchMetagame, logSingleMatch } from '$lib/api';
-	import { DEMO_DECKLISTS, DEMO_METAGAME } from '$lib/data/demoData';
+	import { fetchDecklists, fetchMetagame, fetchTournaments, logSingleMatch } from '$lib/api';
+	import { DEMO_DECKLISTS, DEMO_METAGAME, DEMO_TOURNAMENTS } from '$lib/data/demoData';
 	import OfflineCardAutocomplete from '$lib/components/logging/OfflineCardAutocomplete.svelte';
 	import { enqueueMatch } from '$lib/offline/outbox';
 	import { formatStore, pushToast, refreshOutbox } from '$lib/stores/app';
@@ -10,11 +10,13 @@
 		MetagameEntry,
 		ObservedCardTag,
 		PilotDecklist,
-		QueuedMatch
+		QueuedMatch,
+		TournamentRecord
 	} from '$lib/types/lattice';
 
 	export let initialPilotSlug = '';
 	export let initialOppSlug = '';
+	export let initialTournamentId: string | null = null;
 	export let isDemo = false;
 	export let onSaved: ((match: QueuedMatch, savedOffline: boolean) => void) | null = null;
 
@@ -29,6 +31,9 @@
 	let format: FormatId = $formatStore;
 	let metaEntries: MetagameEntry[] = [];
 	let decklists: PilotDecklist[] = [];
+	let tournaments: TournamentRecord[] = [];
+	let selectedTournamentId = initialTournamentId || '';
+	let roundNumberInput = '';
 	let pilotSlug = initialPilotSlug;
 	let pilotDecklistId = '';
 	let oppSearch = '';
@@ -48,16 +53,28 @@
 		if (isDemo) {
 			metaEntries = DEMO_METAGAME.entries;
 			decklists = DEMO_DECKLISTS;
+			tournaments = DEMO_TOURNAMENTS.filter((t) => t.format_id === fmt);
 		} else {
 			try {
-				const [metaResp, dlResp] = await Promise.all([
+				const [metaResp, dlResp, trnResp] = await Promise.all([
 					fetchMetagame(fmt).catch(() => null),
-					fetchDecklists(fmt).catch(() => ({ decklists: [] }))
+					fetchDecklists(fmt).catch(() => ({ decklists: [] })),
+					fetchTournaments({ format: fmt }).catch(() => ({ tournaments: [] }))
 				]);
 				metaEntries = metaResp?.entries?.length ? metaResp.entries : DEMO_METAGAME.entries;
 				decklists = dlResp.decklists || [];
+				tournaments = trnResp.tournaments || [];
 			} catch {
 				metaEntries = DEMO_METAGAME.entries;
+			}
+		}
+
+		if (initialTournamentId && tournaments.some((t) => t.tournament_id === initialTournamentId)) {
+			selectedTournamentId = initialTournamentId;
+		} else if (!selectedTournamentId) {
+			const activeTrn = tournaments.find((t) => t.status === 'active');
+			if (activeTrn) {
+				selectedTournamentId = activeTrn.tournament_id;
 			}
 		}
 
@@ -113,6 +130,12 @@
 				? crypto.randomUUID()
 				: `m-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
+		const parsedRound = parseInt(String(roundNumberInput || '').trim(), 10);
+		const validRound =
+			!isNaN(parsedRound) && parsedRound >= 1 && parsedRound <= 20 ? parsedRound : null;
+		const chosenTournament =
+			tournaments.find((t) => t.tournament_id === selectedTournamentId) ?? null;
+
 		const payload: QueuedMatch = {
 			client_id: clientId,
 			format_id: format,
@@ -123,8 +146,10 @@
 			games_lost: selectedScore.lost,
 			draws: selectedScore.draws,
 			on_play_g1: onPlayG1,
-			event_type: eventType,
-			event_name: eventName.trim(),
+			event_type: chosenTournament ? chosenTournament.event_type : eventType,
+			event_name: chosenTournament ? chosenTournament.name : eventName.trim(),
+			tournament_id: selectedTournamentId || null,
+			round_number: validRound,
 			observed_opponent_cards: observedCards,
 			notes: notes.trim(),
 			played_utc: new Date().toISOString(),
@@ -162,6 +187,9 @@
 			if (keepOpen) {
 				observedCards = [];
 				notes = '';
+				if (validRound !== null && validRound < 20) {
+					roundNumberInput = String(validRound + 1);
+				}
 			}
 		} finally {
 			saving = false;
@@ -170,13 +198,38 @@
 </script>
 
 <form class="quick-form" on:submit|preventDefault={() => submitMatch(false)}>
-	<div class="field-group">
-		<label class="field-lbl" for="pilot-deck-select">Pilot Deck</label>
-		<select id="pilot-deck-select" class="select-input" bind:value={pilotSlug}>
-			{#each metaEntries as entry (entry.archetype_slug)}
-				<option value={entry.archetype_slug}>{entry.canonical_name}</option>
-			{/each}
-		</select>
+	<div class="row-split">
+		<div class="field-group">
+			<label class="field-lbl" for="pilot-deck-select">Pilot Deck</label>
+			<select id="pilot-deck-select" class="select-input" bind:value={pilotSlug}>
+				{#each metaEntries as entry (entry.archetype_slug)}
+					<option value={entry.archetype_slug}>{entry.canonical_name}</option>
+				{/each}
+			</select>
+		</div>
+
+		<div class="field-group">
+			<label class="field-lbl" for="tournament-select">Event &amp; Round (optional)</label>
+			<div class="event-round-row">
+				<select id="tournament-select" class="select-input" bind:value={selectedTournamentId}>
+					<option value="">Casual / No Event</option>
+					{#each tournaments as trn (trn.tournament_id)}
+						<option value={trn.tournament_id}>
+							{trn.status === 'active' ? '[Live] ' : ''}{trn.name}
+						</option>
+					{/each}
+				</select>
+				<input
+					type="number"
+					min="1"
+					max="20"
+					class="text-input round-inp mono"
+					bind:value={roundNumberInput}
+					placeholder="Rd #"
+					aria-label="Round number"
+				/>
+			</div>
+		</div>
 	</div>
 
 	<div class="field-group">
@@ -277,7 +330,10 @@
 
 	<div class="notes-toggle-wrap">
 		<button type="button" class="toggle-notes" on:click={() => (showNotes = !showNotes)}>
-			<i class={showNotes ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'} aria-hidden="true"></i>
+			<i
+				class={showNotes ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'}
+				aria-hidden="true"
+			></i>
 			<span>Event & Sideboard Notes (optional)</span>
 		</button>
 	</div>
@@ -348,7 +404,17 @@
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
 		font-size: 0.86rem;
+	}
+	.event-round-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 74px;
+		gap: 0.4rem;
+	}
+	.round-inp {
+		text-align: center;
+		padding: 0 0.4rem;
 	}
 	.textarea-input {
 		padding: 0.5rem 0.65rem;

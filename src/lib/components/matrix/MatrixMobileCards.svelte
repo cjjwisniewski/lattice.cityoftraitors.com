@@ -38,7 +38,8 @@
 				<div>
 					<h3 class="arch-title">{row.canonical_name}</h3>
 					<div class="arch-meta mono">
-						P_field {formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary.record.losses} · {row.summary.field_coverage_pct.toFixed(0)}% cov
+						P_field {formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary.record
+							.losses} · {row.summary.field_coverage_pct.toFixed(0)}% cov
 					</div>
 				</div>
 				{#if row.active_version_label}
@@ -126,7 +127,6 @@
 	}
 	.heat-tile.low-sample {
 		border-style: dashed;
-		opacity: 0.8;
 	}
 	.tile-opp {
 		font-size: 0.72rem;

@@ -1,16 +1,19 @@
 import type {
 	CompactCard,
+	MatchRecord,
 	MatchupDiagnosis,
 	MatrixResponse,
 	MetagameSnapshot,
-	PilotDecklist
+	PilotDecklist,
+	TournamentRecord
 } from '$lib/types/lattice';
+import { bayesianWinRate, matchOutcome, sampleConfidenceTier } from '$lib/utils/metrics';
 
 export const DEMO_METAGAME: MetagameSnapshot = {
 	format: 'premodern',
 	timeframe: 'last_2_months',
 	source: 'mtgtop8',
-	total_decks_sampled: 312,
+	total_decks_sampled: 384,
 	scraped_utc: '2026-11-30T06:02:00Z',
 	macro_breakdown: { aggro: 38.4, control: 31.2, combo: 30.4 },
 	entries: [
@@ -18,8 +21,8 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 			archetype_slug: 'replenish',
 			canonical_name: 'Replenish',
 			macro_archetype: 'combo',
-			meta_share_pct: 12.4,
-			deck_count: 39,
+			meta_share_pct: 12.5,
+			deck_count: 48,
 			card_inclusions: [
 				{
 					card: 'Replenish',
@@ -27,7 +30,7 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 					avg_copies: 4,
 					main_avg: 4,
 					side_avg: 0,
-					sample_size: 39
+					sample_size: 48
 				},
 				{
 					card: 'Parallax Wave',
@@ -35,23 +38,23 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 					avg_copies: 4,
 					main_avg: 4,
 					side_avg: 0,
-					sample_size: 39
+					sample_size: 48
 				},
 				{
 					card: 'Attunement',
-					inclusion_pct: 94.9,
+					inclusion_pct: 95.8,
 					avg_copies: 4,
 					main_avg: 3.8,
 					side_avg: 0,
-					sample_size: 39
+					sample_size: 48
 				},
 				{
 					card: 'City of Solitude',
-					inclusion_pct: 61.5,
+					inclusion_pct: 64.6,
 					avg_copies: 2.1,
 					main_avg: 0,
-					side_avg: 1.3,
-					sample_size: 39
+					side_avg: 1.4,
+					sample_size: 48
 				}
 			]
 		},
@@ -59,8 +62,8 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 			archetype_slug: 'stiflenought',
 			canonical_name: 'Stiflenought',
 			macro_archetype: 'combo',
-			meta_share_pct: 10.8,
-			deck_count: 34,
+			meta_share_pct: 11.2,
+			deck_count: 43,
 			card_inclusions: [
 				{
 					card: 'Phyrexian Dreadnought',
@@ -68,7 +71,7 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 					avg_copies: 4,
 					main_avg: 4,
 					side_avg: 0,
-					sample_size: 34
+					sample_size: 43
 				},
 				{
 					card: 'Stifle',
@@ -76,15 +79,15 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 					avg_copies: 4,
 					main_avg: 4,
 					side_avg: 0,
-					sample_size: 34
+					sample_size: 43
 				},
 				{
 					card: 'Vision Charm',
-					inclusion_pct: 82.4,
-					avg_copies: 3.2,
+					inclusion_pct: 83.7,
+					avg_copies: 3.1,
 					main_avg: 2.6,
 					side_avg: 0,
-					sample_size: 34
+					sample_size: 43
 				}
 			]
 		},
@@ -92,8 +95,8 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 			archetype_slug: 'sligh',
 			canonical_name: 'Sligh / Burn',
 			macro_archetype: 'aggro',
-			meta_share_pct: 9.1,
-			deck_count: 28,
+			meta_share_pct: 10.4,
+			deck_count: 40,
 			card_inclusions: [
 				{
 					card: 'Lightning Bolt',
@@ -101,23 +104,23 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 					avg_copies: 4,
 					main_avg: 4,
 					side_avg: 0,
-					sample_size: 28
+					sample_size: 40
 				},
 				{
 					card: 'Sulfuric Vortex',
-					inclusion_pct: 78.6,
-					avg_copies: 2.5,
-					main_avg: 1.2,
-					side_avg: 0.8,
-					sample_size: 28
+					inclusion_pct: 80.0,
+					avg_copies: 2.4,
+					main_avg: 1.4,
+					side_avg: 0.7,
+					sample_size: 40
 				},
 				{
 					card: 'Pyroblast',
-					inclusion_pct: 85.7,
-					avg_copies: 2.8,
+					inclusion_pct: 87.5,
+					avg_copies: 2.9,
 					main_avg: 0,
-					side_avg: 2.4,
-					sample_size: 28
+					side_avg: 2.5,
+					sample_size: 40
 				}
 			]
 		},
@@ -125,8 +128,8 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 			archetype_slug: 'elves',
 			canonical_name: 'Elves',
 			macro_archetype: 'combo',
-			meta_share_pct: 8.2,
-			deck_count: 26,
+			meta_share_pct: 8.3,
+			deck_count: 32,
 			card_inclusions: [
 				{
 					card: 'Llanowar Elves',
@@ -134,15 +137,23 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 					avg_copies: 4,
 					main_avg: 4,
 					side_avg: 0,
-					sample_size: 26
+					sample_size: 32
 				},
 				{
 					card: "Gaea's Cradle",
-					inclusion_pct: 96.2,
+					inclusion_pct: 96.9,
 					avg_copies: 3.8,
 					main_avg: 3.7,
 					side_avg: 0,
-					sample_size: 26
+					sample_size: 32
+				},
+				{
+					card: 'Naturalize',
+					inclusion_pct: 71.9,
+					avg_copies: 2.4,
+					main_avg: 0.3,
+					side_avg: 2.1,
+					sample_size: 32
 				}
 			]
 		},
@@ -150,8 +161,8 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 			archetype_slug: 'terrageddon',
 			canonical_name: 'Terrageddon',
 			macro_archetype: 'aggro',
-			meta_share_pct: 7.6,
-			deck_count: 24,
+			meta_share_pct: 7.8,
+			deck_count: 30,
 			card_inclusions: [
 				{
 					card: 'Terravore',
@@ -159,15 +170,23 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 					avg_copies: 4,
 					main_avg: 4,
 					side_avg: 0,
-					sample_size: 24
+					sample_size: 30
 				},
 				{
 					card: 'Armageddon',
-					inclusion_pct: 95.8,
+					inclusion_pct: 96.7,
 					avg_copies: 3.6,
 					main_avg: 3.5,
 					side_avg: 0,
-					sample_size: 24
+					sample_size: 30
+				},
+				{
+					card: 'Mox Diamond',
+					inclusion_pct: 100,
+					avg_copies: 4,
+					main_avg: 4,
+					side_avg: 0,
+					sample_size: 30
 				}
 			]
 		},
@@ -175,24 +194,32 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 			archetype_slug: 'the-rock',
 			canonical_name: 'The Rock',
 			macro_archetype: 'control',
-			meta_share_pct: 6.5,
-			deck_count: 20,
+			meta_share_pct: 7.0,
+			deck_count: 27,
 			card_inclusions: [
 				{
 					card: 'Pernicious Deed',
 					inclusion_pct: 100,
-					avg_copies: 3.8,
-					main_avg: 3.8,
+					avg_copies: 3.9,
+					main_avg: 3.9,
 					side_avg: 0,
-					sample_size: 20
+					sample_size: 27
 				},
 				{
 					card: 'Cabal Therapy',
-					inclusion_pct: 95.0,
+					inclusion_pct: 96.3,
 					avg_copies: 3.9,
 					main_avg: 3.7,
 					side_avg: 0,
-					sample_size: 20
+					sample_size: 27
+				},
+				{
+					card: 'Ravenous Baloth',
+					inclusion_pct: 88.9,
+					avg_copies: 3.4,
+					main_avg: 3.2,
+					side_avg: 0,
+					sample_size: 27
 				}
 			]
 		},
@@ -200,8 +227,8 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 			archetype_slug: 'landstill',
 			canonical_name: 'Landstill',
 			macro_archetype: 'control',
-			meta_share_pct: 6.2,
-			deck_count: 19,
+			meta_share_pct: 6.3,
+			deck_count: 24,
 			card_inclusions: [
 				{
 					card: 'Standstill',
@@ -209,15 +236,23 @@ export const DEMO_METAGAME: MetagameSnapshot = {
 					avg_copies: 4,
 					main_avg: 4,
 					side_avg: 0,
-					sample_size: 19
+					sample_size: 24
 				},
 				{
 					card: 'Swords to Plowshares',
-					inclusion_pct: 94.7,
+					inclusion_pct: 95.8,
 					avg_copies: 4,
 					main_avg: 3.8,
 					side_avg: 0,
-					sample_size: 19
+					sample_size: 24
+				},
+				{
+					card: 'Humility',
+					inclusion_pct: 75.0,
+					avg_copies: 2.1,
+					main_avg: 1.9,
+					side_avg: 0.2,
+					sample_size: 24
 				}
 			]
 		}
@@ -230,56 +265,56 @@ export const DEMO_MATRIX: MatrixResponse = {
 	smoothed: false,
 	meta_scraped_utc: '2026-11-30T06:02:00Z',
 	kpis: {
-		p_field: 0.584,
-		raw_win_rate: 0.569,
-		field_coverage_pct: 60.8,
-		uncovered_field_pct: 39.2,
-		execution_spread: 0.015,
-		total_matches: 58,
-		record: { wins: 33, losses: 24, draws: 1 }
+		p_field: 0.5296,
+		raw_win_rate: 0.5385,
+		field_coverage_pct: 63.5,
+		uncovered_field_pct: 36.5,
+		execution_spread: -0.0089,
+		total_matches: 65,
+		record: { wins: 35, losses: 29, draws: 1 }
 	},
 	columns: [
 		{
 			archetype_slug: 'replenish',
 			canonical_name: 'Replenish',
 			macro_archetype: 'combo',
-			meta_share_pct: 12.4
+			meta_share_pct: 12.5
 		},
 		{
 			archetype_slug: 'stiflenought',
 			canonical_name: 'Stiflenought',
 			macro_archetype: 'combo',
-			meta_share_pct: 10.8
+			meta_share_pct: 11.2
 		},
 		{
 			archetype_slug: 'sligh',
 			canonical_name: 'Sligh / Burn',
 			macro_archetype: 'aggro',
-			meta_share_pct: 9.1
+			meta_share_pct: 10.4
 		},
 		{
 			archetype_slug: 'elves',
 			canonical_name: 'Elves',
 			macro_archetype: 'combo',
-			meta_share_pct: 8.2
+			meta_share_pct: 8.3
 		},
 		{
 			archetype_slug: 'terrageddon',
 			canonical_name: 'Terrageddon',
 			macro_archetype: 'aggro',
-			meta_share_pct: 7.6
+			meta_share_pct: 7.8
 		},
 		{
 			archetype_slug: 'the-rock',
 			canonical_name: 'The Rock',
 			macro_archetype: 'control',
-			meta_share_pct: 6.5
+			meta_share_pct: 7.0
 		},
 		{
 			archetype_slug: 'landstill',
 			canonical_name: 'Landstill',
 			macro_archetype: 'control',
-			meta_share_pct: 6.2
+			meta_share_pct: 6.3
 		}
 	],
 	rows: [
@@ -290,13 +325,13 @@ export const DEMO_MATRIX: MatrixResponse = {
 			active_decklist_id: 'demo_dl_landstill_v14',
 			active_version_label: 'UW Landstill v1.4',
 			summary: {
-				p_field: 0.584,
-				raw_win_rate: 0.569,
-				field_coverage_pct: 60.8,
-				uncovered_field_pct: 39.2,
-				execution_spread: 0.015,
-				total_matches: 58,
-				record: { wins: 33, losses: 24, draws: 1 }
+				p_field: 0.5296,
+				raw_win_rate: 0.5385,
+				field_coverage_pct: 63.5,
+				uncovered_field_pct: 36.5,
+				execution_spread: -0.0089,
+				total_matches: 65,
+				record: { wins: 35, losses: 29, draws: 1 }
 			},
 			cells: {
 				replenish: {
@@ -308,11 +343,11 @@ export const DEMO_MATRIX: MatrixResponse = {
 					smoothed_wr: 0.4375,
 					display_wr: 0.4167,
 					confidence_tier: 'medium',
-					community_wins: 42,
-					community_losses: 46,
-					community_total: 88,
-					community_wr: 0.4773,
-					delta_pilot: -0.0606,
+					community_wins: 44,
+					community_losses: 52,
+					community_total: 96,
+					community_wr: 0.4583,
+					delta_pilot: -0.0416,
 					delta_status: 'neutral'
 				},
 				stiflenought: {
@@ -324,60 +359,60 @@ export const DEMO_MATRIX: MatrixResponse = {
 					smoothed_wr: 0.65,
 					display_wr: 0.6875,
 					confidence_tier: 'high',
-					community_wins: 56,
-					community_losses: 44,
+					community_wins: 57,
+					community_losses: 43,
 					community_total: 100,
-					community_wr: 0.56,
-					delta_pilot: 0.1275,
+					community_wr: 0.57,
+					delta_pilot: 0.1175,
 					delta_status: 'edge'
 				},
 				sligh: {
-					wins: 9,
-					losses: 5,
+					wins: 8,
+					losses: 6,
 					draws: 0,
 					total: 14,
-					raw_wr: 0.6429,
-					smoothed_wr: 0.6111,
-					display_wr: 0.6429,
+					raw_wr: 0.5714,
+					smoothed_wr: 0.5556,
+					display_wr: 0.5714,
 					confidence_tier: 'medium',
-					community_wins: 48,
-					community_losses: 32,
-					community_total: 80,
-					community_wr: 0.6,
-					delta_pilot: 0.0429,
+					community_wins: 49,
+					community_losses: 35,
+					community_total: 84,
+					community_wr: 0.5833,
+					delta_pilot: -0.0119,
 					delta_status: 'neutral'
 				},
 				elves: {
-					wins: 2,
-					losses: 2,
+					wins: 3,
+					losses: 3,
 					draws: 0,
-					total: 4,
+					total: 6,
 					raw_wr: 0.5,
 					smoothed_wr: 0.5,
 					display_wr: 0.5,
-					confidence_tier: 'low',
-					community_wins: 30,
-					community_losses: 34,
-					community_total: 64,
-					community_wr: 0.4688,
-					delta_pilot: 0.0312,
+					confidence_tier: 'medium',
+					community_wins: 33,
+					community_losses: 37,
+					community_total: 70,
+					community_wr: 0.4714,
+					delta_pilot: 0.0286,
 					delta_status: 'neutral'
 				},
 				terrageddon: {
 					wins: 2,
-					losses: 2,
+					losses: 5,
 					draws: 0,
-					total: 4,
-					raw_wr: 0.5,
-					smoothed_wr: 0.5,
-					display_wr: 0.5,
-					confidence_tier: 'low',
-					community_wins: 22,
-					community_losses: 34,
-					community_total: 56,
-					community_wr: 0.3929,
-					delta_pilot: 0.1071,
-					delta_status: 'edge'
+					total: 7,
+					raw_wr: 0.2857,
+					smoothed_wr: 0.3636,
+					display_wr: 0.2857,
+					confidence_tier: 'medium',
+					community_wins: 25,
+					community_losses: 39,
+					community_total: 64,
+					community_wr: 0.3906,
+					delta_pilot: -0.1049,
+					delta_status: 'leak'
 				},
 				'the-rock': {
 					wins: 3,
@@ -388,28 +423,28 @@ export const DEMO_MATRIX: MatrixResponse = {
 					smoothed_wr: 0.625,
 					display_wr: 0.75,
 					confidence_tier: 'low',
-					community_wins: 39,
-					community_losses: 26,
-					community_total: 65,
+					community_wins: 42,
+					community_losses: 28,
+					community_total: 70,
 					community_wr: 0.6,
 					delta_pilot: 0.15,
 					delta_status: 'edge'
 				},
 				landstill: {
-					wins: 1,
+					wins: 3,
 					losses: 2,
 					draws: 1,
-					total: 4,
-					raw_wr: 0.25,
-					smoothed_wr: 0.375,
-					display_wr: 0.25,
-					confidence_tier: 'low',
-					community_wins: 25,
-					community_losses: 25,
-					community_total: 50,
+					total: 6,
+					raw_wr: 0.5,
+					smoothed_wr: 0.5,
+					display_wr: 0.5,
+					confidence_tier: 'medium',
+					community_wins: 28,
+					community_losses: 28,
+					community_total: 56,
 					community_wr: 0.5,
-					delta_pilot: -0.25,
-					delta_status: 'leak'
+					delta_pilot: 0,
+					delta_status: 'neutral'
 				}
 			}
 		}
@@ -424,18 +459,30 @@ export const DEMO_DECKLISTS: PilotDecklist[] = [
 		archetype_slug: 'landstill',
 		version_label: 'UW Landstill v1.4',
 		parent_decklist_id: 'demo_dl_landstill_v13',
+		moxfield_url: 'https://www.moxfield.com/decks/demo-uw-landstill-v14',
 		maindeck: {
+			'Flooded Strand': 4,
+			"Mishra's Factory": 4,
+			'Faerie Conclave': 3,
+			'Dust Bowl': 2,
+			Wasteland: 2,
+			'Adarkar Wastes': 4,
+			Island: 5,
+			Plains: 3,
 			'Swords to Plowshares': 4,
 			Standstill: 4,
 			Counterspell: 4,
+			'Mana Leak': 2,
+			Impulse: 2,
 			'Fact or Fiction': 3,
 			Humility: 2,
+			'Wrath of God': 2,
 			'Decree of Justice': 2,
-			"Mishra's Factory": 4,
-			'Faerie Conclave': 3,
-			Flooded: 4,
-			Island: 8,
-			Plains: 6
+			'Powder Keg': 2,
+			'Phyrexian Furnace': 2,
+			'Enlightened Tutor': 2,
+			"Nevinyrral's Disk": 1,
+			Disenchant: 1
 		},
 		sideboard: {
 			Hydroblast: 3,
@@ -444,7 +491,7 @@ export const DEMO_DECKLISTS: PilotDecklist[] = [
 			"Tormod's Crypt": 2,
 			Annul: 2,
 			Warmth: 2,
-			'Powder Keg': 2
+			'Circle of Protection: Red': 2
 		},
 		package_diff: {
 			added: { main: { Humility: 2 }, side: { 'Seal of Cleansing': 2 } },
@@ -463,7 +510,7 @@ export const DEMO_DECKLISTS: PilotDecklist[] = [
 		decklist_id: 'demo_dl_landstill_v13',
 		user_id: 'demo_user',
 		format_id: 'premodern',
-		archetype_slug: 'uw-landstill',
+		archetype_slug: 'landstill',
 		version_label: 'v1.3',
 		parent_decklist_id: null,
 		maindeck: {
@@ -472,28 +519,31 @@ export const DEMO_DECKLISTS: PilotDecklist[] = [
 			'Faerie Conclave': 3,
 			'Dust Bowl': 2,
 			Wasteland: 2,
-			Island: 6,
-			Plains: 5,
+			'Adarkar Wastes': 4,
+			Island: 5,
+			Plains: 3,
+			'Swords to Plowshares': 4,
+			Standstill: 4,
 			Counterspell: 4,
 			'Mana Leak': 2,
-			Impulse: 3,
-			'Fact or Fiction': 2,
-			Standstill: 4,
-			'Swords to Plowshares': 4,
+			Impulse: 2,
+			'Fact or Fiction': 3,
 			'Wrath of God': 4,
 			'Decree of Justice': 2,
-			'Powder Keg': 3,
-			"Nevinyrral's Disk": 2,
+			'Powder Keg': 2,
 			'Phyrexian Furnace': 2,
-			'Enlightened Tutor': 2
+			'Enlightened Tutor': 2,
+			"Nevinyrral's Disk": 1,
+			Disenchant: 1
 		},
 		sideboard: {
-			'Blue Elemental Blast': 3,
-			Disenchant: 3,
-			Annul: 2,
-			'Circle of Protection: Red': 2,
+			Hydroblast: 3,
+			'Blue Elemental Blast': 2,
+			Disenchant: 2,
 			"Tormod's Crypt": 2,
-			'Meddling Mage': 3
+			Annul: 2,
+			Warmth: 2,
+			'Circle of Protection: Red': 2
 		},
 		package_diff: null,
 		sideboard_plans: {},
@@ -540,6 +590,288 @@ export const DEMO_DECKLISTS: PilotDecklist[] = [
 		sideboard_plans: {},
 		is_active: true,
 		created_utc: '2026-11-18T12:00:00Z'
+	}
+];
+
+export const DEMO_TOURNAMENTS: TournamentRecord[] = [
+	{
+		tournament_id: 'demo-trn-lobstercon',
+		user_id: 'demo_user',
+		format_id: 'premodern',
+		name: 'LobsterCon 2026 Main Event',
+		event_type: 'paper_major',
+		status: 'active',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		event_date: '2026-11-29',
+		location: 'Boston, MA',
+		notes: 'Testing +2 Humility main / +2 Seal of Cleansing SB over Wrath and Disenchant.',
+		started_utc: '2026-11-29T09:00:00Z',
+		ended_utc: null,
+		stats: { wins: 3, losses: 1, draws: 0, total_matches: 4, win_rate: 0.75 }
+	},
+	{
+		tournament_id: 'demo-trn-monthly',
+		user_id: 'demo_user',
+		format_id: 'premodern',
+		name: 'New England Premodern Monthly',
+		event_type: 'paper_local',
+		status: 'completed',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		event_date: '2026-11-22',
+		location: 'Cambridge, MA',
+		notes: 'Top 4 finish; dropped semifinal to Terrageddon.',
+		started_utc: '2026-11-22T11:00:00Z',
+		ended_utc: '2026-11-22T18:30:00Z',
+		stats: { wins: 3, losses: 1, draws: 1, total_matches: 5, win_rate: 0.6 }
+	}
+];
+
+export const DEMO_MATCHES: MatchRecord[] = [
+	{
+		match_id: 'demo-m-lc-r4',
+		client_id: 'demo-c-lc-r4',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'replenish',
+		games_won: 2,
+		games_lost: 1,
+		draws: 0,
+		on_play_g1: true,
+		event_type: 'paper_major',
+		event_name: 'LobsterCon 2026 Main Event',
+		tournament_id: 'demo-trn-lobstercon',
+		round_number: 4,
+		observed_opponent_cards: [
+			{ name: 'City of Solitude', game_seen: 'postboard' },
+			{ name: 'Parallax Wave', game_seen: 'both' }
+		],
+		pilot_notable_cards: [],
+		notes:
+			'Pre-staged Seal of Cleansing for Parallax Wave and held Counterspell up strictly for Replenish.',
+		played_utc: '2026-11-29T14:40:00Z'
+	},
+	{
+		match_id: 'demo-m-lc-r3',
+		client_id: 'demo-c-lc-r3',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'terrageddon',
+		games_won: 0,
+		games_lost: 2,
+		draws: 0,
+		on_play_g1: false,
+		event_type: 'paper_major',
+		event_name: 'LobsterCon 2026 Main Event',
+		tournament_id: 'demo-trn-lobstercon',
+		round_number: 3,
+		observed_opponent_cards: [
+			{ name: 'Armageddon', game_seen: 'both' },
+			{ name: 'Terravore', game_seen: 'both' }
+		],
+		pilot_notable_cards: [],
+		notes:
+			'Mox Diamond into turn-3 Armageddon choked white sources before Wrath or Humility resolved.',
+		played_utc: '2026-11-29T13:15:00Z'
+	},
+	{
+		match_id: 'demo-m-lc-r2',
+		client_id: 'demo-c-lc-r2',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'sligh',
+		games_won: 2,
+		games_lost: 1,
+		draws: 0,
+		on_play_g1: true,
+		event_type: 'paper_major',
+		event_name: 'LobsterCon 2026 Main Event',
+		tournament_id: 'demo-trn-lobstercon',
+		round_number: 2,
+		observed_opponent_cards: [
+			{ name: 'Sulfuric Vortex', game_seen: 'both' },
+			{ name: 'Pyroblast', game_seen: 'postboard' }
+		],
+		pilot_notable_cards: [],
+		notes: 'Turn-2 Warmth gained 10 life before Hydroblast answered Sulfuric Vortex cleanly.',
+		played_utc: '2026-11-29T11:50:00Z'
+	},
+	{
+		match_id: 'demo-m-lc-r1',
+		client_id: 'demo-c-lc-r1',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'stiflenought',
+		games_won: 2,
+		games_lost: 0,
+		draws: 0,
+		on_play_g1: false,
+		event_type: 'paper_major',
+		event_name: 'LobsterCon 2026 Main Event',
+		tournament_id: 'demo-trn-lobstercon',
+		round_number: 1,
+		observed_opponent_cards: [
+			{ name: 'Phyrexian Dreadnought', game_seen: 'both' },
+			{ name: 'Stifle', game_seen: 'both' }
+		],
+		pilot_notable_cards: [],
+		notes:
+			'Kept open mana for Swords to Plowshares and Powder Keg; Humility blanked G2 Dreadnought.',
+		played_utc: '2026-11-29T10:15:00Z'
+	},
+	{
+		match_id: 'demo-m-ne-r5',
+		client_id: 'demo-c-ne-r5',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'terrageddon',
+		games_won: 1,
+		games_lost: 2,
+		draws: 0,
+		on_play_g1: false,
+		event_type: 'paper_local',
+		event_name: 'New England Premodern Monthly',
+		tournament_id: 'demo-trn-monthly',
+		round_number: 5,
+		observed_opponent_cards: [{ name: 'Armageddon', game_seen: 'both' }],
+		pilot_notable_cards: [],
+		notes:
+			'Semifinal: won G2 off Humility + Factory, lost G3 to Cataclysm after fetchlands left bin stocked.',
+		played_utc: '2026-11-22T17:45:00Z'
+	},
+	{
+		match_id: 'demo-m-ne-r4',
+		client_id: 'demo-c-ne-r4',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'landstill',
+		games_won: 1,
+		games_lost: 1,
+		draws: 1,
+		on_play_g1: true,
+		event_type: 'paper_local',
+		event_name: 'New England Premodern Monthly',
+		tournament_id: 'demo-trn-monthly',
+		round_number: 4,
+		observed_opponent_cards: [{ name: 'Decree of Justice', game_seen: 'both' }],
+		pilot_notable_cards: [],
+		notes: 'Clean ID/draw in round 4 after splitting two 25-minute Humility-Factory stalemates.',
+		played_utc: '2026-11-22T16:10:00Z'
+	},
+	{
+		match_id: 'demo-m-ne-r3',
+		client_id: 'demo-c-ne-r3',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'the-rock',
+		games_won: 2,
+		games_lost: 0,
+		draws: 0,
+		on_play_g1: true,
+		event_type: 'paper_local',
+		event_name: 'New England Premodern Monthly',
+		tournament_id: 'demo-trn-monthly',
+		round_number: 3,
+		observed_opponent_cards: [{ name: 'Pernicious Deed', game_seen: 'both' }],
+		pilot_notable_cards: [],
+		notes:
+			'Seal of Cleansing checked Pernicious Deed on board while Decree cycled around Cabal Therapy.',
+		played_utc: '2026-11-22T14:45:00Z'
+	},
+	{
+		match_id: 'demo-m-ne-r2',
+		client_id: 'demo-c-ne-r2',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'elves',
+		games_won: 2,
+		games_lost: 1,
+		draws: 0,
+		on_play_g1: true,
+		event_type: 'paper_local',
+		event_name: 'New England Premodern Monthly',
+		tournament_id: 'demo-trn-monthly',
+		round_number: 2,
+		observed_opponent_cards: [
+			{ name: "Gaea's Cradle", game_seen: 'both' },
+			{ name: 'Naturalize', game_seen: 'postboard' }
+		],
+		pilot_notable_cards: [],
+		notes:
+			'Humility turned off Priest of Titania and Deranged Hermit even through postboard Naturalize.',
+		played_utc: '2026-11-22T13:15:00Z'
+	},
+	{
+		match_id: 'demo-m-ne-r1',
+		client_id: 'demo-c-ne-r1',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'stiflenought',
+		games_won: 2,
+		games_lost: 1,
+		draws: 0,
+		on_play_g1: false,
+		event_type: 'paper_local',
+		event_name: 'New England Premodern Monthly',
+		tournament_id: 'demo-trn-monthly',
+		round_number: 1,
+		observed_opponent_cards: [{ name: 'Vision Charm', game_seen: 'both' }],
+		pilot_notable_cards: [],
+		notes:
+			'Disenchant + Swords to Plowshares overwhelmed protection; never cracked into Standstill blindly.',
+		played_utc: '2026-11-22T11:30:00Z'
+	},
+	{
+		match_id: 'demo-m-unassigned-1',
+		client_id: 'demo-c-unassigned-1',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'replenish',
+		games_won: 1,
+		games_lost: 2,
+		draws: 0,
+		on_play_g1: false,
+		event_type: 'league',
+		event_name: 'MTGO Premodern Testing',
+		tournament_id: null,
+		round_number: null,
+		observed_opponent_cards: [{ name: 'City of Solitude', game_seen: 'postboard' }],
+		pilot_notable_cards: [],
+		notes:
+			'Tapped low for Fact or Fiction; City of Solitude resolved G3 and locked out Counterspell.',
+		played_utc: '2026-11-25T20:10:00Z'
+	},
+	{
+		match_id: 'demo-m-unassigned-2',
+		client_id: 'demo-c-unassigned-2',
+		format_id: 'premodern',
+		pilot_archetype_slug: 'landstill',
+		pilot_decklist_id: 'demo_dl_landstill_v14',
+		opponent_archetype_slug: 'sligh',
+		games_won: 2,
+		games_lost: 0,
+		draws: 0,
+		on_play_g1: true,
+		event_type: 'testing',
+		event_name: 'MTGO Premodern Testing',
+		tournament_id: null,
+		round_number: null,
+		observed_opponent_cards: [{ name: 'Lightning Bolt', game_seen: 'both' }],
+		pilot_notable_cards: [],
+		notes:
+			'Dust Bowl pinned Wasteland-light 19-land Sligh off second red source after Warmth landed.',
+		played_utc: '2026-11-24T19:00:00Z'
 	}
 ];
 
@@ -623,8 +955,471 @@ export const DEMO_CARDS: CompactCard[] = [
 		m: '{1}{W}',
 		t: 'Enchantment',
 		f: ['premodern', 'legacy']
+	},
+	{
+		o: '11',
+		n: 'Parallax Wave',
+		norm: 'parallaxwave',
+		m: '{2}{W}{W}',
+		t: 'Enchantment',
+		f: ['premodern', 'legacy']
+	},
+	{
+		o: '12',
+		n: 'Armageddon',
+		norm: 'armageddon',
+		m: '{3}{W}',
+		t: 'Sorcery',
+		f: ['premodern', 'legacy']
+	},
+	{
+		o: '13',
+		n: 'Pernicious Deed',
+		norm: 'perniciousdeed',
+		m: '{1}{B}{G}',
+		t: 'Enchantment',
+		f: ['premodern', 'legacy']
 	}
 ];
+
+interface MatchupScenario {
+	gameWinRate: number;
+	onPlayRatio: number;
+	inclusionDeltas: MatchupDiagnosis['inclusion_deltas'];
+	nemesisDeltas: MatchupDiagnosis['nemesis_deltas'];
+	history: MatchRecord[];
+}
+
+function buildScenarioMap(pilotSlug: string): Record<string, MatchupScenario> {
+	return {
+		replenish: {
+			gameWinRate: 0.45,
+			onPlayRatio: 0.6,
+			inclusionDeltas: [
+				{
+					type: 'package',
+					cards: ['Humility', 'Seal of Cleansing', 'Wrath of God', 'Disenchant'],
+					label: 'Package: +2 Seal of Cleansing (SB), -2 Disenchant (SB)',
+					confounded: true,
+					with_cohort: { wins: 3, total: 5, win_rate: 0.6 },
+					without_cohort: { wins: 2, total: 7, win_rate: 0.2857 },
+					delta_inclusion: 0.3143
+				}
+			],
+			nemesisDeltas: [
+				{
+					card_name: 'City of Solitude',
+					seen_cohort: { wins: 1, total: 6, win_rate: 0.1667 },
+					unseen_cohort: { wins: 4, total: 6, win_rate: 0.6667 },
+					delta_nemesis: -0.5
+				}
+			],
+			history: [
+				{
+					match_id: 'demo-m-rep-1',
+					client_id: 'demo-c-rep-1',
+					format_id: 'premodern',
+					pilot_archetype_slug: pilotSlug,
+					pilot_decklist_id: 'demo_dl_landstill_v14',
+					opponent_archetype_slug: 'replenish',
+					games_won: 2,
+					games_lost: 1,
+					draws: 0,
+					on_play_g1: true,
+					event_type: 'paper_major',
+					event_name: 'LobsterCon 2026 Main Event',
+					tournament_id: 'demo-trn-lobstercon',
+					round_number: 4,
+					observed_opponent_cards: [
+						{ name: 'Parallax Wave', game_seen: 'both' },
+						{ name: 'City of Solitude', game_seen: 'postboard' }
+					],
+					pilot_notable_cards: [],
+					notes:
+						'Staged Seal of Cleansing for Parallax Wave and kept Counterspell strictly for Replenish.',
+					played_utc: '2026-11-29T14:40:00Z'
+				},
+				{
+					match_id: 'demo-m-rep-2',
+					client_id: 'demo-c-rep-2',
+					format_id: 'premodern',
+					pilot_archetype_slug: pilotSlug,
+					pilot_decklist_id: 'demo_dl_landstill_v14',
+					opponent_archetype_slug: 'replenish',
+					games_won: 1,
+					games_lost: 2,
+					draws: 0,
+					on_play_g1: false,
+					event_type: 'league',
+					event_name: 'MTGO Premodern Testing',
+					tournament_id: null,
+					observed_opponent_cards: [
+						{ name: 'Attunement', game_seen: 'g1' },
+						{ name: 'City of Solitude', game_seen: 'postboard' }
+					],
+					pilot_notable_cards: [],
+					notes:
+						'Anchored Annul on turn-1 Attunement G2; G3 lost when City of Solitude bypassed Counterspell.',
+					played_utc: '2026-11-25T20:10:00Z'
+				}
+			]
+		},
+		stiflenought: {
+			gameWinRate: 0.641,
+			onPlayRatio: 0.545,
+			inclusionDeltas: [
+				{
+					type: 'package',
+					cards: ['Humility', 'Seal of Cleansing'],
+					label: 'Package: +2 Humility, -2 Wrath of God',
+					confounded: true,
+					with_cohort: { wins: 7, total: 9, win_rate: 0.7778 },
+					without_cohort: { wins: 4, total: 7, win_rate: 0.5714 },
+					delta_inclusion: 0.2064
+				}
+			],
+			nemesisDeltas: [
+				{
+					card_name: 'Stifle',
+					seen_cohort: { wins: 8, total: 13, win_rate: 0.6154 },
+					unseen_cohort: { wins: 3, total: 3, win_rate: 1.0 },
+					delta_nemesis: -0.3846
+				}
+			],
+			history: [
+				{
+					match_id: 'demo-m-sn-1',
+					client_id: 'demo-c-sn-1',
+					format_id: 'premodern',
+					pilot_archetype_slug: pilotSlug,
+					pilot_decklist_id: 'demo_dl_landstill_v14',
+					opponent_archetype_slug: 'stiflenought',
+					games_won: 2,
+					games_lost: 0,
+					draws: 0,
+					on_play_g1: false,
+					event_type: 'paper_major',
+					event_name: 'LobsterCon 2026 Main Event',
+					tournament_id: 'demo-trn-lobstercon',
+					round_number: 1,
+					observed_opponent_cards: [
+						{ name: 'Phyrexian Dreadnought', game_seen: 'both' },
+						{ name: 'Stifle', game_seen: 'both' }
+					],
+					pilot_notable_cards: [],
+					notes:
+						'Held Swords to Plowshares and Annul for turn-2 Dreadnought; Humility locked G2 board completely.',
+					played_utc: '2026-11-29T10:15:00Z'
+				},
+				{
+					match_id: 'demo-m-sn-2',
+					client_id: 'demo-c-sn-2',
+					format_id: 'premodern',
+					pilot_archetype_slug: pilotSlug,
+					pilot_decklist_id: 'demo_dl_landstill_v14',
+					opponent_archetype_slug: 'stiflenought',
+					games_won: 2,
+					games_lost: 1,
+					draws: 0,
+					on_play_g1: true,
+					event_type: 'paper_local',
+					event_name: 'New England Premodern Monthly',
+					tournament_id: 'demo-trn-monthly',
+					round_number: 1,
+					observed_opponent_cards: [{ name: 'Vision Charm', game_seen: 'both' }],
+					pilot_notable_cards: [],
+					notes:
+						'Fought through double Stifle on Flooded Strand G2; Powder Keg cleared phased-in 12/12 G3.',
+					played_utc: '2026-11-22T11:30:00Z'
+				}
+			]
+		},
+		sligh: {
+			gameWinRate: 0.5588,
+			onPlayRatio: 0.625,
+			inclusionDeltas: [],
+			nemesisDeltas: [
+				{
+					card_name: 'Sulfuric Vortex',
+					seen_cohort: { wins: 3, total: 7, win_rate: 0.4286 },
+					unseen_cohort: { wins: 5, total: 7, win_rate: 0.7143 },
+					delta_nemesis: -0.2857
+				}
+			],
+			history: [
+				{
+					match_id: 'demo-m-sl-1',
+					client_id: 'demo-c-sl-1',
+					format_id: 'premodern',
+					pilot_archetype_slug: pilotSlug,
+					pilot_decklist_id: 'demo_dl_landstill_v14',
+					opponent_archetype_slug: 'sligh',
+					games_won: 2,
+					games_lost: 1,
+					draws: 0,
+					on_play_g1: true,
+					event_type: 'paper_major',
+					event_name: 'LobsterCon 2026 Main Event',
+					tournament_id: 'demo-trn-lobstercon',
+					round_number: 2,
+					observed_opponent_cards: [
+						{ name: 'Sulfuric Vortex', game_seen: 'both' },
+						{ name: 'Pyroblast', game_seen: 'postboard' }
+					],
+					pilot_notable_cards: [],
+					notes:
+						'Turn-2 Warmth stabilized at 14 life; saved Seal of Cleansing exclusively for Sulfuric Vortex.',
+					played_utc: '2026-11-29T11:50:00Z'
+				}
+			]
+		},
+		elves: {
+			gameWinRate: 0.5,
+			onPlayRatio: 0.667,
+			inclusionDeltas: [],
+			nemesisDeltas: [
+				{
+					card_name: "Gaea's Cradle",
+					seen_cohort: { wins: 1, total: 4, win_rate: 0.25 },
+					unseen_cohort: { wins: 2, total: 2, win_rate: 1.0 },
+					delta_nemesis: -0.75
+				}
+			],
+			history: [
+				{
+					match_id: 'demo-m-el-1',
+					client_id: 'demo-c-el-1',
+					format_id: 'premodern',
+					pilot_archetype_slug: pilotSlug,
+					pilot_decklist_id: 'demo_dl_landstill_v14',
+					opponent_archetype_slug: 'elves',
+					games_won: 2,
+					games_lost: 1,
+					draws: 0,
+					on_play_g1: true,
+					event_type: 'paper_local',
+					event_name: 'New England Premodern Monthly',
+					tournament_id: 'demo-trn-monthly',
+					round_number: 2,
+					observed_opponent_cards: [
+						{ name: "Gaea's Cradle", game_seen: 'both' },
+						{ name: 'Naturalize', game_seen: 'postboard' }
+					],
+					pilot_notable_cards: [],
+					notes:
+						'Wasteland hit turn-3 Gaea’s Cradle, then Wrath cleared Priest of Titania + Llanowar Elves before Humility closed.',
+					played_utc: '2026-11-22T13:15:00Z'
+				}
+			]
+		},
+		terrageddon: {
+			gameWinRate: 0.3529,
+			onPlayRatio: 0.5,
+			inclusionDeltas: [],
+			nemesisDeltas: [
+				{
+					card_name: 'Armageddon',
+					seen_cohort: { wins: 1, total: 6, win_rate: 0.1667 },
+					unseen_cohort: { wins: 1, total: 1, win_rate: 1.0 },
+					delta_nemesis: -0.8333
+				}
+			],
+			history: [
+				{
+					match_id: 'demo-m-tg-1',
+					client_id: 'demo-c-tg-1',
+					format_id: 'premodern',
+					pilot_archetype_slug: pilotSlug,
+					pilot_decklist_id: 'demo_dl_landstill_v14',
+					opponent_archetype_slug: 'terrageddon',
+					games_won: 0,
+					games_lost: 2,
+					draws: 0,
+					on_play_g1: false,
+					event_type: 'paper_major',
+					event_name: 'LobsterCon 2026 Main Event',
+					tournament_id: 'demo-trn-lobstercon',
+					round_number: 3,
+					observed_opponent_cards: [
+						{ name: 'Armageddon', game_seen: 'both' },
+						{ name: 'Terravore', game_seen: 'both' }
+					],
+					pilot_notable_cards: [],
+					notes:
+						'Mox Diamond + Wasteland kept me off 4 mana; couldn’t hold Counterspell up for turn-3 Armageddon.',
+					played_utc: '2026-11-29T13:15:00Z'
+				}
+			]
+		},
+		'the-rock': {
+			gameWinRate: 0.6667,
+			onPlayRatio: 0.667,
+			inclusionDeltas: [],
+			nemesisDeltas: [],
+			history: [
+				{
+					match_id: 'demo-m-rk-1',
+					client_id: 'demo-c-rk-1',
+					format_id: 'premodern',
+					pilot_archetype_slug: pilotSlug,
+					pilot_decklist_id: 'demo_dl_landstill_v14',
+					opponent_archetype_slug: 'the-rock',
+					games_won: 2,
+					games_lost: 0,
+					draws: 0,
+					on_play_g1: true,
+					event_type: 'paper_local',
+					event_name: 'New England Premodern Monthly',
+					tournament_id: 'demo-trn-monthly',
+					round_number: 3,
+					observed_opponent_cards: [
+						{ name: 'Pernicious Deed', game_seen: 'both' },
+						{ name: 'Ravenous Baloth', game_seen: 'g1' }
+					],
+					pilot_notable_cards: [],
+					notes:
+						'Seal of Cleansing answered Pernicious Deed cleanly while cycled Decree of Justice Soldier tokens dodged sorcery sweepers.',
+					played_utc: '2026-11-22T14:45:00Z'
+				}
+			]
+		},
+		landstill: {
+			gameWinRate: 0.5294,
+			onPlayRatio: 0.667,
+			inclusionDeltas: [],
+			nemesisDeltas: [],
+			history: [
+				{
+					match_id: 'demo-m-ls-1',
+					client_id: 'demo-c-ls-1',
+					format_id: 'premodern',
+					pilot_archetype_slug: pilotSlug,
+					pilot_decklist_id: 'demo_dl_landstill_v14',
+					opponent_archetype_slug: 'landstill',
+					games_won: 1,
+					games_lost: 1,
+					draws: 1,
+					on_play_g1: true,
+					event_type: 'paper_local',
+					event_name: 'New England Premodern Monthly',
+					tournament_id: 'demo-trn-monthly',
+					round_number: 4,
+					observed_opponent_cards: [{ name: 'Decree of Justice', game_seen: 'both' }],
+					pilot_notable_cards: [],
+					notes:
+						'Patient Dust Bowl sequencing won G1; G3 ran to turns after overlapping Humility and Mishra’s Factory.',
+					played_utc: '2026-11-22T16:10:00Z'
+				}
+			]
+		}
+	};
+}
+
+export function buildDemoMatrixForTournament(
+	tournamentId: string | null,
+	matches: MatchRecord[],
+	smoothed = false
+): MatrixResponse {
+	if (!tournamentId) {
+		return { ...DEMO_MATRIX, smoothed };
+	}
+
+	const filtered = matches.filter((m) => m.tournament_id === tournamentId);
+	const colBySlug = new Map(DEMO_MATRIX.columns.map((c) => [c.archetype_slug, c]));
+	const baseRow = DEMO_MATRIX.rows[0];
+	const newCells: MatrixResponse['rows'][number]['cells'] = {};
+
+	let totalWins = 0;
+	let totalLosses = 0;
+	let totalDraws = 0;
+
+	for (const col of DEMO_MATRIX.columns) {
+		const slug = col.archetype_slug;
+		const sub = filtered.filter((m) => m.opponent_archetype_slug === slug);
+		let wins = 0;
+		let losses = 0;
+		let draws = 0;
+		for (const m of sub) {
+			const out = matchOutcome(m.games_won, m.games_lost, m.draws);
+			if (out === 'win') wins += 1;
+			else if (out === 'loss') losses += 1;
+			else draws += 1;
+		}
+		totalWins += wins;
+		totalLosses += losses;
+		totalDraws += draws;
+
+		const total = wins + losses + draws;
+		const baseCell = baseRow.cells[slug];
+		const rawWr = total > 0 ? Number((wins / total).toFixed(4)) : null;
+		const smoothedWr = total > 0 ? Number(bayesianWinRate(wins, total).toFixed(4)) : null;
+		const displayWr = smoothed ? smoothedWr : rawWr;
+		const commWr = baseCell?.community_wr ?? null;
+		const deltaPilot =
+			displayWr !== null && commWr !== null ? Number((displayWr - commWr).toFixed(4)) : null;
+
+		newCells[slug] = {
+			wins,
+			losses,
+			draws,
+			total,
+			raw_wr: rawWr,
+			smoothed_wr: smoothedWr,
+			display_wr: displayWr,
+			confidence_tier: sampleConfidenceTier(total),
+			community_wins: baseCell?.community_wins ?? 0,
+			community_losses: baseCell?.community_losses ?? 0,
+			community_total: baseCell?.community_total ?? 0,
+			community_wr: commWr,
+			delta_pilot: deltaPilot,
+			delta_status:
+				total === 0 || deltaPilot === null
+					? 'insufficient_data'
+					: deltaPilot <= -0.05
+						? 'leak'
+						: deltaPilot >= 0.05
+							? 'edge'
+							: 'neutral'
+		};
+	}
+
+	const grandTotal = totalWins + totalLosses + totalDraws;
+	const rawWinRate = grandTotal > 0 ? Number((totalWins / grandTotal).toFixed(4)) : null;
+	let coveredShare = 0;
+	let weightedSum = 0;
+	for (const col of DEMO_MATRIX.columns) {
+		const cell = newCells[col.archetype_slug];
+		if (cell && cell.total > 0 && cell.display_wr !== null) {
+			const cMeta = colBySlug.get(col.archetype_slug)?.meta_share_pct ?? col.meta_share_pct;
+			coveredShare += cMeta;
+			weightedSum += cMeta * cell.display_wr;
+		}
+	}
+	const pField = coveredShare > 0 ? Number((weightedSum / coveredShare).toFixed(4)) : null;
+	const summary = {
+		p_field: pField,
+		raw_win_rate: rawWinRate,
+		field_coverage_pct: Number(coveredShare.toFixed(1)),
+		uncovered_field_pct: Number(Math.max(0, 100 - coveredShare).toFixed(1)),
+		execution_spread:
+			pField !== null && rawWinRate !== null ? Number((pField - rawWinRate).toFixed(4)) : null,
+		total_matches: grandTotal,
+		record: { wins: totalWins, losses: totalLosses, draws: totalDraws }
+	};
+
+	return {
+		...DEMO_MATRIX,
+		smoothed,
+		kpis: summary,
+		rows: [
+			{
+				...baseRow,
+				summary,
+				cells: newCells
+			}
+		]
+	};
+}
 
 export function buildDemoDiagnosis(pilotSlug: string, oppSlug: string): MatchupDiagnosis {
 	const cell = DEMO_MATRIX.rows[0]?.cells[oppSlug];
@@ -633,6 +1428,19 @@ export function buildDemoDiagnosis(pilotSlug: string, oppSlug: string): MatchupD
 	const losses = cell?.losses ?? 0;
 	const draws = cell?.draws ?? 0;
 	const total = cell?.total ?? 0;
+
+	const scenario = buildScenarioMap(pilotSlug)[oppSlug];
+	const onPlayTotal = Math.ceil(total / 2);
+	const onDrawTotal = Math.max(0, total - onPlayTotal);
+	const onPlayWins = Math.min(onPlayTotal, Math.round(wins * (scenario?.onPlayRatio ?? 0.55)));
+	const onDrawWins = Math.min(onDrawTotal, Math.max(0, wins - onPlayWins));
+	const onPlayWr = onPlayTotal > 0 ? Number((onPlayWins / onPlayTotal).toFixed(4)) : null;
+	const onDrawWr = onDrawTotal > 0 ? Number((onDrawWins / onDrawTotal).toFixed(4)) : null;
+	const twoZero = Math.floor(wins / 2);
+	const twoOne = Math.max(0, wins - twoZero);
+	const gameWinRate = scenario?.gameWinRate ?? cell?.raw_wr ?? 0.5;
+	const conversionRatio =
+		cell?.raw_wr && gameWinRate > 0 ? Number((cell.raw_wr / gameWinRate).toFixed(2)) : null;
 
 	return {
 		format: 'premodern',
@@ -657,59 +1465,17 @@ export function buildDemoDiagnosis(pilotSlug: string, oppSlug: string): MatchupD
 		},
 		play_draw_and_conversion: {
 			match_win_rate: cell?.raw_wr ?? null,
-			game_win_rate: 0.56,
-			conversion_ratio: 1.04,
-			two_zero_wins: Math.max(0, Math.floor(wins / 2)),
-			two_one_wins: Math.max(0, wins - Math.floor(wins / 2)),
-			on_play: { wins: Math.ceil(wins * 0.6), total: Math.ceil(total * 0.5), win_rate: 0.6 },
-			on_draw: { wins: Math.floor(wins * 0.4), total: Math.floor(total * 0.5), win_rate: 0.4 },
-			delta_play_draw: 0.2
+			game_win_rate: gameWinRate,
+			conversion_ratio: conversionRatio,
+			two_zero_wins: twoZero,
+			two_one_wins: twoOne,
+			on_play: { wins: onPlayWins, total: onPlayTotal, win_rate: onPlayWr },
+			on_draw: { wins: onDrawWins, total: onDrawTotal, win_rate: onDrawWr },
+			delta_play_draw:
+				onPlayWr !== null && onDrawWr !== null ? Number((onPlayWr - onDrawWr).toFixed(4)) : null
 		},
-		inclusion_deltas:
-			oppSlug === 'replenish'
-				? [
-						{
-							type: 'package',
-							cards: ['Seal of Cleansing', 'Disenchant'],
-							label: 'Package: +2 Seal of Cleansing (SB), -2 Disenchant (SB)',
-							confounded: true,
-							with_cohort: { wins: 4, total: 6, win_rate: 0.6667 },
-							without_cohort: { wins: 1, total: 6, win_rate: 0.1667 },
-							delta_inclusion: 0.5
-						}
-					]
-				: [],
-		nemesis_deltas:
-			oppSlug === 'replenish'
-				? [
-						{
-							card_name: 'City of Solitude',
-							seen_cohort: { wins: 1, total: 5, win_rate: 0.2 },
-							unseen_cohort: { wins: 4, total: 7, win_rate: 0.5714 },
-							delta_nemesis: -0.3714
-						}
-					]
-				: [],
-		match_history: [
-			{
-				match_id: 'demo-m-1',
-				client_id: 'demo-c-1',
-				format_id: 'premodern',
-				pilot_archetype_slug: pilotSlug,
-				pilot_decklist_id: 'demo_dl_landstill_v14',
-				opponent_archetype_slug: oppSlug,
-				games_won: 2,
-				games_lost: 1,
-				draws: 0,
-				on_play_g1: true,
-				event_type: 'paper_major',
-				event_name: 'LobsterCon Testing',
-				observed_opponent_cards:
-					oppSlug === 'replenish' ? [{ name: 'City of Solitude', game_seen: 'postboard' }] : [],
-				pilot_notable_cards: [],
-				notes: 'Held Annul for turn 4 Replenish after landing Seal of Cleansing.',
-				played_utc: '2026-11-28T18:30:00Z'
-			}
-		]
+		inclusion_deltas: scenario?.inclusionDeltas ?? [],
+		nemesis_deltas: scenario?.nemesisDeltas ?? [],
+		match_history: scenario?.history ?? []
 	};
 }

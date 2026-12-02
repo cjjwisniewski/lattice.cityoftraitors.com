@@ -101,28 +101,30 @@
 
 		<div class="nav-right">
 			<a
-				href="/about"
+				href={inDemo ? '/demo' : '/'}
 				class="nav-link"
-				class:active={pathname.startsWith('/about')}
-				aria-current={pathname.startsWith('/about') ? 'page' : undefined}
-				title="About"
-				aria-label="About"
+				class:active={inDemo ? pathname.startsWith('/demo') : pathname === '/'}
+				aria-current={(inDemo ? pathname.startsWith('/demo') : pathname === '/')
+					? 'page'
+					: undefined}
+				title="Matchup Matrix"
+				aria-label="Matchup Matrix"
 				on:click={closeMenu}
 			>
-				<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-				<span class="nav-label">About</span>
+				<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+				<span class="nav-label">Matrix</span>
 			</a>
 			<a
-				href="/meta"
+				href="/events"
 				class="nav-link"
-				class:active={pathname.startsWith('/meta')}
-				aria-current={pathname.startsWith('/meta') ? 'page' : undefined}
-				title="Metagame"
-				aria-label="Metagame"
+				class:active={pathname.startsWith('/events')}
+				aria-current={pathname.startsWith('/events') ? 'page' : undefined}
+				title="Events & Tournaments"
+				aria-label="Events & Tournaments"
 				on:click={closeMenu}
 			>
-				<i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
-				<span class="nav-label">Metagame</span>
+				<i class="fa-solid fa-trophy" aria-hidden="true"></i>
+				<span class="nav-label">Events</span>
 			</a>
 			<a
 				href="/decks"
@@ -137,18 +139,28 @@
 				<span class="nav-label">Decks</span>
 			</a>
 			<a
-				href={inDemo ? '/demo' : '/'}
+				href="/meta"
 				class="nav-link"
-				class:active={inDemo ? pathname.startsWith('/demo') : pathname === '/'}
-				aria-current={(inDemo ? pathname.startsWith('/demo') : pathname === '/')
-					? 'page'
-					: undefined}
-				title="Matchup Matrix"
-				aria-label="Matchup Matrix"
+				class:active={pathname.startsWith('/meta')}
+				aria-current={pathname.startsWith('/meta') ? 'page' : undefined}
+				title="Metagame"
+				aria-label="Metagame"
 				on:click={closeMenu}
 			>
-				<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
-				<span class="nav-label">Matrix</span>
+				<i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+				<span class="nav-label">Metagame</span>
+			</a>
+			<a
+				href="/about"
+				class="nav-link"
+				class:active={pathname.startsWith('/about')}
+				aria-current={pathname.startsWith('/about') ? 'page' : undefined}
+				title="About"
+				aria-label="About"
+				on:click={closeMenu}
+			>
+				<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+				<span class="nav-label">About</span>
 			</a>
 
 			{#if !$onlineStore || $outboxStore.length > 0}
@@ -156,7 +168,7 @@
 					class="outbox-badge mono"
 					class:offline={!$onlineStore}
 					title={!$onlineStore
-						? 'Offline mode — matches queue locally'
+						? 'Offline mode: matches queue locally'
 						: `${$outboxStore.length} queued matches pending sync`}
 				>
 					{#if !$onlineStore}

@@ -45,7 +45,11 @@ describe('offline match outbox', () => {
 		const flushed = await flushOutbox(async (batch) => ({
 			created: batch.length,
 			deduplicated: 0,
-			results: batch.map((m, i) => ({ index: i, deduplicated: false, match: { client_id: m.client_id } })),
+			results: batch.map((m, i) => ({
+				index: i,
+				deduplicated: false,
+				match: { client_id: m.client_id }
+			})),
 			errors: []
 		}));
 		expect(flushed.flushed).toBe(1);

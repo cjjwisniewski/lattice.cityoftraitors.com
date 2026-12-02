@@ -14,7 +14,7 @@ Lattice shares its foundational neutral surfaces, typography, machined geometry,
   | :--- | :--- | :--- |
   | **Neutral Surfaces (Light / Dark)** | Mineral Platinum (`#f3f5f8` / `#ffffff`) · Obsidian Steel (`#0b0f17` / `#171f2e`) | **Identical** |
   | **Typography** | Self-hosted `IBM Plex Sans` + `IBM Plex Mono` (`tabular-nums`) | **Identical** |
-  | **Backdrop Motif** | Dot-free `56px` diamond lattice SVG (`--lattice-bg`) | **Identical geometry**, tinted in Mycosynth Teal |
+  | **Backdrop Motif** | Dot-free `64px` diamond lattice SVG (`--lattice-bg`) | **Identical geometry**, tinted in Mycosynth Teal |
   | **Primary Accent** | Esper Cobalt (`#1d4f91`) / Esper Azure (`#4d88e5`) | **Mycosynth Teal** (`#0f766e` light / `#2bb8ac` dark) |
   | **Sparse Metallic Accent** | Etched Etherium (`#9a7328` / `#d4a84f`) — Foil, Premium, Demo | **Etched Etherium** (`#9a7328` / `#d4a84f`) — Package Deltas (`Δ_inclusion`), Active List stamp, Demo |
   | **Logo Mark** | Monochrome circular Esper reticle (`currentColor`) | **Monochrome 2×2 Matrix Diamond** (`currentColor`) |
@@ -84,7 +84,7 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 
 | Token | Light ("Mineral Platinum") | Dark ("Obsidian Steel") | Usage |
 | :--- | :--- | :--- | :--- |
-| `--color-bg-primary` | `#f3f5f8` | `#0b0f17` | Page canvas (with dot-free `56px` `--lattice-bg`) |
+| `--color-bg-primary` | `#f3f5f8` | `#0b0f17` | Page canvas (with dot-free `64px` `--lattice-bg`) |
 | `--color-bg-secondary` | `#eaeef4` | `#121824` | Recessed plates, table headers, unplayed cells, inputs |
 | `--color-bg-elevated` | `#ffffff` | `#171f2e` | Primary cards, matrix surface, sticky nav, drawers, modals |
 | `--color-bg-hover` | `#e4eaf3` | `#1f2a3d` | Hover states on rows, menu items, ghost buttons |
@@ -104,7 +104,7 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 | `--color-success` | `#16794c` | `#34c77b` | Favorable win rate, `+` decklist additions, synced status |
 | `--color-warning` | `#b4690e` | `#e5a93c` | Offline outbox badge (`Offline · N Queued`), low-sample warnings |
 | `--color-error` | `#c92a2a` | `#f06565` | Unfavorable win rate, `-` decklist removals, nemesis drops, destructive actions |
-| `--lattice-bg` | Teal diamond SVG (`0.06` alpha) | Teal diamond SVG (`0.075` alpha) | Subtle `56px` dot-free diamond lattice backdrop |
+| `--lattice-bg` | Teal diamond SVG (`0.06` alpha) | Teal diamond SVG (`0.075` alpha) | Subtle `64px` dot-free diamond lattice backdrop |
 | `--nav-height` | `58px` | `58px` | Sticky navbar height |
 | `--radius-xs` / `sm` / `md` / `lg` | `4px` / `6px` / `8px` / `10px` | `4px` / `6px` / `8px` / `10px` | Shared machined corner scale |
 
@@ -112,16 +112,16 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 
 | Token | Light Mode | Dark Mode | Usage |
 | :--- | :--- | :--- | :--- |
-| `--heat-pos-strong-bg` | `rgba(22, 121, 76, 0.16)` | `rgba(52, 199, 123, 0.19)` | Win rate `>= 60.0%` |
-| `--heat-pos-strong-text` | `#0f5c39` | `#4ade80` | Win rate `>= 60.0%` ink |
-| `--heat-pos-mild-bg` | `rgba(22, 121, 76, 0.08)` | `rgba(52, 199, 123, 0.10)` | Win rate `55.0% – 59.9%` |
-| `--heat-pos-mild-text` | `#16794c` | `#34c77b` | Win rate `55.0% – 59.9%` ink |
-| `--heat-even-bg` | `rgba(71, 82, 102, 0.055)` | `rgba(154, 167, 188, 0.07)` | Win rate `45.0% – 54.9%` |
-| `--heat-even-text` | `#3a4559` | `#b4c0d2` | Win rate `45.0% – 54.9%` ink |
-| `--heat-neg-mild-bg` | `rgba(201, 42, 42, 0.08)` | `rgba(240, 101, 101, 0.11)` | Win rate `40.0% – 44.9%` |
-| `--heat-neg-mild-text` | `#b92424` | `#f27c7c` | Win rate `40.0% – 44.9%` ink |
-| `--heat-neg-strong-bg` | `rgba(201, 42, 42, 0.16)` | `rgba(240, 101, 101, 0.21)` | Win rate `< 40.0%` |
-| `--heat-neg-strong-text` | `#991b1b` | `#ff8a8a` | Win rate `< 40.0%` ink |
+| `--heat-pos-strong-bg` | `rgba(16, 138, 76, 0.24)` | `rgba(34, 197, 94, 0.28)` | Win rate `>= 60.0%` (rich emerald) |
+| `--heat-pos-strong-text` | `#0a5030` | `#6ee7b7` | Win rate `>= 60.0%` ink |
+| `--heat-pos-mild-bg` | `rgba(15, 118, 110, 0.13)` | `rgba(45, 212, 191, 0.15)` | Win rate `55.0% - 59.9%` (soft teal) |
+| `--heat-pos-mild-text` | `#0f6b63` | `#5eead4` | Win rate `55.0% - 59.9%` ink |
+| `--heat-even-bg` | `rgba(71, 82, 102, 0.065)` | `rgba(148, 163, 184, 0.08)` | Win rate `45.0% - 54.9%` (neutral slate) |
+| `--heat-even-text` | `#3a4559` | `#b8c4d6` | Win rate `45.0% - 54.9%` ink |
+| `--heat-neg-mild-bg` | `rgba(217, 119, 6, 0.16)` | `rgba(245, 158, 11, 0.19)` | Win rate `40.0% - 44.9%` (warm amber) |
+| `--heat-neg-mild-text` | `#9a4d06` | `#fbbf24` | Win rate `40.0% - 44.9%` ink |
+| `--heat-neg-strong-bg` | `rgba(220, 38, 38, 0.25)` | `rgba(239, 68, 68, 0.30)` | Win rate `< 40.0%` (deep crimson) |
+| `--heat-neg-strong-text` | `#991b1b` | `#fca5a5` | Win rate `< 40.0%` ink |
 | `--delta-pos-bg` | `rgba(15, 118, 110, 0.14)` | `rgba(43, 184, 172, 0.18)` | Pilot Delta `Δ >= +5.0%` (outperforming field) |
 | `--delta-pos-text` | `#0c5e58` | `#5eead4` | Pilot Delta positive ink |
 | `--delta-neg-bg` | `rgba(180, 105, 14, 0.14)` | `rgba(229, 169, 60, 0.17)` | Pilot Delta `Δ <= -5.0%` (trailing field) |
@@ -181,15 +181,15 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 	--color-error-border: rgba(201, 42, 42, 0.32);
 
 	/* Diverging Win-Rate Heatmap */
-	--heat-pos-strong-bg: rgba(22, 121, 76, 0.16);
-	--heat-pos-strong-text: #0f5c39;
-	--heat-pos-mild-bg: rgba(22, 121, 76, 0.08);
-	--heat-pos-mild-text: #16794c;
-	--heat-even-bg: rgba(71, 82, 102, 0.055);
+	--heat-pos-strong-bg: rgba(16, 138, 76, 0.24);
+	--heat-pos-strong-text: #0a5030;
+	--heat-pos-mild-bg: rgba(15, 118, 110, 0.13);
+	--heat-pos-mild-text: #0f6b63;
+	--heat-even-bg: rgba(71, 82, 102, 0.065);
 	--heat-even-text: #3a4559;
-	--heat-neg-mild-bg: rgba(201, 42, 42, 0.08);
-	--heat-neg-mild-text: #b92424;
-	--heat-neg-strong-bg: rgba(201, 42, 42, 0.16);
+	--heat-neg-mild-bg: rgba(217, 119, 6, 0.16);
+	--heat-neg-mild-text: #9a4d06;
+	--heat-neg-strong-bg: rgba(220, 38, 38, 0.25);
 	--heat-neg-strong-text: #991b1b;
 
 	/* Pilot Delta (Δ) Diverging Scale */
@@ -208,9 +208,9 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 		'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
 		monospace;
 
-	/* Dot-free 56px Mycosynth Diamond Lattice */
-	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 0L56 28L28 56L0 28Z' fill='none' stroke='rgba(15,118,110,0.06)' stroke-width='1'/%3E%3C/svg%3E");
-	--lattice-size: 56px;
+	/* Dot-free 64px Mycosynth Diamond Lattice */
+	--lattice-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z' fill='none' stroke='rgba(15,118,110,0.06)' stroke-width='1'/%3E%3C/svg%3E");
+	--lattice-size: 64px;
 
 	--transition-fast: 0.14s ease;
 	--transition-normal: 0.24s ease;
@@ -255,16 +255,16 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 	--color-error-bg: rgba(240, 101, 101, 0.13);
 	--color-error-border: rgba(240, 101, 101, 0.36);
 
-	--heat-pos-strong-bg: rgba(52, 199, 123, 0.19);
-	--heat-pos-strong-text: #4ade80;
-	--heat-pos-mild-bg: rgba(52, 199, 123, 0.1);
-	--heat-pos-mild-text: #34c77b;
-	--heat-even-bg: rgba(154, 167, 188, 0.07);
-	--heat-even-text: #b4c0d2;
-	--heat-neg-mild-bg: rgba(240, 101, 101, 0.11);
-	--heat-neg-mild-text: #f27c7c;
-	--heat-neg-strong-bg: rgba(240, 101, 101, 0.21);
-	--heat-neg-strong-text: #ff8a8a;
+	--heat-pos-strong-bg: rgba(34, 197, 94, 0.28);
+	--heat-pos-strong-text: #6ee7b7;
+	--heat-pos-mild-bg: rgba(45, 212, 191, 0.15);
+	--heat-pos-mild-text: #5eead4;
+	--heat-even-bg: rgba(148, 163, 184, 0.08);
+	--heat-even-text: #b8c4d6;
+	--heat-neg-mild-bg: rgba(245, 158, 11, 0.19);
+	--heat-neg-mild-text: #fbbf24;
+	--heat-neg-strong-bg: rgba(239, 68, 68, 0.3);
+	--heat-neg-strong-text: #fca5a5;
 
 	--delta-pos-bg: rgba(43, 184, 172, 0.18);
 	--delta-pos-text: #5eead4;

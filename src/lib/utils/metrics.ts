@@ -28,6 +28,16 @@ export function getDeltaClass(delta: number | null | undefined): string {
 	return 'heat-even';
 }
 
+export function matchOutcome(
+	gamesWon: number,
+	gamesLost: number,
+	_draws = 0
+): 'win' | 'loss' | 'draw' {
+	if (gamesWon > gamesLost) return 'win';
+	if (gamesLost > gamesWon) return 'loss';
+	return 'draw';
+}
+
 export function formatPct(val: number | null | undefined, signed = false): string {
 	if (val === null || val === undefined || Number.isNaN(val)) return '—';
 	const pct = (val * 100).toFixed(1);

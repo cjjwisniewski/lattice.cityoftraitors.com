@@ -8,8 +8,11 @@ import type {
 	MatchupDiagnosis,
 	MatrixResponse,
 	MetagameSnapshot,
+	MoxfieldImportResponse,
 	PilotDecklist,
 	QueuedMatch,
+	TournamentRecord,
+	TournamentStatus,
 	UnmappedArchetype,
 	UserProfile,
 	ViewMode
@@ -121,6 +124,7 @@ export async function fetchMatrix(params: {
 	last_n_matches?: number | null;
 	timeframe?: string | null;
 	event_name?: string | null;
+	tournament_id?: string | null;
 	macro?: string | null;
 }): Promise<MatrixResponse> {
 	const qs = new URLSearchParams({
@@ -131,6 +135,7 @@ export async function fetchMatrix(params: {
 	if (params.last_n_matches) qs.set('last_n_matches', String(params.last_n_matches));
 	if (params.timeframe) qs.set('timeframe', params.timeframe);
 	if (params.event_name) qs.set('event_name', params.event_name);
+	if (params.tournament_id) qs.set('tournament_id', params.tournament_id);
 	if (params.macro && params.macro !== 'all') qs.set('macro', params.macro);
 	return apiFetch<MatrixResponse>(`/api/matrix?${qs.toString()}`);
 }
@@ -140,6 +145,7 @@ export async function fetchMatchupDiagnosis(params: {
 	pilot_deck: string;
 	opponent_deck: string;
 	min_sample?: number;
+	tournament_id?: string | null;
 }): Promise<MatchupDiagnosis> {
 	const qs = new URLSearchParams({
 		format: params.format,
@@ -147,7 +153,23 @@ export async function fetchMatchupDiagnosis(params: {
 		opponent_deck: params.opponent_deck,
 		min_sample: String(params.min_sample ?? 10)
 	});
+	if (params.tournament_id) qs.set('tournament_id', params.tournament_id);
 	return apiFetch<MatchupDiagnosis>(`/api/matchup?${qs.toString()}`);
+}
+
+export async function fetchMatches(params?: {
+	format?: FormatId;
+	tournament_id?: string;
+	unassigned?: boolean;
+	limit?: number;
+}): Promise<{ matches: MatchRecord[] }> {
+	const qs = new URLSearchParams();
+	if (params?.format) qs.set('format', params.format);
+	if (params?.tournament_id) qs.set('tournament_id', params.tournament_id);
+	if (params?.unassigned) qs.set('unassigned', 'true');
+	if (params?.limit) qs.set('limit', String(params.limit));
+	const suffix = qs.toString() ? `?${qs.toString()}` : '';
+	return apiFetch<{ matches: MatchRecord[] }>(`/api/matches${suffix}`);
 }
 
 export async function logSingleMatch(
@@ -174,6 +196,8 @@ export async function updateMatch(
 		draws: number;
 		on_play_g1: boolean | null;
 		notes: string;
+		tournament_id: string | null;
+		round_number: number | null;
 	}>
 ): Promise<{ match: MatchRecord }> {
 	return apiFetch<{ match: MatchRecord }>('/api/matches', {
@@ -186,6 +210,70 @@ export async function deleteMatch(matchId: string): Promise<{ deleted: boolean }
 	return apiFetch<{ deleted: boolean }>(`/api/matches?match_id=${encodeURIComponent(matchId)}`, {
 		method: 'DELETE'
 	});
+}
+
+export async function fetchMoxfieldDeck(urlOrId: string): Promise<MoxfieldImportResponse> {
+	return apiFetch<MoxfieldImportResponse>('/api/decklists/moxfield', {
+		method: 'POST',
+		body: JSON.stringify({ url: urlOrId })
+	});
+}
+
+export async function fetchTournaments(params?: {
+	format?: FormatId;
+	status?: TournamentStatus;
+}): Promise<{ tournaments: TournamentRecord[] }> {
+	const qs = new URLSearchParams();
+	if (params?.format) qs.set('format', params.format);
+	if (params?.status) qs.set('status', params.status);
+	const suffix = qs.toString() ? `?${qs.toString()}` : '';
+	return apiFetch<{ tournaments: TournamentRecord[] }>(`/api/tournaments${suffix}`);
+}
+
+export async function createTournament(payload: {
+	format_id: FormatId;
+	name: string;
+	event_type: MatchRecord['event_type'];
+	status: TournamentStatus;
+	pilot_archetype_slug?: string | null;
+	pilot_decklist_id?: string | null;
+	event_date?: string;
+	location?: string;
+	notes?: string;
+	started_utc?: string;
+	ended_utc?: string | null;
+	match_ids?: string[];
+}): Promise<{ tournament: TournamentRecord }> {
+	return apiFetch<{ tournament: TournamentRecord }>('/api/tournaments', {
+		method: 'POST',
+		body: JSON.stringify(payload)
+	});
+}
+
+export async function updateTournament(payload: {
+	tournament_id: string;
+	name?: string;
+	event_type?: MatchRecord['event_type'];
+	status?: TournamentStatus;
+	location?: string;
+	notes?: string;
+	event_date?: string;
+	started_utc?: string;
+	ended_utc?: string | null;
+	attach_match_ids?: string[];
+	detach_match_ids?: string[];
+}): Promise<{ tournament: TournamentRecord }> {
+	return apiFetch<{ tournament: TournamentRecord }>('/api/tournaments', {
+		method: 'PATCH',
+		body: JSON.stringify(payload)
+	});
+}
+
+export async function deleteTournament(tournamentId: string): Promise<{ deleted: boolean }> {
+	return apiFetch<{ deleted: boolean }>(
+		`/api/tournaments?tournament_id=${encodeURIComponent(tournamentId)}`,
+		{ method: 'DELETE' }
+	);
 }
 
 export async function fetchDecklists(format?: FormatId): Promise<{ decklists: PilotDecklist[] }> {
@@ -201,6 +289,7 @@ export async function createDecklist(payload: {
 	maindeck?: Record<string, number>;
 	sideboard?: Record<string, number>;
 	parent_decklist_id?: string | null;
+	moxfield_url?: string | null;
 	is_active?: boolean;
 }): Promise<{ decklist: PilotDecklist }> {
 	return apiFetch<{ decklist: PilotDecklist }>('/api/decklists', {

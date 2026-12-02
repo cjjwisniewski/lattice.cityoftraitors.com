@@ -12,7 +12,21 @@
 	let decklists: PilotDecklist[] = [];
 	let selectedId: string | null = null;
 	let importOpen = false;
+	let resyncMoxfieldUrl = '';
+	let resyncArchetypeSlug = '';
 	let loading = false;
+
+	function openFreshImport() {
+		resyncMoxfieldUrl = '';
+		resyncArchetypeSlug = selected?.archetype_slug ?? '';
+		importOpen = true;
+	}
+
+	function openMoxfieldResync(dl: PilotDecklist) {
+		resyncMoxfieldUrl = dl.moxfield_url || '';
+		resyncArchetypeSlug = dl.archetype_slug;
+		importOpen = true;
+	}
 
 	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
 
@@ -95,7 +109,7 @@
 				{selectedId}
 				readOnly={inDemo}
 				onSelect={(id) => (selectedId = id)}
-				onOpenImport={() => (importOpen = true)}
+				onOpenImport={openFreshImport}
 			/>
 
 			<section class="workspace surface-card">
@@ -108,6 +122,16 @@
 								<h2>{selected.version_label}</h2>
 								{#if selected.is_active}
 									<span class="active-stamp mono">ACTIVE</span>
+								{/if}
+								{#if selected.moxfield_url && selected.moxfield_url.startsWith('https://')}
+									<a
+										href={selected.moxfield_url}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="mox-stamp mono"
+									>
+										Moxfield ↗
+									</a>
 								{/if}
 							</div>
 							<div class="ws-sub mono">
@@ -123,6 +147,16 @@
 									on:click={() => selected && handleSetActive(selected)}
 								>
 									Set Active
+								</button>
+							{/if}
+							{#if !inDemo && selected.moxfield_url}
+								<button
+									type="button"
+									class="btn-sec"
+									on:click={() => selected && openMoxfieldResync(selected)}
+								>
+									<i class="fa-solid fa-rotate" aria-hidden="true"></i>
+									<span>Re-sync Moxfield</span>
 								</button>
 							{/if}
 							<button
@@ -198,6 +232,8 @@
 	<DeckImportModal
 		open={importOpen}
 		existingLists={decklists}
+		initialMoxfieldUrl={resyncMoxfieldUrl}
+		initialArchetypeSlug={resyncArchetypeSlug}
 		onClose={() => (importOpen = false)}
 		onCreated={(dl) => {
 			selectedId = dl.decklist_id;
@@ -265,6 +301,19 @@
 		background: var(--color-etherium-bg);
 		border: 1px solid var(--color-etherium-border);
 		color: var(--color-etherium);
+	}
+	.mox-stamp {
+		font-size: 0.68rem;
+		padding: 0.1rem 0.45rem;
+		border-radius: var(--radius-xs);
+		background: var(--color-primary-alpha);
+		border: 1px solid var(--color-primary);
+		color: var(--color-primary);
+		text-decoration: none;
+		font-weight: 600;
+	}
+	.mox-stamp:hover {
+		text-decoration: underline;
 	}
 	.ws-actions {
 		display: flex;

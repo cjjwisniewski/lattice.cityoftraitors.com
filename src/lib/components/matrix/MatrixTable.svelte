@@ -79,8 +79,7 @@
 								on:click={() =>
 									onFocusPilot(
 										focusPilotSlug === row.pilot_archetype_slug ? null : row.pilot_archetype_slug
-									)
-								}
+									)}
 							>
 								<div class="pilot-top">
 									<span class="pilot-name">{row.canonical_name}</span>
@@ -89,7 +88,8 @@
 									{/if}
 								</div>
 								<div class="pilot-stats mono">
-									P_field {formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary.record.losses}
+									P_field {formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary
+										.record.losses}
 								</div>
 							</button>
 						</th>
@@ -105,9 +105,7 @@
 									class:high-sample={n >= 15}
 									class:empty={n === 0}
 									role="gridcell"
-									on:click={() =>
-										onSelectCell(row.pilot_archetype_slug, col.archetype_slug, n)
-									}
+									on:click={() => onSelectCell(row.pilot_archetype_slug, col.archetype_slug, n)}
 									aria-label="{row.canonical_name} vs {col.canonical_name}: {cellValue(cell)}"
 								>
 									<span class="cell-primary mono">{cellValue(cell)}</span>
@@ -235,7 +233,8 @@
 		background: var(--color-primary);
 	}
 	tr.focused .col-pilot {
-		background: linear-gradient(0deg, var(--color-primary-alpha), var(--color-primary-alpha)),
+		background:
+			linear-gradient(0deg, var(--color-primary-alpha), var(--color-primary-alpha)),
 			var(--color-bg-elevated);
 	}
 	.pilot-btn {
@@ -292,7 +291,6 @@
 		z-index: 2;
 	}
 	.heat-cell.low-sample {
-		opacity: 0.72;
 		outline: 1px dashed var(--color-border-hover);
 		outline-offset: -3px;
 	}

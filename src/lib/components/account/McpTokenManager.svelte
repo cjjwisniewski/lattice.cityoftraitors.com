@@ -24,20 +24,26 @@
 		},
 		{
 			name: 'get_performance_matrix',
-			params: 'format, scope?, smoothed?, last_n_matches?, event_name?',
+			params: 'format, scope?, smoothed?, last_n_matches?, event_name?, tournament_id?',
 			description:
 				'Compute matchup win rates, Field-Weighted Performance (P_field), Field Coverage %, and Pilot Execution Deltas.'
 		},
 		{
+			name: 'list_tournaments',
+			params: 'format?, status?',
+			description:
+				'List your active and completed tournaments with computed W-L-D records and format win percentages.'
+		},
+		{
 			name: 'log_match_result',
 			params:
-				'format, pilot_deck, opponent_deck, games_won, games_lost, draws?, on_play_g1?, observed_opponent_cards?, decklist_version?, event_type?, event_name?, notes?, client_id?',
+				'format, pilot_deck, opponent_deck, games_won, games_lost, draws?, on_play_g1?, observed_opponent_cards?, decklist_version?, event_type?, event_name?, tournament_id?, round_number?, notes?, client_id?',
 			description:
 				'Log a competitive MTG match result with canonical archetype/card resolution and idempotent dual-table indexing.'
 		},
 		{
 			name: 'diagnose_matchup',
-			params: 'format, pilot_deck, opponent_deck, min_sample?',
+			params: 'format, pilot_deck, opponent_deck, min_sample?, tournament_id?',
 			description:
 				'Retrieve chronological match history, play/draw splits, decklist inclusion deltas, and opponent tech vulnerability.'
 		},
@@ -85,7 +91,7 @@
 		try {
 			const res = await createApiToken(label.trim());
 			newlyMintedToken = res.token;
-			pushToast('MCP token minted — copy it now before leaving this page', 'success');
+			pushToast('MCP token created. Copy it now before leaving this page.', 'success');
 			await loadTokens();
 		} catch (e) {
 			pushToast(e instanceof Error ? e.message : 'Token creation failed', 'error');

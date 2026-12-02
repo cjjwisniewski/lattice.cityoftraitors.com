@@ -104,7 +104,6 @@
 
 			<div class="profile-right">
 				<span class="discord-status-badge">
-					<span class="discord-pulse-dot" aria-hidden="true"></span>
 					<i class="fa-brands fa-discord" aria-hidden="true"></i>
 					Discord Connected
 				</span>
@@ -410,13 +409,6 @@
 		font-size: 0.76rem;
 		font-weight: 600;
 		letter-spacing: 0.02em;
-	}
-
-	.discord-pulse-dot {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background-color: var(--color-success);
 	}
 
 	.section-title-row {

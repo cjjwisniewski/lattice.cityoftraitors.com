@@ -56,11 +56,7 @@
 		<ul class="ac-menu surface-card" role="listbox">
 			{#each results as card (card.o)}
 				<li>
-					<button
-						type="button"
-						class="ac-opt"
-						on:click={() => selectCard(card.n)}
-					>
+					<button type="button" class="ac-opt" on:click={() => selectCard(card.n)}>
 						<span>{card.n}</span>
 						<span class="mono ac-mana">{card.m || card.t}</span>
 					</button>

@@ -1,9 +1,11 @@
 <script lang="ts">
-	import type { MacroArchetype, ViewMode } from '$lib/types/lattice';
+	import type { MacroArchetype, TournamentRecord, ViewMode } from '$lib/types/lattice';
 
 	export let viewMode: ViewMode = 'personal';
 	export let macroFilter: 'all' | MacroArchetype = 'all';
 	export let windowFilter: 'all_time' | 'last_30' | 'last_2_months' = 'all_time';
+	export let tournamentFilter = '';
+	export let tournaments: TournamentRecord[] = [];
 	export let smoothed = false;
 	export let onExportMarkdown: () => void;
 	export let exported = false;
@@ -50,11 +52,22 @@
 	</div>
 
 	<div class="toolbar-right">
-		<select
-			class="tb-select"
-			bind:value={windowFilter}
-			aria-label="Sample window filter"
-		>
+		{#if tournaments.length > 0}
+			<select
+				class="tb-select tb-event"
+				bind:value={tournamentFilter}
+				aria-label="Event or tournament filter"
+			>
+				<option value="">All Events</option>
+				{#each tournaments as trn (trn.tournament_id)}
+					<option value={trn.tournament_id}>
+						{trn.status === 'active' ? '[Live] ' : ''}{trn.name}
+					</option>
+				{/each}
+			</select>
+		{/if}
+
+		<select class="tb-select" bind:value={windowFilter} aria-label="Sample window filter">
 			<option value="all_time">All Time</option>
 			<option value="last_30">Last 30 Matches</option>
 			<option value="last_2_months">Last 2 Months</option>
@@ -142,5 +155,9 @@
 		border-color: var(--color-primary);
 		color: var(--color-primary);
 		font-weight: 600;
+	}
+	.tb-event {
+		max-width: 195px;
+		text-overflow: ellipsis;
 	}
 </style>
