@@ -6,6 +6,7 @@
 		fetchDecklists,
 		fetchMatches,
 		fetchMatrix,
+		fetchMetagame,
 		fetchTournaments,
 		getLoginUrl,
 		updateTournament
@@ -13,6 +14,7 @@
 	import {
 		DEMO_DECKLISTS,
 		DEMO_MATCHES,
+		DEMO_METAGAME,
 		DEMO_TOURNAMENTS,
 		buildDemoMatrixForTournament
 	} from '$lib/data/demoData';
@@ -24,31 +26,70 @@
 		pushToast
 	} from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
-	import type { MatchRecord, PilotDecklist, TournamentRecord } from '$lib/types/lattice';
+	import type {
+		MatchRecord,
+		MetagameEntry,
+		PilotDecklist,
+		TournamentRecord
+	} from '$lib/types/lattice';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
 	import { formatPct, matchOutcome } from '$lib/utils/metrics';
 
 	let tournaments: TournamentRecord[] = [];
 	let matches: MatchRecord[] = [];
 	let decklists: PilotDecklist[] = [];
+	let metaEntries: MetagameEntry[] = [];
 	let loading = false;
 
 	// Create form state
 	let formMode: 'active' | 'completed' = 'active';
 	let name = '';
 	let eventType: MatchRecord['event_type'] = 'paper_local';
+	let pilotArchetypeSlug = '';
+	let pilotDecklistId = '';
+	let deckTouched = false;
 	let location = '';
 	let eventDate = new Date().toISOString().slice(0, 10);
 	let notes = '';
 	let creating = false;
 
-	// Assign matches drawer/expansion state
+	// Assign matches & deck editor state
 	let expandedAssignId: string | null = null;
+	let editingDeckId: string | null = null;
+	let editDeckArchetypeSlug = '';
+	let editDecklistId = '';
+	let savingDeck = false;
 	let copiedId: string | null = null;
 
 	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
 	$: activeTournament = tournaments.find((t) => t.status === 'active') ?? null;
 	$: unassignedMatches = matches.filter((m) => !m.tournament_id);
+
+	$: archetypeOptions = (() => {
+		const map = new Map<string, string>();
+		for (const e of metaEntries) {
+			map.set(e.archetype_slug, e.canonical_name);
+		}
+		for (const dl of decklists) {
+			if (dl.archetype_slug && !map.has(dl.archetype_slug)) {
+				map.set(dl.archetype_slug, dl.archetype_slug);
+			}
+		}
+		for (const t of tournaments) {
+			if (t.pilot_archetype_slug && !map.has(t.pilot_archetype_slug)) {
+				map.set(t.pilot_archetype_slug, t.pilot_archetype_slug);
+			}
+		}
+		return Array.from(map.entries()).map(([slug, label]) => ({ slug, label }));
+	})();
+
+	$: createDecklistOptions = pilotArchetypeSlug
+		? decklists.filter((d) => d.archetype_slug === pilotArchetypeSlug)
+		: decklists;
+
+	$: editDecklistOptions = editDeckArchetypeSlug
+		? decklists.filter((d) => d.archetype_slug === editDeckArchetypeSlug)
+		: decklists;
 
 	function recomputeDemoStats(
 		list: TournamentRecord[],
@@ -79,6 +120,18 @@
 		});
 	}
 
+	function applyDefaultDeckSelection() {
+		if (deckTouched) return;
+		const activeDl = decklists.find((d) => d.is_active) ?? decklists[0] ?? null;
+		if (activeDl) {
+			pilotArchetypeSlug = activeDl.archetype_slug;
+			pilotDecklistId = activeDl.decklist_id;
+		} else if (!pilotArchetypeSlug && metaEntries.length > 0) {
+			pilotArchetypeSlug = metaEntries[0].archetype_slug;
+			pilotDecklistId = '';
+		}
+	}
+
 	async function loadAll() {
 		if (inDemo) {
 			matches = DEMO_MATCHES.filter((m) => m.format_id === $formatStore);
@@ -87,19 +140,24 @@
 				matches
 			);
 			decklists = DEMO_DECKLISTS.filter((d) => d.format_id === $formatStore);
+			metaEntries = DEMO_METAGAME.entries;
+			applyDefaultDeckSelection();
 			return;
 		}
 		if (!$isAuthenticatedStore) return;
 		loading = true;
 		try {
-			const [trnRes, mRes, dlRes] = await Promise.all([
+			const [trnRes, mRes, dlRes, metaRes] = await Promise.all([
 				fetchTournaments({ format: $formatStore }),
 				fetchMatches({ format: $formatStore, limit: 250 }),
-				fetchDecklists($formatStore).catch(() => ({ decklists: [] }))
+				fetchDecklists($formatStore).catch(() => ({ decklists: [] })),
+				fetchMetagame($formatStore).catch(() => null)
 			]);
 			tournaments = trnRes.tournaments || [];
 			matches = mRes.matches || [];
 			decklists = dlRes.decklists || [];
+			metaEntries = metaRes?.entries?.length ? metaRes.entries : DEMO_METAGAME.entries;
+			applyDefaultDeckSelection();
 		} catch (err) {
 			pushToast(err instanceof Error ? err.message : 'Failed to load events', 'error');
 		} finally {
@@ -114,6 +172,10 @@
 	});
 
 	$: if (($isAuthenticatedStore || inDemo) && $formatStore) {
+		deckTouched = false;
+		pilotArchetypeSlug = '';
+		pilotDecklistId = '';
+		editingDeckId = null;
 		loadAll();
 	}
 
@@ -125,11 +187,135 @@
 		return 'Testing';
 	}
 
+	function handleCreateArchetypeChange() {
+		deckTouched = true;
+		if (!pilotArchetypeSlug) {
+			pilotDecklistId = '';
+			return;
+		}
+		const stillValid = decklists.some(
+			(d) => d.decklist_id === pilotDecklistId && d.archetype_slug === pilotArchetypeSlug
+		);
+		if (!stillValid) {
+			const matchDl =
+				decklists.find((d) => d.archetype_slug === pilotArchetypeSlug && d.is_active) ??
+				decklists.find((d) => d.archetype_slug === pilotArchetypeSlug) ??
+				null;
+			pilotDecklistId = matchDl?.decklist_id ?? '';
+		}
+	}
+
+	function handleCreateDecklistChange() {
+		deckTouched = true;
+		if (!pilotDecklistId) return;
+		const dl = decklists.find((d) => d.decklist_id === pilotDecklistId);
+		if (dl) {
+			pilotArchetypeSlug = dl.archetype_slug;
+		}
+	}
+
+	function resolveTournamentDeckDisplay(
+		trn: TournamentRecord,
+		attached: MatchRecord[],
+		allDecklists: PilotDecklist[],
+		allMeta: MetagameEntry[]
+	): { label: string; isVersioned: boolean; inferred: boolean } | null {
+		const explicitDl = trn.pilot_decklist_id
+			? (allDecklists.find((d) => d.decklist_id === trn.pilot_decklist_id) ?? null)
+			: null;
+		let slug = trn.pilot_archetype_slug || explicitDl?.archetype_slug || '';
+		let inferred = false;
+		if (!slug && attached.length > 0) {
+			const distinct = Array.from(
+				new Set(attached.map((m) => m.pilot_archetype_slug).filter(Boolean))
+			);
+			if (distinct.length === 1) {
+				slug = distinct[0];
+				inferred = true;
+			}
+		}
+		if (!slug && !explicitDl) return null;
+		const archName =
+			allMeta.find((m) => m.archetype_slug === slug)?.canonical_name || slug || 'Custom Deck';
+		if (explicitDl) {
+			return {
+				label: `${archName} (${explicitDl.version_label})`,
+				isVersioned: true,
+				inferred: false
+			};
+		}
+		return { label: archName, isVersioned: false, inferred };
+	}
+
+	function openDeckEditor(trn: TournamentRecord) {
+		if (editingDeckId === trn.tournament_id) {
+			editingDeckId = null;
+			return;
+		}
+		editingDeckId = trn.tournament_id;
+		editDeckArchetypeSlug = trn.pilot_archetype_slug || '';
+		editDecklistId = trn.pilot_decklist_id || '';
+	}
+
+	function handleEditArchetypeChange() {
+		if (!editDeckArchetypeSlug) {
+			editDecklistId = '';
+			return;
+		}
+		const stillValid = decklists.some(
+			(d) => d.decklist_id === editDecklistId && d.archetype_slug === editDeckArchetypeSlug
+		);
+		if (!stillValid) {
+			const matchDl =
+				decklists.find((d) => d.archetype_slug === editDeckArchetypeSlug && d.is_active) ??
+				decklists.find((d) => d.archetype_slug === editDeckArchetypeSlug) ??
+				null;
+			editDecklistId = matchDl?.decklist_id ?? '';
+		}
+	}
+
+	function handleEditDecklistChange() {
+		if (!editDecklistId) return;
+		const dl = decklists.find((d) => d.decklist_id === editDecklistId);
+		if (dl) {
+			editDeckArchetypeSlug = dl.archetype_slug;
+		}
+	}
+
+	async function handleSaveDeck(trn: TournamentRecord) {
+		savingDeck = true;
+		try {
+			const nextArch = editDeckArchetypeSlug || null;
+			const nextDlId = editDecklistId || null;
+			if (inDemo) {
+				tournaments = tournaments.map((t) =>
+					t.tournament_id === trn.tournament_id
+						? { ...t, pilot_archetype_slug: nextArch, pilot_decklist_id: nextDlId }
+						: t
+				);
+				pushToast(`Updated deck for ${trn.name} (Demo)`, 'success');
+				editingDeckId = null;
+				return;
+			}
+			await updateTournament({
+				tournament_id: trn.tournament_id,
+				pilot_archetype_slug: nextArch,
+				pilot_decklist_id: nextDlId
+			});
+			pushToast(`Updated deck for ${trn.name}`, 'success');
+			editingDeckId = null;
+			await loadAll();
+		} catch (err) {
+			pushToast(err instanceof Error ? err.message : 'Failed to update event deck', 'error');
+		} finally {
+			savingDeck = false;
+		}
+	}
+
 	async function handleCreate() {
 		if (!name.trim() || creating) return;
 		creating = true;
 		try {
-			const activeDl = decklists.find((d) => d.is_active) ?? null;
 			if (inDemo) {
 				const newId = `demo-trn-${Date.now()}`;
 				const nextList =
@@ -147,8 +333,8 @@
 					name: name.trim(),
 					event_type: eventType,
 					status: formMode,
-					pilot_archetype_slug: activeDl?.archetype_slug ?? null,
-					pilot_decklist_id: activeDl?.decklist_id ?? null,
+					pilot_archetype_slug: pilotArchetypeSlug || null,
+					pilot_decklist_id: pilotDecklistId || null,
 					event_date: eventDate,
 					location: location.trim(),
 					notes: notes.trim(),
@@ -167,8 +353,8 @@
 					name: name.trim(),
 					event_type: eventType,
 					status: formMode,
-					pilot_archetype_slug: activeDl?.archetype_slug ?? null,
-					pilot_decklist_id: activeDl?.decklist_id ?? null,
+					pilot_archetype_slug: pilotArchetypeSlug || null,
+					pilot_decklist_id: pilotDecklistId || null,
 					event_date: eventDate,
 					location: location.trim(),
 					notes: notes.trim(),
@@ -321,7 +507,7 @@
 		<div>
 			<h1>Events &amp; Tournaments ({formatLabel($formatStore)})</h1>
 			<p class="page-sub">
-				Run live events with automatic round attachment, log historical tournaments, or slice your
+				Run live events with automatic round attachment, track the deck you played, or slice your
 				Matrix by event.
 			</p>
 		</div>
@@ -336,11 +522,26 @@
 		</div>
 	{:else}
 		{#if activeTournament}
+			{@const activeAttached = matches.filter(
+				(m) => m.tournament_id === activeTournament?.tournament_id
+			)}
+			{@const activeDeckInfo = resolveTournamentDeckDisplay(
+				activeTournament,
+				activeAttached,
+				decklists,
+				metaEntries
+			)}
 			<section class="surface-card active-banner">
 				<div class="active-info">
 					<div class="active-badges">
 						<span class="live-pill mono">LIVE EVENT</span>
 						<span class="type-pill mono">{eventTypeLabel(activeTournament.event_type)}</span>
+						{#if activeDeckInfo}
+							<span class="deck-pill mono" class:versioned={activeDeckInfo.isVersioned}>
+								<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+								{activeDeckInfo.label}{activeDeckInfo.inferred ? ' (from rounds)' : ''}
+							</span>
+						{/if}
 						{#if activeTournament.location}
 							<span class="loc-pill">{activeTournament.location}</span>
 						{/if}
@@ -368,6 +569,7 @@
 						class="btn-pri"
 						on:click={() =>
 							openQuickLogModal({
+								pilotSlug: activeTournament?.pilot_archetype_slug || undefined,
 								tournamentId: activeTournament?.tournament_id || null,
 								isDemo: inDemo
 							})}
@@ -446,6 +648,38 @@
 						</label>
 					</div>
 
+					<div class="row-2">
+						<label class="field">
+							<span class="lbl">Deck / Archetype</span>
+							<select
+								class="inp"
+								bind:value={pilotArchetypeSlug}
+								on:change={handleCreateArchetypeChange}
+							>
+								<option value="">Unspecified</option>
+								{#each archetypeOptions as arch (arch.slug)}
+									<option value={arch.slug}>{arch.label}</option>
+								{/each}
+							</select>
+						</label>
+
+						<label class="field">
+							<span class="lbl">75-Card Build (optional)</span>
+							<select
+								class="inp"
+								bind:value={pilotDecklistId}
+								on:change={handleCreateDecklistChange}
+							>
+								<option value="">Any / Archetype Only</option>
+								{#each createDecklistOptions as dl (dl.decklist_id)}
+									<option value={dl.decklist_id}>
+										{dl.version_label}{dl.is_active ? ' (Active)' : ''}
+									</option>
+								{/each}
+							</select>
+						</label>
+					</div>
+
 					<label class="field">
 						<span class="lbl">Location / Venue (optional)</span>
 						<input
@@ -489,6 +723,7 @@
 				{:else}
 					{#each tournaments as trn (trn.tournament_id)}
 						{@const assigned = matches.filter((m) => m.tournament_id === trn.tournament_id)}
+						{@const deckInfo = resolveTournamentDeckDisplay(trn, assigned, decklists, metaEntries)}
 						<article class="surface-card trn-card">
 							<div class="trn-head">
 								<div>
@@ -497,6 +732,12 @@
 											{trn.status === 'active' ? 'LIVE' : 'COMPLETED'}
 										</span>
 										<span class="type-pill mono">{eventTypeLabel(trn.event_type)}</span>
+										{#if deckInfo}
+											<span class="deck-pill mono" class:versioned={deckInfo.isVersioned}>
+												<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+												{deckInfo.label}{deckInfo.inferred ? ' (from rounds)' : ''}
+											</span>
+										{/if}
 										{#if trn.event_date}
 											<span class="date-pill mono">{trn.event_date}</span>
 										{/if}
@@ -538,6 +779,10 @@
 									></i>
 									<span>{copiedId === trn.tournament_id ? 'Copied' : 'Copy Markdown'}</span>
 								</button>
+								<button type="button" class="btn-sm" on:click={() => openDeckEditor(trn)}>
+									<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+									<span>{deckInfo ? 'Edit Deck' : 'Set Deck'}</span>
+								</button>
 								<button
 									type="button"
 									class="btn-sm"
@@ -560,6 +805,54 @@
 									<i class="fa-solid fa-trash" aria-hidden="true"></i>
 								</button>
 							</div>
+
+							{#if editingDeckId === trn.tournament_id}
+								<div class="deck-edit-panel">
+									<div class="row-2">
+										<label class="field">
+											<span class="lbl">Deck / Archetype</span>
+											<select
+												class="inp"
+												bind:value={editDeckArchetypeSlug}
+												on:change={handleEditArchetypeChange}
+											>
+												<option value="">Unspecified</option>
+												{#each archetypeOptions as arch (arch.slug)}
+													<option value={arch.slug}>{arch.label}</option>
+												{/each}
+											</select>
+										</label>
+										<label class="field">
+											<span class="lbl">75-Card Build</span>
+											<select
+												class="inp"
+												bind:value={editDecklistId}
+												on:change={handleEditDecklistChange}
+											>
+												<option value="">Any / Archetype Only</option>
+												{#each editDecklistOptions as dl (dl.decklist_id)}
+													<option value={dl.decklist_id}>
+														{dl.version_label}{dl.is_active ? ' (Active)' : ''}
+													</option>
+												{/each}
+											</select>
+										</label>
+									</div>
+									<div class="deck-edit-actions">
+										<button type="button" class="btn-sm" on:click={() => (editingDeckId = null)}>
+											Cancel
+										</button>
+										<button
+											type="button"
+											class="btn-sm primary"
+											disabled={savingDeck}
+											on:click={() => handleSaveDeck(trn)}
+										>
+											{savingDeck ? 'Saving…' : 'Save Deck'}
+										</button>
+									</div>
+								</div>
+							{/if}
 
 							{#if expandedAssignId === trn.tournament_id}
 								<div class="assign-panel">
@@ -692,13 +985,26 @@
 		color: var(--color-text-secondary);
 	}
 	.type-pill,
-	.date-pill {
+	.date-pill,
+	.deck-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
 		font-size: 0.68rem;
 		padding: 0.12rem 0.42rem;
 		border-radius: var(--radius-xs);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		color: var(--color-text-muted);
+	}
+	.deck-pill {
+		color: var(--color-text-primary);
+		font-weight: 600;
+	}
+	.deck-pill.versioned {
+		background: var(--color-etherium-bg);
+		border-color: var(--color-etherium-border);
+		color: var(--color-etherium);
 	}
 	.loc-pill {
 		font-size: 0.74rem;
@@ -833,6 +1139,19 @@
 		gap: 0.45rem;
 		flex-wrap: wrap;
 	}
+	.deck-edit-panel {
+		margin-top: 0.25rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--color-border);
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+	.deck-edit-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.45rem;
+	}
 	.assign-panel {
 		margin-top: 0.35rem;
 		padding-top: 0.75rem;
@@ -923,6 +1242,11 @@
 		padding: 0 0.6rem;
 		font-size: 0.76rem;
 	}
+	.btn-sm.primary {
+		border-color: var(--color-primary);
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
+	}
 	.btn-sm.danger {
 		border-color: var(--color-error-border);
 		background: var(--color-error-bg);
@@ -930,7 +1254,8 @@
 	}
 	@media (max-width: 960px) {
 		.events-grid,
-		.assign-panel {
+		.assign-panel,
+		.row-2 {
 			grid-template-columns: 1fr;
 		}
 	}

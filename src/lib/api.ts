@@ -255,6 +255,8 @@ export async function updateTournament(payload: {
 	name?: string;
 	event_type?: MatchRecord['event_type'];
 	status?: TournamentStatus;
+	pilot_archetype_slug?: string | null;
+	pilot_decklist_id?: string | null;
 	location?: string;
 	notes?: string;
 	event_date?: string;

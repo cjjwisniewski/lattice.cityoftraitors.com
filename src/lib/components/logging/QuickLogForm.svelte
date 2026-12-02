@@ -78,6 +78,10 @@
 			}
 		}
 
+		if (!initialPilotSlug && selectedTournamentId) {
+			applyTournamentDeck(selectedTournamentId);
+		}
+
 		if (!pilotSlug) {
 			const active = decklists.find((d) => d.is_active) ?? decklists[0];
 			if (active) {
@@ -91,6 +95,27 @@
 			oppSlug = metaEntries[0].archetype_slug;
 		}
 	}
+
+	function applyTournamentDeck(trnId: string) {
+		const trn = tournaments.find((t) => t.tournament_id === trnId);
+		if (!trn?.pilot_archetype_slug) return;
+		pilotSlug = trn.pilot_archetype_slug;
+		const matchingDl =
+			(trn.pilot_decklist_id
+				? decklists.find((d) => d.decklist_id === trn.pilot_decklist_id)
+				: null) ??
+			decklists.find((d) => d.archetype_slug === trn.pilot_archetype_slug && d.is_active) ??
+			null;
+		pilotDecklistId = trn.pilot_decklist_id || matchingDl?.decklist_id || '';
+	}
+
+	$: pilotOptions = (() => {
+		const opts = metaEntries.map((e) => ({ slug: e.archetype_slug, label: e.canonical_name }));
+		if (pilotSlug && !opts.some((o) => o.slug === pilotSlug)) {
+			opts.unshift({ slug: pilotSlug, label: pilotSlug });
+		}
+		return opts;
+	})();
 
 	onMount(() => {
 		loadContext(format);
@@ -202,8 +227,8 @@
 		<div class="field-group">
 			<label class="field-lbl" for="pilot-deck-select">Pilot Deck</label>
 			<select id="pilot-deck-select" class="select-input" bind:value={pilotSlug}>
-				{#each metaEntries as entry (entry.archetype_slug)}
-					<option value={entry.archetype_slug}>{entry.canonical_name}</option>
+				{#each pilotOptions as entry (entry.slug)}
+					<option value={entry.slug}>{entry.label}</option>
 				{/each}
 			</select>
 		</div>
@@ -211,7 +236,12 @@
 		<div class="field-group">
 			<label class="field-lbl" for="tournament-select">Event &amp; Round (optional)</label>
 			<div class="event-round-row">
-				<select id="tournament-select" class="select-input" bind:value={selectedTournamentId}>
+				<select
+					id="tournament-select"
+					class="select-input"
+					bind:value={selectedTournamentId}
+					on:change={() => applyTournamentDeck(selectedTournamentId)}
+				>
 					<option value="">Casual / No Event</option>
 					{#each tournaments as trn (trn.tournament_id)}
 						<option value={trn.tournament_id}>
