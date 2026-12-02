@@ -7,6 +7,7 @@ export type DeltaStatus = 'leak' | 'edge' | 'neutral' | 'insufficient_data';
 
 export interface UserProfile {
 	user_id: string;
+	username?: string;
 	display_name: string;
 	avatar_url: string;
 	default_format: FormatId;

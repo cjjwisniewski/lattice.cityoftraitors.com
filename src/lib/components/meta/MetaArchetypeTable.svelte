@@ -77,7 +77,7 @@
 
 <style>
 	.meta-shell {
-		overflow: hidden;
+		overflow-x: auto;
 	}
 	.meta-table {
 		width: 100%;
@@ -159,10 +159,20 @@
 		color: var(--color-text-muted);
 	}
 	@media (max-width: 640px) {
+		th,
+		td {
+			padding: 0.5rem;
+			font-size: 0.8rem;
+		}
 		th:nth-child(5),
 		td:nth-child(5),
 		th:nth-child(6),
 		td:nth-child(6) {
+			display: none;
+		}
+	}
+	@media (max-width: 460px) {
+		.share-bar {
 			display: none;
 		}
 	}

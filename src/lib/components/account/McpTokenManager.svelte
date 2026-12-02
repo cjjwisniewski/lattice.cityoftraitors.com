@@ -24,7 +24,8 @@
 		},
 		{
 			name: 'get_performance_matrix',
-			params: 'format, scope?, smoothed?, last_n_matches?, event_name?, tournament_id?',
+			params:
+				'format, scope?, smoothed?, last_n_matches?, event_name?, tournament_id?, major_event_id?',
 			description:
 				'Compute matchup win rates, Field-Weighted Performance (P_field), Field Coverage %, and Pilot Execution Deltas.'
 		},
@@ -32,7 +33,7 @@
 			name: 'list_tournaments',
 			params: 'format?, status?',
 			description:
-				'List your active and completed tournaments with computed W-L-D records and format win percentages.'
+				'List your active and completed tournaments with computed W-L-D records and shared Major Events.'
 		},
 		{
 			name: 'log_match_result',
@@ -43,7 +44,7 @@
 		},
 		{
 			name: 'diagnose_matchup',
-			params: 'format, pilot_deck, opponent_deck, min_sample?, tournament_id?',
+			params: 'format, pilot_deck, opponent_deck, min_sample?, tournament_id?, major_event_id?',
 			description:
 				'Retrieve chronological match history, play/draw splits, decklist inclusion deltas, and opponent tech vulnerability.'
 		},
@@ -129,8 +130,11 @@
 </script>
 
 <section class="surface-card mcp-panel">
-	<div class="head">
-		<div>
+	<div class="section-title-row">
+		<div class="section-title-icon">
+			<i class="fa-solid fa-key" aria-hidden="true"></i>
+		</div>
+		<div class="head">
 			<h2>MCP API Tokens</h2>
 			<p class="sub">
 				Connect Claude Desktop, Cursor, or OpenCode to your live Lattice ledger via Model Context
@@ -168,30 +172,32 @@
 	{:else if tokens.length === 0}
 		<p class="muted">No active MCP tokens issued yet.</p>
 	{:else}
-		<table class="tok-table">
-			<thead>
-				<tr>
-					<th>Label</th>
-					<th>Prefix</th>
-					<th>Created</th>
-					<th></th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each tokens as tok (tok.token_id)}
+		<div class="table-scroll">
+			<table class="tok-table">
+				<thead>
 					<tr>
-						<td>{tok.label}</td>
-						<td class="mono">{tok.token_prefix}…</td>
-						<td class="mono">{new Date(tok.created_utc).toLocaleDateString()}</td>
-						<td class="act-col">
-							<button type="button" class="rev-btn" on:click={() => handleRevoke(tok.token_id)}>
-								Revoke
-							</button>
-						</td>
+						<th>Label</th>
+						<th>Prefix</th>
+						<th>Created</th>
+						<th></th>
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					{#each tokens as tok (tok.token_id)}
+						<tr>
+							<td>{tok.label}</td>
+							<td class="mono">{tok.token_prefix}…</td>
+							<td class="mono">{new Date(tok.created_utc).toLocaleDateString()}</td>
+							<td class="act-col">
+								<button type="button" class="rev-btn" on:click={() => handleRevoke(tok.token_id)}>
+									Revoke
+								</button>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	{/if}
 
 	<div class="tools-section">
@@ -226,15 +232,44 @@
 
 <style>
 	.mcp-panel {
-		padding: 1.25rem;
+		padding: 1.35rem;
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
 	}
 
+	.section-title-row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.section-title-icon {
+		width: 32px;
+		height: 32px;
+		border-radius: var(--radius-sm);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.95rem;
+		flex-shrink: 0;
+	}
+
+	.head {
+		min-width: 0;
+	}
+
 	.head h2 {
 		margin: 0;
 		font-size: 1.08rem;
+	}
+
+	.table-scroll {
+		overflow-x: auto;
 	}
 
 	.sub {
@@ -452,5 +487,21 @@
 		background: var(--color-bg-secondary);
 		font-size: 0.74rem;
 		overflow-x: auto;
+	}
+
+	@media (max-width: 640px) {
+		.mcp-panel {
+			padding: 1rem;
+		}
+		.create-row {
+			flex-direction: column;
+		}
+		.create-row input {
+			width: 100%;
+			font-size: 16px;
+		}
+		.btn-pri {
+			width: 100%;
+		}
 	}
 </style>

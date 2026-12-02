@@ -1370,4 +1370,40 @@
 			grid-template-columns: 1fr;
 		}
 	}
+	@media (max-width: 640px) {
+		.active-banner {
+			padding: 0.9rem;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0.75rem;
+		}
+		.active-stats {
+			flex-wrap: wrap;
+			gap: 0.3rem 0.5rem;
+		}
+		.active-actions {
+			width: 100%;
+		}
+		.active-actions .btn-pri,
+		.active-actions .btn-sec {
+			flex: 1 1 130px;
+			height: 40px;
+		}
+		.trn-head {
+			flex-direction: column;
+			gap: 0.45rem;
+		}
+		.trn-record {
+			flex-direction: row;
+			align-items: baseline;
+			gap: 0.5rem;
+		}
+		.btn-sm {
+			min-height: 34px;
+		}
+		.inp,
+		.txt {
+			font-size: 16px;
+		}
+	}
 </style>

@@ -104,4 +104,33 @@
 	.modal-body {
 		padding: 1rem;
 	}
+	@media (max-width: 640px) {
+		.modal {
+			top: auto;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			transform: none;
+			width: 100%;
+			max-height: 92dvh;
+			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+			border-left: none;
+			border-right: none;
+			border-bottom: none;
+		}
+		.modal-head {
+			position: sticky;
+			top: 0;
+			background: var(--color-bg-elevated);
+			z-index: 2;
+		}
+		.close-btn {
+			height: 36px;
+			width: 36px;
+		}
+		.modal-body {
+			padding: 0.9rem;
+			padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+		}
+	}
 </style>

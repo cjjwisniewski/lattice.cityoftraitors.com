@@ -155,4 +155,17 @@
 		padding: 1.5rem;
 		text-align: center;
 	}
+	@media (max-width: 640px) {
+		.segmented {
+			width: 100%;
+			height: 38px;
+		}
+		.seg-btn {
+			flex: 1;
+			padding: 0 0.4rem;
+		}
+		.ts-note {
+			margin-left: 0;
+		}
+	}
 </style>

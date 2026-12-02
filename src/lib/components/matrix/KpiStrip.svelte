@@ -141,8 +141,17 @@
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 0.55rem;
 		}
+		.kpi-card {
+			padding: 0.65rem 0.75rem;
+		}
+		.kpi-head {
+			flex-wrap: wrap;
+		}
+		.kpi-label {
+			font-size: 0.7rem;
+		}
 		.kpi-value {
-			font-size: 1.25rem;
+			font-size: 1.2rem;
 		}
 	}
 </style>

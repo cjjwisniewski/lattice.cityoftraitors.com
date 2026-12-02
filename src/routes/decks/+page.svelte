@@ -283,6 +283,7 @@
 	.ws-title-row {
 		display: flex;
 		align-items: center;
+		flex-wrap: wrap;
 		gap: 0.5rem;
 	}
 	.ws-title-row h2 {
@@ -317,6 +318,7 @@
 	}
 	.ws-actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.45rem;
 	}
 	.cards-grid {

@@ -21,8 +21,10 @@
 	$: pathname = $page.url.pathname;
 	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
 	$: hasSessionOrDemo = $isAuthenticatedStore || inDemo;
-	$: displayName = $isAuthenticatedStore ? $userStore?.display_name || 'Pilot' : 'Demo Pilot';
-	$: initial = displayName.charAt(0).toUpperCase();
+	$: navUsername = $isAuthenticatedStore
+		? $userStore?.username || $userStore?.display_name || 'Pilot'
+		: 'Demo Pilot';
+	$: initial = navUsername.charAt(0).toUpperCase();
 
 	function setFormat(next: ActiveFormatId): void {
 		formatStore.set(next);
@@ -204,11 +206,11 @@
 						aria-haspopup="menu"
 					>
 						{#if $isAuthenticatedStore && $userStore?.avatar_url}
-							<img src={$userStore.avatar_url} alt={displayName} class="user-avatar" />
+							<img src={$userStore.avatar_url} alt={navUsername} class="user-avatar" />
 						{:else}
 							<div class="user-avatar default-avatar">{initial}</div>
 						{/if}
-						<span class="user-name">{displayName}</span>
+						<span class="user-name">{navUsername}</span>
 						<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
 					</button>
 
@@ -230,6 +232,15 @@
 										Admin
 									</a>
 								{/if}
+								<a
+									href="/about"
+									class="dropdown-item mobile-only-item"
+									role="menuitem"
+									on:click={closeMenu}
+								>
+									<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+									About
+								</a>
 								<button type="button" class="dropdown-item" role="menuitem" on:click={handleLogout}>
 									<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
 									Logout
@@ -238,6 +249,15 @@
 								<a href="/login" class="dropdown-item" role="menuitem" on:click={closeMenu}>
 									<i class="fa-brands fa-discord" aria-hidden="true"></i>
 									Login
+								</a>
+								<a
+									href="/about"
+									class="dropdown-item mobile-only-item"
+									role="menuitem"
+									on:click={closeMenu}
+								>
+									<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+									About
 								</a>
 								<button
 									type="button"
@@ -274,6 +294,67 @@
 			{/if}
 		</div>
 	</div>
+</nav>
+
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+	<a
+		href={inDemo ? '/demo' : '/'}
+		class="mob-tab"
+		class:active={inDemo ? pathname.startsWith('/demo') : pathname === '/'}
+		aria-current={(inDemo ? pathname.startsWith('/demo') : pathname === '/') ? 'page' : undefined}
+		on:click={closeMenu}
+	>
+		<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+		<span>{hasSessionOrDemo ? 'Matrix' : 'Home'}</span>
+	</a>
+	<a
+		href="/events"
+		class="mob-tab"
+		class:active={pathname.startsWith('/events')}
+		aria-current={pathname.startsWith('/events') ? 'page' : undefined}
+		on:click={closeMenu}
+	>
+		<i class="fa-solid fa-trophy" aria-hidden="true"></i>
+		<span>Events</span>
+	</a>
+	{#if hasSessionOrDemo}
+		<button type="button" class="mob-tab mob-log-tab" on:click={handleLogMatch}>
+			<i class="fa-solid fa-plus" aria-hidden="true"></i>
+			<span>Log</span>
+		</button>
+	{/if}
+	<a
+		href="/decks"
+		class="mob-tab"
+		class:active={pathname.startsWith('/decks')}
+		aria-current={pathname.startsWith('/decks') ? 'page' : undefined}
+		on:click={closeMenu}
+	>
+		<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+		<span>Decks</span>
+	</a>
+	<a
+		href="/meta"
+		class="mob-tab"
+		class:active={pathname.startsWith('/meta')}
+		aria-current={pathname.startsWith('/meta') ? 'page' : undefined}
+		on:click={closeMenu}
+	>
+		<i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+		<span>Meta</span>
+	</a>
+	{#if !hasSessionOrDemo}
+		<a
+			href="/about"
+			class="mob-tab"
+			class:active={pathname.startsWith('/about')}
+			aria-current={pathname.startsWith('/about') ? 'page' : undefined}
+			on:click={closeMenu}
+		>
+			<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+			<span>About</span>
+		</a>
+	{/if}
 </nav>
 
 <style>
@@ -657,6 +738,14 @@
 		color: #ffffff;
 	}
 
+	.mobile-only-item {
+		display: none;
+	}
+
+	.mobile-bottom-nav {
+		display: none;
+	}
+
 	@media (max-width: 960px) {
 		.fmt-full {
 			display: none;
@@ -675,37 +764,99 @@
 			gap: 0.5rem;
 		}
 
+		.nav-left {
+			gap: 0.55rem;
+		}
+
 		.nav-brand {
-			gap: 0.35rem;
+			gap: 0.38rem;
 		}
 
 		.nav-right {
-			gap: 0.3rem;
+			gap: 0.35rem;
 			min-width: 0;
 		}
 
+		.nav-link,
+		.log-btn,
 		.user-name,
 		.nav-label {
 			display: none;
 		}
 
-		.nav-link,
-		.log-btn {
-			width: 34px;
-			height: 34px;
-			padding: 0;
-			border-radius: var(--radius-sm);
-			flex-shrink: 0;
+		.mobile-only-item {
+			display: flex;
 		}
 
 		.user-button {
-			gap: 0.35rem;
-			padding: 0 0.45rem 0 0.25rem;
+			gap: 0.3rem;
+			padding: 0 0.42rem 0 0.25rem;
 		}
 
 		.login-button {
 			padding: 0 0.72rem;
 			font-size: 0.8rem;
+		}
+
+		.mobile-bottom-nav {
+			position: fixed;
+			bottom: 0;
+			left: 0;
+			right: 0;
+			z-index: 1000;
+			background: var(--color-bg-elevated);
+			border-top: 1px solid var(--color-border);
+			display: grid;
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
+			gap: 0.15rem;
+		}
+
+		.mob-tab {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 0.2rem;
+			min-height: 50px;
+			padding: 0.3rem 0.2rem;
+			border: 1px solid transparent;
+			border-radius: var(--radius-sm);
+			background: transparent;
+			color: var(--color-text-secondary);
+			font-size: 0.69rem;
+			font-weight: 500;
+			text-decoration: none;
+			cursor: pointer;
+			line-height: 1.1;
+		}
+
+		.mob-tab i {
+			font-size: 0.96rem;
+		}
+
+		.mob-tab:hover {
+			text-decoration: none;
+			color: var(--color-text-primary);
+		}
+
+		.mob-tab.active {
+			color: var(--color-primary);
+			background: var(--color-primary-alpha);
+			font-weight: 600;
+		}
+
+		.mob-log-tab {
+			color: var(--color-primary);
+			border-color: var(--color-primary-alpha);
+			background: var(--color-bg-secondary);
+			font-weight: 600;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.public-theme-toggle {
+			display: none;
 		}
 	}
 
@@ -719,18 +870,16 @@
 		}
 
 		.brand-name {
-			font-size: 1.02rem;
+			font-size: 1rem;
+		}
+
+		.fmt-btn {
+			padding: 0.22rem 0.48rem;
+			font-size: 0.72rem;
 		}
 
 		.nav-right {
 			gap: 0.25rem;
-		}
-
-		.nav-link,
-		.log-btn {
-			width: 32px;
-			height: 32px;
-			font-size: 0.82rem;
 		}
 
 		.demo-try-prefix {
@@ -739,14 +888,8 @@
 
 		.login-button {
 			height: 32px;
-			padding: 0 0.6rem;
+			padding: 0 0.62rem;
 			font-size: 0.78rem;
-		}
-	}
-
-	@media (max-width: 380px) {
-		.brand-name {
-			display: none;
 		}
 	}
 </style>

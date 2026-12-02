@@ -109,7 +109,7 @@
 			</select>
 		{/if}
 
-		<select class="tb-select" bind:value={windowFilter} aria-label="Sample window filter">
+		<select class="tb-select tb-window" bind:value={windowFilter} aria-label="Sample window filter">
 			<option value="all_time">All Time</option>
 			<option value="last_30">Last 30 Matches</option>
 			<option value="last_2_months">Last 2 Months</option>
@@ -201,5 +201,39 @@
 	.tb-event {
 		max-width: 195px;
 		text-overflow: ellipsis;
+	}
+	@media (max-width: 768px) {
+		.workspace-toolbar {
+			gap: 0.5rem;
+		}
+		.segmented {
+			width: 100%;
+			height: 38px;
+		}
+		.seg-btn {
+			flex: 1;
+			padding: 0 0.4rem;
+		}
+		.toolbar-right {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			width: 100%;
+			gap: 0.45rem;
+		}
+		.tb-event,
+		.tb-window {
+			grid-column: 1 / -1;
+			max-width: none;
+			width: 100%;
+		}
+		.tb-select,
+		.tb-btn {
+			height: 38px;
+			width: 100%;
+			justify-content: center;
+		}
+		.tb-select {
+			font-size: 16px;
+		}
 	}
 </style>

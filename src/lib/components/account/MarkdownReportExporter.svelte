@@ -61,18 +61,15 @@
 </script>
 
 <section class="surface-card card">
-	<div class="card-head">
-		<div>
+	<div class="section-title-row">
+		<div class="section-title-icon">
+			<i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+		</div>
+		<div class="card-title-text">
 			<h2>Tournament Report Markdown Exporter</h2>
 			<p class="sub">
 				Generate a City of Traitors-ready Markdown table from your {formatLabel($formatStore)} data.
 			</p>
-		</div>
-		<div class="actions">
-			<button type="button" class="btn-sec" on:click={buildReport}>Generate Preview</button>
-			{#if preview}
-				<button type="button" class="btn-pri" on:click={copyReport}>Copy Markdown</button>
-			{/if}
 		</div>
 	</div>
 
@@ -101,6 +98,13 @@
 		{/if}
 	</div>
 
+	<div class="actions">
+		<button type="button" class="btn-sec" on:click={buildReport}>Generate Preview</button>
+		{#if preview}
+			<button type="button" class="btn-pri" on:click={copyReport}>Copy Markdown</button>
+		{/if}
+	</div>
+
 	{#if preview}
 		<pre class="md-preview mono">{preview}</pre>
 	{/if}
@@ -108,40 +112,58 @@
 
 <style>
 	.card {
-		padding: 1rem;
+		padding: 1.35rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: 0.9rem;
 	}
-	.card-head {
+	.section-title-row {
 		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
+		align-items: center;
 		gap: 0.75rem;
-		flex-wrap: wrap;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+	.section-title-icon {
+		width: 32px;
+		height: 32px;
+		border-radius: var(--radius-sm);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.95rem;
+		flex-shrink: 0;
+	}
+	.card-title-text {
+		min-width: 0;
 	}
 	h2 {
 		margin: 0;
-		font-size: 1rem;
+		font-size: 1.08rem;
 	}
 	.sub {
 		margin: 0.2rem 0 0;
-		font-size: 0.82rem;
+		font-size: 0.84rem;
 		color: var(--color-text-secondary);
 	}
 	.actions {
 		display: flex;
+		justify-content: flex-end;
 		gap: 0.45rem;
+		flex-wrap: wrap;
 	}
 	.filters-row {
-		display: flex;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 		gap: 0.75rem;
-		flex-wrap: wrap;
 	}
 	.flt-field {
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
+		min-width: 0;
 	}
 	.flt-lbl {
 		font-size: 0.72rem;
@@ -151,13 +173,14 @@
 		letter-spacing: 0.04em;
 	}
 	.select-inp {
-		height: 34px;
-		max-width: 280px;
-		padding: 0 0.6rem;
+		height: 38px;
+		width: 100%;
+		padding: 0 0.65rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
+		font-size: 0.88rem;
 	}
 	.md-preview {
 		margin: 0;
@@ -171,10 +194,10 @@
 	}
 	.btn-sec,
 	.btn-pri {
-		height: 34px;
-		padding: 0 0.8rem;
+		height: 36px;
+		padding: 0 0.9rem;
 		border-radius: var(--radius-sm);
-		font-size: 0.82rem;
+		font-size: 0.84rem;
 		font-weight: 600;
 		cursor: pointer;
 	}
@@ -186,5 +209,20 @@
 		border: 1px solid var(--color-primary);
 		background: var(--color-primary);
 		color: var(--color-text-on-primary);
+	}
+	@media (max-width: 640px) {
+		.card {
+			padding: 1rem;
+		}
+		.select-inp {
+			font-size: 16px;
+		}
+		.actions {
+			flex-direction: column;
+		}
+		.btn-sec,
+		.btn-pri {
+			width: 100%;
+		}
 	}
 </style>

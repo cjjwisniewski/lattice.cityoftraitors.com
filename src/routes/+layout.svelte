@@ -112,7 +112,7 @@
 	});
 </script>
 
-<div class="app-shell">
+<div class="app-shell" class:has-chrome={showChrome}>
 	{#if showChrome && bannerData && !($demoModeStore && !$isAuthenticatedStore)}
 		<Banner {bannerData} />
 	{/if}
@@ -180,5 +180,16 @@
 	.toast.error {
 		border-color: var(--color-error-border);
 		color: var(--color-error);
+	}
+	@media (max-width: 768px) {
+		.app-shell.has-chrome {
+			padding-bottom: calc(60px + env(safe-area-inset-bottom));
+		}
+		.toast-stack {
+			bottom: calc(68px + env(safe-area-inset-bottom));
+			left: 0.75rem;
+			right: 0.75rem;
+			max-width: none;
+		}
 	}
 </style>

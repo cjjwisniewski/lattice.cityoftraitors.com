@@ -595,5 +595,22 @@
 		.row-split {
 			grid-template-columns: 1fr;
 		}
+		.select-input,
+		.text-input,
+		.textarea-input {
+			font-size: 16px;
+		}
+		.select-input,
+		.text-input {
+			min-height: 40px;
+		}
+		.form-actions {
+			flex-direction: column-reverse;
+		}
+		.btn-primary,
+		.btn-secondary {
+			width: 100%;
+			height: 44px;
+		}
 	}
 </style>

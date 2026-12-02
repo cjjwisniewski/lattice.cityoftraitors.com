@@ -888,6 +888,11 @@
 		gap: 0.35rem;
 		border-bottom: 1px solid var(--color-border);
 		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.admin-tabs::-webkit-scrollbar {
+		display: none;
 	}
 
 	.tab-btn {
@@ -920,7 +925,7 @@
 
 	.tab-badge {
 		padding: 0.1rem 0.45rem;
-		border-radius: var(--radius-full);
+		border-radius: var(--radius-xs);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		font-size: 0.72rem;
@@ -1377,6 +1382,28 @@
 	@media (max-width: 768px) {
 		.me-row {
 			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.page-wide {
+			padding: 1rem 0.85rem;
+		}
+		.tab-btn {
+			padding: 0.6rem 0.75rem;
+			font-size: 0.84rem;
+		}
+		.search-wrap {
+			flex: 1 1 100%;
+		}
+		.search-wrap input {
+			width: 100%;
+			font-size: 16px;
+		}
+		.me-inp,
+		.filter-bar select,
+		td select {
+			font-size: 16px;
 		}
 	}
 </style>

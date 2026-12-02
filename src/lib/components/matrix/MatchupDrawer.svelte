@@ -462,4 +462,35 @@
 		font-size: 0.82rem;
 		color: var(--color-text-muted);
 	}
+	@media (max-width: 640px) {
+		.drawer {
+			width: 100vw;
+			border-left: none;
+		}
+		.drawer-body {
+			padding: 0.85rem;
+			padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+		}
+		.summary-grid {
+			gap: 0.4rem;
+		}
+		.sum-box {
+			padding: 0.45rem 0.5rem;
+		}
+		.sum-val {
+			font-size: 0.8rem;
+		}
+		.split-row {
+			grid-template-columns: 78px 1fr 84px;
+			gap: 0.4rem;
+			font-size: 0.74rem;
+		}
+		.close-btn,
+		.log-pairing-btn {
+			height: 36px;
+		}
+		.close-btn {
+			width: 36px;
+		}
+	}
 </style>

@@ -23,10 +23,12 @@
 		defaultFormat = $userStore.default_format === 'legacy' ? 'legacy' : 'premodern';
 	}
 
-	$: avatarInitial = ($userStore?.display_name || 'P').charAt(0).toUpperCase();
-	$: formattedUserId = $userStore?.user_id
-		? $userStore.user_id.replace(/(.{4})/g, '$1 ').trim()
-		: '';
+	$: avatarInitial = ($userStore?.display_name || $userStore?.username || 'P')
+		.charAt(0)
+		.toUpperCase();
+	$: numericUserId = ($userStore?.user_id || '').replace(/^discord_/, '');
+	$: userIdChunks = numericUserId.match(/.{1,4}/g) || [];
+	$: handleUsername = $userStore?.username || '';
 
 	async function savePreferences(): Promise<void> {
 		saving = true;
@@ -45,9 +47,10 @@
 	}
 
 	async function copyDiscordId(): Promise<void> {
-		if (!$userStore?.user_id) return;
+		const idToCopy = numericUserId || $userStore?.user_id;
+		if (!idToCopy) return;
 		try {
-			await navigator.clipboard.writeText($userStore.user_id);
+			await navigator.clipboard.writeText(idToCopy);
 			copiedUserId = true;
 			pushToast('Discord User ID copied', 'success');
 			setTimeout(() => (copiedUserId = false), 2000);
@@ -89,8 +92,8 @@
 				</div>
 
 				<div class="profile-info">
-					<h1>{$userStore.display_name}</h1>
-					<div class="profile-meta">
+					<div class="username-wrapper">
+						<h1>{$userStore.display_name}</h1>
 						<span class="role-badge" class:admin={$userStore.is_admin}>
 							<i
 								class={`fa-solid ${$userStore.is_admin ? 'fa-shield-halved' : 'fa-user'}`}
@@ -99,6 +102,9 @@
 							{$userStore.is_admin ? 'Administrator' : 'Pilot'}
 						</span>
 					</div>
+					{#if handleUsername}
+						<span class="handle-text">@{handleUsername}</span>
+					{/if}
 				</div>
 			</div>
 
@@ -144,7 +150,7 @@
 				class:active={activeTab === 'account'}
 				on:click={() => (activeTab = 'account')}
 			>
-				<i class="fa-solid fa-user" aria-hidden="true"></i>
+				<i class="fa-solid fa-id-card" aria-hidden="true"></i>
 				Account
 			</button>
 		</div>
@@ -164,27 +170,37 @@
 						</div>
 					</div>
 
-					<div class="form-grid">
-						<div class="field">
-							<span>Display Name</span>
-							<div class="readonly-val">{$userStore.display_name}</div>
-						</div>
-
-						<label class="field">
-							<span>Default Format</span>
-							<select bind:value={defaultFormat}>
+					<div class="settings-list">
+						<div class="setting-item">
+							<div class="setting-item-left">
+								<div class="setting-icon-pill">
+									<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+								</div>
+								<div class="setting-info">
+									<label class="setting-title" for="default-format-select">Default Format</label>
+									<span class="setting-desc">
+										Format loaded automatically across your matrix, events, and decklist tools.
+									</span>
+								</div>
+							</div>
+							<select id="default-format-select" class="pref-select" bind:value={defaultFormat}>
 								<option value="premodern">Premodern</option>
 								<option value="legacy">Legacy</option>
 							</select>
-						</label>
-					</div>
-
-					<div class="setting-item">
-						<div class="setting-info">
-							<span class="setting-title">Appearance</span>
-							<span class="setting-desc">Choose Light, Dark, or System color theme.</span>
 						</div>
-						<ThemeToggle />
+
+						<div class="setting-item">
+							<div class="setting-item-left">
+								<div class="setting-icon-pill">
+									<i class="fa-solid fa-palette" aria-hidden="true"></i>
+								</div>
+								<div class="setting-info">
+									<span class="setting-title">Appearance</span>
+									<span class="setting-desc">Choose Light, Dark, or System color theme.</span>
+								</div>
+							</div>
+							<ThemeToggle />
+						</div>
 					</div>
 
 					<div class="save-row">
@@ -213,43 +229,77 @@
 						</div>
 					</div>
 
-					<div class="info-rows">
-						<div class="info-row">
-							<span class="info-label">Discord User ID</span>
-							<div class="id-pill-wrap">
-								<code class="id-pill mono">{formattedUserId}</code>
+					<div class="info-grid">
+						<div class="info-card">
+							<span class="info-label">Username</span>
+							<span class="info-value">{handleUsername || $userStore.display_name}</span>
+						</div>
+
+						<div class="info-card">
+							<span class="info-label">Display Name</span>
+							<span class="info-value">{$userStore.display_name}</span>
+						</div>
+
+						<div class="info-card">
+							<span class="info-label">Account Role</span>
+							<div class="info-value">
+								<span class="role-badge" class:admin={$userStore.is_admin}>
+									<i
+										class={`fa-solid ${$userStore.is_admin ? 'fa-shield-halved' : 'fa-user'}`}
+										aria-hidden="true"
+									></i>
+									{$userStore.is_admin ? 'Administrator' : 'Pilot'}
+								</span>
+							</div>
+						</div>
+
+						<div class="info-card">
+							<span class="info-label">Default Format</span>
+							<span class="info-value">{formatLabel($userStore.default_format)}</span>
+						</div>
+
+						<div class="info-card id-card">
+							<div class="id-header">
+								<span class="info-label">User ID</span>
 								<button
 									type="button"
-									class="copy-btn"
+									class="copy-id-btn"
 									on:click={copyDiscordId}
 									aria-label="Copy Discord User ID"
 									title="Copy Discord User ID"
 								>
 									<i class={`fa-solid ${copiedUserId ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"
 									></i>
+									<span>{copiedUserId ? 'Copied' : 'Copy'}</span>
 								</button>
 							</div>
-						</div>
-
-						<div class="info-row">
-							<span class="info-label">Default Format</span>
-							<span class="info-value">{formatLabel($userStore.default_format)}</span>
-						</div>
-
-						<div class="info-row">
-							<span class="info-label">Account Role</span>
-							<span class="info-value">
-								{$userStore.is_admin ? 'Administrator' : 'Pilot'}
-							</span>
+							<div class="user-id-pill mono">
+								{#if userIdChunks.length > 0}
+									{#each userIdChunks as chunk}
+										<span class="id-chunk">{chunk}</span>
+									{/each}
+								{:else}
+									<span>{$userStore.user_id}</span>
+								{/if}
+							</div>
 						</div>
 					</div>
 				</section>
 
 				<section class="surface-card settings-card danger-zone">
-					<div class="setting-item no-border">
+					<div class="section-title-row">
+						<div class="section-title-icon danger">
+							<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+						</div>
+						<div class="card-head">
+							<h2>Session</h2>
+							<p class="card-sub">Manage your active browser authentication session.</p>
+						</div>
+					</div>
+					<div class="session-row">
 						<div class="setting-info">
-							<span class="setting-title">Session</span>
-							<span class="setting-desc">Sign out of your current Lattice session.</span>
+							<span class="setting-title">Sign Out</span>
+							<span class="setting-desc">End your current Lattice session on this device.</span>
 						</div>
 						<button type="button" class="btn-danger" on:click={handleLogout}>
 							<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
@@ -335,7 +385,9 @@
 
 	.profile-avatar {
 		object-fit: cover;
-		border: 2px solid var(--color-primary);
+		border: 2px solid var(--color-border);
+		box-shadow: var(--shadow-sm);
+		background-color: var(--color-bg-secondary);
 	}
 
 	.avatar-placeholder {
@@ -362,19 +414,29 @@
 	.profile-info {
 		display: flex;
 		flex-direction: column;
-		gap: 0.45rem;
+		gap: 0.35rem;
+		min-width: 0;
+	}
+
+	.username-wrapper {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		flex-wrap: wrap;
 	}
 
 	.profile-info h1 {
 		margin: 0;
-		font-size: 1.4rem;
+		font-size: 1.5rem;
+		font-weight: 700;
+		letter-spacing: -0.025em;
 	}
 
-	.profile-meta {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		flex-wrap: wrap;
+	.handle-text {
+		font-family: var(--font-mono);
+		font-size: 0.84rem;
+		font-weight: 500;
+		color: var(--color-text-secondary);
 	}
 
 	.role-badge {
@@ -422,7 +484,7 @@
 	.section-title-icon {
 		width: 32px;
 		height: 32px;
-		border-radius: 8px;
+		border-radius: var(--radius-sm);
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 		display: flex;
@@ -432,11 +494,21 @@
 		flex-shrink: 0;
 	}
 
+	.section-title-icon.danger {
+		background: var(--color-error-bg);
+		color: var(--color-error);
+	}
+
 	.account-tabs {
 		display: flex;
 		gap: 0.35rem;
 		border-bottom: 1px solid var(--color-border);
 		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.account-tabs::-webkit-scrollbar {
+		display: none;
 	}
 
 	.tab-btn {
@@ -468,8 +540,13 @@
 	}
 
 	.tab-badge {
-		padding: 0.1rem 0.45rem;
-		border-radius: var(--radius-full);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 20px;
+		height: 19px;
+		padding: 0 0.45rem;
+		border-radius: var(--radius-xs);
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 		font-size: 0.72rem;
@@ -483,7 +560,7 @@
 	}
 
 	.settings-card {
-		padding: 1.25rem;
+		padding: 1.35rem;
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
@@ -500,60 +577,63 @@
 		color: var(--color-text-secondary);
 	}
 
-	.form-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-		gap: 0.85rem;
-	}
-
-	.field {
+	.settings-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
-	}
-
-	.field span {
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--color-text-secondary);
-	}
-
-	.field select {
-		height: 38px;
-		padding: 0 0.7rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.88rem;
-	}
-
-	.readonly-val {
-		height: 38px;
-		padding: 0 0.7rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-secondary);
-		font-size: 0.88rem;
-		display: flex;
-		align-items: center;
+		gap: 0.85rem;
 	}
 
 	.setting-item {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		flex-wrap: wrap;
-		padding: 0.85rem 0;
-		border-top: 1px solid var(--color-border-light);
-		border-bottom: 1px solid var(--color-border-light);
+		gap: 1.25rem;
+		padding: 1rem;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		transition:
+			border-color var(--transition-fast),
+			background-color var(--transition-fast);
 	}
 
-	.setting-item.no-border {
-		padding: 0;
-		border: none;
+	.setting-item:hover {
+		border-color: var(--color-border-hover);
+	}
+
+	.setting-item-left {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.9rem;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.setting-icon-pill {
+		width: 36px;
+		height: 36px;
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-hover);
+		border: 1px solid var(--color-border);
+		color: var(--color-primary);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.92rem;
+		flex-shrink: 0;
+		margin-top: 2px;
+	}
+
+	.pref-select {
+		height: 38px;
+		min-width: 150px;
+		padding: 0 0.7rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-elevated);
+		color: var(--color-text-primary);
+		font-size: 0.88rem;
+		font-weight: 500;
 	}
 
 	.setting-info {
@@ -563,13 +643,15 @@
 	}
 
 	.setting-title {
-		font-size: 0.92rem;
+		font-size: 0.94rem;
 		font-weight: 600;
+		color: var(--color-text-primary);
 	}
 
 	.setting-desc {
-		font-size: 0.82rem;
+		font-size: 0.83rem;
 		color: var(--color-text-secondary);
+		line-height: 1.45;
 	}
 
 	.save-row {
@@ -577,67 +659,95 @@
 		justify-content: flex-end;
 	}
 
-	.info-rows {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+	.info-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: 0.85rem;
 	}
 
-	.info-row {
+	.info-card {
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		padding: 0.85rem 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.info-card.id-card {
+		grid-column: 1 / -1;
+	}
+
+	.id-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.info-label {
+		color: var(--color-text-secondary);
+		font-size: 0.74rem;
+		text-transform: uppercase;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+	}
+
+	.info-value {
+		color: var(--color-text-primary);
+		font-weight: 600;
+		font-size: 0.95rem;
+		word-break: break-word;
+	}
+
+	.user-id-pill {
+		display: inline-flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.4rem 0.5rem;
+		background: var(--color-bg-hover);
+		border: 1px solid var(--color-border);
+		padding: 0.35rem 0.75rem;
+		border-radius: var(--radius-sm);
+		font-size: 0.88rem;
+		font-weight: 600;
+		color: var(--color-text-primary);
+		width: fit-content;
+		max-width: 100%;
+		letter-spacing: 0.02em;
+	}
+
+	.id-chunk {
+		letter-spacing: 0.05em;
+	}
+
+	.copy-id-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		background: transparent;
+		border: 1px solid var(--color-border);
+		color: var(--color-text-secondary);
+		font-size: 0.75rem;
+		font-weight: 600;
+		padding: 0.2rem 0.55rem;
+		border-radius: var(--radius-xs);
+		cursor: pointer;
+	}
+
+	.copy-id-btn:hover {
+		color: var(--color-primary);
+		border-color: var(--color-primary);
+		background: var(--color-primary-alpha);
+	}
+
+	.session-row {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
 		flex-wrap: wrap;
-		padding-bottom: 0.65rem;
-		border-bottom: 1px solid var(--color-border-light);
-	}
-
-	.info-row:last-child {
-		padding-bottom: 0;
-		border-bottom: none;
-	}
-
-	.info-label {
-		font-size: 0.86rem;
-		color: var(--color-text-secondary);
-	}
-
-	.info-value {
-		font-size: 0.9rem;
-		font-weight: 600;
-	}
-
-	.id-pill-wrap {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-	}
-
-	.id-pill {
-		padding: 0.3rem 0.6rem;
-		border-radius: var(--radius-xs);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		font-size: 0.82rem;
-	}
-
-	.copy-btn {
-		height: 30px;
-		width: 30px;
-		border-radius: var(--radius-xs);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-secondary);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		cursor: pointer;
-	}
-
-	.copy-btn:hover {
-		background: var(--color-bg-hover);
-		color: var(--color-text-primary);
 	}
 
 	.btn-pri {
@@ -651,6 +761,7 @@
 		font-weight: 600;
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.4rem;
 		text-decoration: none;
 		cursor: pointer;
@@ -663,6 +774,7 @@
 	.btn-danger {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.45rem;
 		height: 36px;
 		padding: 0 0.95rem;
@@ -676,6 +788,58 @@
 	}
 
 	.btn-danger:hover {
-		filter: brightness(1.08);
+		filter: brightness(1.06);
+	}
+
+	@media (max-width: 640px) {
+		.account-page {
+			padding: 1rem 0.85rem;
+			gap: 1rem;
+		}
+
+		.profile-card {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.9rem;
+			padding: 1.05rem;
+		}
+
+		.avatar-wrap,
+		.profile-avatar,
+		.avatar-placeholder {
+			width: 56px;
+			height: 56px;
+			font-size: 1.35rem;
+		}
+
+		.profile-info h1 {
+			font-size: 1.25rem;
+		}
+
+		.tab-btn {
+			padding: 0.6rem 0.75rem;
+			font-size: 0.84rem;
+		}
+
+		.settings-card {
+			padding: 1rem;
+		}
+
+		.setting-item {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.75rem;
+			padding: 0.85rem;
+		}
+
+		.pref-select {
+			width: 100%;
+			font-size: 16px;
+		}
+
+		.save-row .btn-pri,
+		.session-row .btn-danger {
+			width: 100%;
+		}
 	}
 </style>
