@@ -122,7 +122,7 @@
 	.cov-track {
 		height: 3px;
 		background: var(--color-bg-secondary);
-		border-radius: 2px;
+		border-radius: var(--radius-xs);
 		margin: 0.35rem 0 0.25rem;
 		overflow: hidden;
 	}

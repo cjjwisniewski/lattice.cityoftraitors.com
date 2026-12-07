@@ -151,7 +151,7 @@
 		max-width: 140px;
 		height: 6px;
 		background: var(--color-bg-secondary);
-		border-radius: 3px;
+		border-radius: var(--radius-xs);
 		overflow: hidden;
 	}
 	.share-fill {

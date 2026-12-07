@@ -225,7 +225,7 @@
 
 	.contact-icon {
 		font-size: 1.45rem;
-		color: #5865f2;
+		color: var(--color-discord);
 		display: flex;
 		align-items: center;
 		justify-content: center;

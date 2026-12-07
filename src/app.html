@@ -3,10 +3,61 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#0b0f17" />
+		<meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png" />
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<title>Lattice | MTG Matchup Tracker</title>
+		<link rel="canonical" href="https://lattice.cityoftraitors.com/" />
+		<meta
+			name="description"
+			content="Lattice - Premodern and Legacy Magic: The Gathering matchup matrix, tournament log, and decklist telemetry."
+		/>
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Lattice" />
+		<meta property="og:title" content="Lattice - MTG Matchup Matrix &amp; Tournament Tracker" />
+		<meta
+			property="og:description"
+			content="Premodern and Legacy Magic: The Gathering matchup matrix, tournament log, and decklist telemetry."
+		/>
+		<meta property="og:url" content="https://lattice.cityoftraitors.com/" />
+		<meta property="og:image" content="https://lattice.cityoftraitors.com/og-card.png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Lattice - MTG Matchup Matrix &amp; Tournament Tracker" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="Lattice - MTG Matchup Matrix &amp; Tournament Tracker" />
+		<meta
+			name="twitter:description"
+			content="Premodern and Legacy Magic: The Gathering matchup matrix, tournament log, and decklist telemetry."
+		/>
+		<meta name="twitter:image" content="https://lattice.cityoftraitors.com/og-card.png" />
+		<meta name="twitter:image:alt" content="Lattice - MTG Matchup Matrix &amp; Tournament Tracker" />
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@graph": [
+					{
+						"@type": "WebSite",
+						"@id": "https://lattice.cityoftraitors.com/#website",
+						"url": "https://lattice.cityoftraitors.com/",
+						"name": "Lattice",
+						"description": "Premodern and Legacy Magic: The Gathering matchup matrix, tournament log, and decklist telemetry."
+					},
+					{
+						"@type": "SoftwareApplication",
+						"@id": "https://lattice.cityoftraitors.com/#app",
+						"name": "Lattice",
+						"url": "https://lattice.cityoftraitors.com/",
+						"applicationCategory": "UtilitiesApplication",
+						"operatingSystem": "Web",
+						"image": "https://lattice.cityoftraitors.com/og-card.png",
+						"description": "Premodern and Legacy Magic: The Gathering matchup matrix, tournament log, and decklist telemetry."
+					}
+				]
+			}
+		</script>
 		%sveltekit.head%
 		<script src="/theme-init.js"></script>
 	</head>

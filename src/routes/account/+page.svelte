@@ -88,7 +88,6 @@
 					{:else}
 						<div class="avatar-placeholder">{avatarInitial}</div>
 					{/if}
-					<span class="status-dot" title="Connected"></span>
 				</div>
 
 				<div class="profile-info">
@@ -345,7 +344,7 @@
 	.avatar-placeholder {
 		width: 72px;
 		height: 72px;
-		border-radius: 50%;
+		border-radius: var(--radius-sm);
 	}
 
 	.profile-avatar {
@@ -363,17 +362,6 @@
 		justify-content: center;
 		font-size: 1.75rem;
 		font-weight: 700;
-	}
-
-	.status-dot {
-		position: absolute;
-		right: 2px;
-		bottom: 2px;
-		width: 14px;
-		height: 14px;
-		border-radius: 50%;
-		background: var(--color-success);
-		border: 2px solid var(--color-bg-elevated);
 	}
 
 	.profile-info {

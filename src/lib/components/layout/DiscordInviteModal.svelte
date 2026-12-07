@@ -142,8 +142,8 @@
 		width: 36px;
 		height: 36px;
 		border-radius: var(--radius-sm);
-		background: #5865f2;
-		color: #ffffff;
+		background: var(--color-discord);
+		color: var(--color-text-on-discord);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -251,8 +251,8 @@
 		border-radius: var(--radius-sm);
 		font-weight: 600;
 		font-size: 0.85rem;
-		background: #5865f2;
-		color: #ffffff;
+		background: var(--color-discord);
+		color: var(--color-text-on-discord);
 		text-decoration: none;
 		transition:
 			background-color var(--transition-fast),
@@ -260,7 +260,7 @@
 	}
 
 	.btn-discord:hover {
-		background: #4752c4;
+		background: var(--color-discord-hover);
 		text-decoration: none;
 		transform: translateY(-1px);
 	}

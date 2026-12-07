@@ -53,6 +53,9 @@
 	--color-error: #c92a2a;
 	--color-error-bg: rgba(201, 42, 42, 0.09);
 	--color-error-border: rgba(201, 42, 42, 0.32);
+	--color-discord: #5865f2;
+	--color-discord-hover: #4752c4;
+	--color-text-on-discord: #ffffff;
 
 	/* Diverging Win-Rate Heatmap */
 	--heat-pos-strong-bg: rgba(16, 138, 76, 0.24);
@@ -208,7 +211,7 @@ body {
 
 ::-webkit-scrollbar-thumb {
 	background: var(--color-border-hover);
-	border-radius: 4px;
+	border-radius: var(--radius-xs);
 }
 
 ::-webkit-scrollbar-thumb:hover {

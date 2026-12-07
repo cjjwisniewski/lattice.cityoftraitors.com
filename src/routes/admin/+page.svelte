@@ -395,7 +395,7 @@
 				<i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
 				Banner
 				{#if bannerEnabled}
-					<span class="tab-dot" title="Active banner"></span>
+					<span class="tab-badge ok">ON</span>
 				{/if}
 			</button>
 		</div>
@@ -958,11 +958,10 @@
 		color: var(--color-warning);
 	}
 
-	.tab-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: var(--color-success);
+	.tab-badge.ok {
+		background: var(--color-success-bg);
+		border-color: var(--color-success-border);
+		color: var(--color-success);
 	}
 
 	.tab-panel {
@@ -1115,7 +1114,7 @@
 	.row-avatar-fallback {
 		width: 30px;
 		height: 30px;
-		border-radius: 50%;
+		border-radius: var(--radius-xs);
 		flex-shrink: 0;
 	}
 

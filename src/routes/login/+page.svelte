@@ -126,20 +126,20 @@
 		gap: 0.65rem;
 		height: 42px;
 		padding: 0 1.4rem;
-		background-color: #5865f2;
-		color: #ffffff;
+		background-color: var(--color-discord);
+		color: var(--color-text-on-discord);
 		text-decoration: none;
 		border-radius: var(--radius-sm);
 		font-weight: 600;
 		font-size: 0.92rem;
 		transition: background-color var(--transition-fast);
 		width: 100%;
-		border: 1px solid #4752c4;
+		border: 1px solid var(--color-discord-hover);
 		cursor: pointer;
 	}
 
 	.login-button:hover {
-		background-color: #4752c4;
+		background-color: var(--color-discord-hover);
 		text-decoration: none;
 	}
 
