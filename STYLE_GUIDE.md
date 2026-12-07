@@ -1,14 +1,14 @@
 # Lattice Frontend UI Style Guide ("Mycosynth Lattice" Design Language)
 
-This guide defines the visual system, CSS design tokens, brand mark, heatmap semantics, layout patterns, and Svelte component conventions for [`lattice.cityoftraitors.com`](file:///home/cwisniewski/lattice) — the competitive Magic: The Gathering matchup telemetry and card-level performance indicator under the `cityoftraitors.com` umbrella.
+This guide defines the visual system, CSS design tokens, brand mark, heatmap semantics, layout patterns, and Svelte component conventions for [`lattice.cityoftraitors.com`](file:///home/cwisniewski/lattice) — the Premodern and Legacy Magic: The Gathering matchup matrix, match log, and 75-card decklist tracker under the `cityoftraitors.com` umbrella.
 
-Lattice shares its foundational neutral surfaces, typography, machined geometry, and diamond lattice backdrop with [`seeker.cityoftraitors.com/STYLE_GUIDE.md`](file:///home/cwisniewski/seeker/seeker.cityoftraitors.com/STYLE_GUIDE.md), establishing a cohesive two-tool family (**Seeker** × **Lattice**) with distinct primary accents and telemetry-specific visual grammar.
+Lattice shares its foundational neutral surfaces, typography, machined geometry, and diamond lattice backdrop with [`seeker.cityoftraitors.com/STYLE_GUIDE.md`](file:///home/cwisniewski/seeker/seeker.cityoftraitors.com/STYLE_GUIDE.md), establishing a cohesive suite (**City of Traitors** / **Seeker** / **Lattice**) with distinct primary accents and matchup-specific visual grammar.
 
 ---
 
 ## 1. Visual Identity & Core Principles
 
-- **Inspiration**: *Mycosynth Lattice* — an interconnected architectural framework rendered as a calm, high-density competitive testing ledger. Built for fast scanning between tournament rounds and clear statistical signal without visual glare.
+- **Inspiration**: *Mycosynth Lattice* — an interconnected architectural framework rendered as a calm, high-density competitive testing instrument. Built for fast scanning between tournament rounds and clear statistical signal without visual glare.
 - **Shared Family DNA with Seeker**:
   | Dimension | Seeker (*Tezzeret the Seeker*) | Lattice (*Mycosynth Lattice*) |
   | :--- | :--- | :--- |
@@ -23,8 +23,10 @@ Lattice shares its foundational neutral surfaces, typography, machined geometry,
   - **No** `background-clip: text` gradient headings.
   - **No** cargo-cult `backdrop-filter: blur(...)` glassmorphism over flat backgrounds. Every card, table plate, drawer, and navbar uses solid `1px`-bordered elevated surfaces.
   - **No** `999px` / `9999px` pill soup on nav links, search inputs, or data cells; use crisp machined corners (`4px`–`8px`).
-  - **No** rainbow feature-grid tiles, pulsing live dots, or neon-saturated heatmap blocks.
+  - **No** rainbow feature-grid tiles, pulsing live dots, decorative left/top accent stripes on static containers, or neon-saturated heatmap blocks. (Reserve `border-top: 2px solid var(--color-primary)` exclusively for the sticky site header in `Navbar.svelte` for suite header parity.)
   - **No** pretentious marketing eyebrows or AI-sounding taglines. Keep headings plain, direct, and grounded in competitive MTG terminology (`Matchup Matrix`, `Log Match`, `Decklists`, `Metagame`, `Package Delta`, `Field-Weighted Win %`).
+  - **Hero & Documentation Patterns**: Keep the logged-out landing page (`/`) centered on an interactive sample matchup matrix with diagnostic readout and actions integrated directly into the table-frame footer. Format `/about` metrics and architecture docs as two-column monospace specification/glossary lists (`240px 1fr`) with zero decorative icons beside headings.
+  - **Shared Suite Footer Colophon**: `Footer.svelte` renders the monochrome 3-mark suite strip (`City of Traitors / Seeker / Lattice`) using the shared inline SVGs, with `Lattice` highlighted via `.suite-item.current`.
 - **Theme Switching**: Driven by `document.documentElement.setAttribute('data-theme', 'light' | 'dark')`, initialized pre-paint in `static/theme-init.js` and respecting OS `prefers-color-scheme` by default. **Never** hardcode dark-only or light-only surface or ink values where a token exists.
 
 ---
@@ -73,8 +75,8 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 
 - **Favicon (`static/favicon.svg`)**: Same geometry on a `#0b0f17` rounded-square plate (`rx="18"`) with `#2bb8ac` monochrome mark so it reads crisply on both light and dark browser tab chrome.
 - **PWA Maskable Icons (`192×192`, `512×512`)**: `#0b0f17` canvas with faint teal diamond lattice and the `#2bb8ac` Matrix Diamond centered within the inner `68%` safe zone.
-- **UI Icon Library**: Self-hosted `@fortawesome/fontawesome-free` (`fa-solid`, `fa-regular`, `fa-brands`). Standard navigation icon bindings:
-  - Matrix: `fa-table-cells` · Log Match: `fa-plus` · Decklists: `fa-layer-group` · Metagame: `fa-chart-bar` · Account/MCP: `fa-key` / `fa-sliders` · Admin: `fa-shield-halved` · Offline/Outbox: `fa-cloud-arrow-up` / `fa-wifi`.
+- **UI Iconography (`src/lib/components/brand/Icon.svelte`)**: Zero-dependency, self-hosted geometric SVG icon component (`viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="1.65"`, `stroke-linecap="round"`, `stroke-linejoin="round"`, plus a monochrome `fill="currentColor"` path for `discord` and a `spin` prop that respects `prefers-reduced-motion`). Font Awesome is not imported in the production bundle. Standard navigation icon bindings:
+  - Matrix: `table-cells` · Events: `trophy` · Log Match: `plus` · Decklists: `layer-group` · Metagame: `chart-bar` · Account/MCP: `key` / `sliders` / `plug` · Admin: `shield-halved` · Offline/Outbox: `cloud-arrow-up` / `wifi`.
 
 ---
 
@@ -90,7 +92,7 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 | `--color-bg-hover` | `#e4eaf3` | `#1f2a3d` | Hover states on rows, menu items, ghost buttons |
 | `--color-text-primary` | `#111622` | `#e8edf5` | Headings, archetype names, primary numbers |
 | `--color-text-secondary` | `#475266` | `#9aa7bc` | Subtitles, metadata, nav links, even-matchup numbers |
-| `--color-text-muted` | `#647085` | `#72829c` | Placeholders, sample counts (`n=4`), empty dashes (`—`) |
+| `--color-text-muted` | `#647085` | `#8494ad` | Placeholders, sample counts (`n=4`), empty dashes (`—`) |
 | `--color-primary` | `#0f766e` | `#2bb8ac` | **Mycosynth Teal** — primary actions, active nav, logo, focus rings |
 | `--color-primary-dark` | `#0c5e58` | `#229c91` | Primary button hover states |
 | `--color-primary-alpha` | `rgba(15, 118, 110, 0.11)` | `rgba(43, 184, 172, 0.15)` | Active nav tabs, selected filter toggles, focus halos |
@@ -225,7 +227,7 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 
 	--color-text-primary: #e8edf5;
 	--color-text-secondary: #9aa7bc;
-	--color-text-muted: #72829c;
+	--color-text-muted: #8494ad;
 	--color-text-on-primary: #071615;
 
 	--color-border: #253044;
@@ -284,7 +286,7 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 - **UI & Prose**: `IBM Plex Sans` (`400`, `500`, `600`, `700`) bundled via `@fontsource/ibm-plex-sans`, referenced via `var(--font-family)`.
 - **Numeric Telemetry, Records & Tokens**: `IBM Plex Mono` (`400`, `500`, `600`) bundled via `@fontsource/ibm-plex-mono`, referenced via `var(--font-mono)`.
 - **Mandatory `tabular-nums`**: Apply `font-variant-numeric: tabular-nums` on every win percentage (`61.4%`), `W-L-D` record (`14-8-1`), `P_field`, `Field Coverage %`, `Meta Share %`, delta (`+8.4%`, `-12.0%`), card count (`4x`), and timestamp so vertical columns align cleanly.
-- **Never** set `* { font-family: ... }` — it clobbers `<code>`, `<pre>`, `.mono`, and Font Awesome glyphs.
+- **Never** set `* { font-family: ... }` — it clobbers `<code>`, `<pre>`, and `.mono`.
 - **Type Scale**:
   - Page Title (`h1`): `1.35rem` (`21.6px`), `700`, `-0.02em` tracking.
   - Section Heading (`h2`): `1.0rem` (`16px`), `600`.
@@ -305,6 +307,7 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
   - `var(--radius-xs)` (`4px`): Macro-archetype tags, version stamps (`v1.4`), nemesis/package chips, score micro-badges, format pills (`PREM`, `LE`).
   - `var(--radius-sm)` (`6px`): Buttons, inputs, selects, nav links, `34px` toolbar controls, segmented switches, matrix inner focus frames.
   - `var(--radius-md)` (`8px`): Elevated KPI cards, matrix container, decklist plates, mobile archetype cards, modals.
+- **Global Button Primitives (`theme.css`)**: All primary, secondary, and destructive buttons inherit from the global `.btn-pri`, `.btn-sec`, and `.btn-danger` classes in `src/lib/styles/theme.css` (`height: 36px`), with `.btn-sm` (`34px`), `.sm` (`30px`), and `.full` (`width: 100%`) modifiers. Do not re-declare `.btn-pri` / `.btn-sec` / `.btn-danger` in component `<style>` blocks.
 - **Toolbar Baseline Alignment**: All desktop controls inside `.workspace-toolbar` (segmented mode switcher, macro filters, timeframe select, smoothing toggle, export button) share a uniform `height: 34px`.
 - **Sticky Column Opacity Rule**:
   - On desktop (`>= 769px`), the left `Pilot Archetype` summary column is `position: sticky; left: 0; z-index: 5;`.
@@ -372,7 +375,7 @@ Tournament venues frequently have spotty Wi-Fi. Keep offline state calm, visible
   - Visible `:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }` across all interactive controls, including keyboard-navigable matrix cells (`role="gridcell"`, `tabindex="0"`, Enter/Space opens drawer, Escape closes drawer/modal).
   - Respect `@media (prefers-reduced-motion: reduce)` globally.
 - **GDPR & Security Rules**:
-  - Self-host all fonts (`@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`) and icons (`@fortawesome/fontawesome-free`) — zero external font/icon CDNs.
+  - Self-host all fonts (`@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`) and inline geometric SVG icons (`Icon.svelte`) — zero external font/icon CDNs.
   - Never render untrusted match notes, decklist text, or MTGTop8 scraped strings via raw `{@html ...}`.
   - Always sanitize external links (e.g., MTGTop8 source deck URLs) with `sanitizeExternalUrl()` and `rel="noopener noreferrer"`.
   - Never send or accept `user_id` from client requests or MCP tool payloads; rely solely on authenticated session / SHA-256 `lat_live_...` token identity.

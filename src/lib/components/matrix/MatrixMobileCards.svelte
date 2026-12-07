@@ -48,8 +48,9 @@
 				<div>
 					<h3 class="arch-title">{row.canonical_name}</h3>
 					<div class="arch-meta mono">
-						P<sub>field</sub> {formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary.record
-							.losses} · {row.summary.field_coverage_pct.toFixed(0)}% cov
+						P<sub>field</sub>
+						{formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary.record.losses} ·
+						{row.summary.field_coverage_pct.toFixed(0)}% cov
 					</div>
 				</div>
 				{#if row.active_version_label}

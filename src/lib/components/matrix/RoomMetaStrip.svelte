@@ -40,7 +40,6 @@
 	.room-meta-strip {
 		padding: 0.75rem 0.95rem;
 		margin-bottom: 0.85rem;
-		border-left: 3px solid var(--color-etherium);
 		display: flex;
 		flex-direction: column;
 		gap: 0.55rem;

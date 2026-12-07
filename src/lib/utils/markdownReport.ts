@@ -18,7 +18,7 @@ export function generateTournamentMarkdownReport(
 	const summary = row ? row.summary : matrix.kpis;
 
 	const lines: string[] = [
-		`## Lattice Telemetry Report — ${titleDeck}${versionSuffix} [${formatTitle}]`,
+		`## Lattice Matchup Report — ${titleDeck}${versionSuffix} [${formatTitle}]`,
 		`*Window: ${windowLabel} · Smoothing: ${matrix.smoothed ? 'Bayesian k=4' : 'Raw'}*`,
 		'',
 		'| Metric | Value | Notes |',

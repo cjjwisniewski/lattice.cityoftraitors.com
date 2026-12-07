@@ -3,6 +3,7 @@
 	import AccountIdentityTab from '$lib/components/account/AccountIdentityTab.svelte';
 	import AccountPreferencesTab from '$lib/components/account/AccountPreferencesTab.svelte';
 	import McpTokenManager from '$lib/components/account/McpTokenManager.svelte';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { formatStore, pushToast } from '$lib/stores/app';
 	import {
 		authCheckedStore,
@@ -95,10 +96,7 @@
 					<div class="username-wrapper">
 						<h1>{$userStore.display_name}</h1>
 						<span class="role-badge" class:admin={$userStore.is_admin}>
-							<i
-								class={`fa-solid ${$userStore.is_admin ? 'fa-shield-halved' : 'fa-user'}`}
-								aria-hidden="true"
-							></i>
+							<Icon name={$userStore.is_admin ? 'shield-halved' : 'user'} />
 							{$userStore.is_admin ? 'Administrator' : 'Pilot'}
 						</span>
 					</div>
@@ -110,7 +108,7 @@
 
 			<div class="profile-right">
 				<span class="discord-status-badge">
-					<i class="fa-brands fa-discord" aria-hidden="true"></i>
+					<Icon name="discord" />
 					Discord Connected
 				</span>
 			</div>
@@ -125,7 +123,7 @@
 				class:active={activeTab === 'preferences'}
 				on:click={() => (activeTab = 'preferences')}
 			>
-				<i class="fa-solid fa-sliders" aria-hidden="true"></i>
+				<Icon name="sliders" />
 				Preferences
 			</button>
 			<button
@@ -136,7 +134,7 @@
 				class:active={activeTab === 'mcp'}
 				on:click={() => (activeTab = 'mcp')}
 			>
-				<i class="fa-solid fa-plug" aria-hidden="true"></i>
+				<Icon name="plug" />
 				MCP Integration
 				{#if mcpTokenCount > 0}
 					<span class="tab-badge mono">{mcpTokenCount}</span>
@@ -150,7 +148,7 @@
 				class:active={activeTab === 'account'}
 				on:click={() => (activeTab = 'account')}
 			>
-				<i class="fa-solid fa-id-card" aria-hidden="true"></i>
+				<Icon name="id-card" />
 				Account
 			</button>
 		</div>
@@ -185,7 +183,9 @@
 
 	.page-header h1 {
 		margin: 0;
-		font-size: 1.45rem;
+		font-size: 1.35rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
 	}
 
 	.page-sub {
@@ -214,7 +214,6 @@
 		align-items: center;
 		gap: 1.25rem;
 		flex-wrap: wrap;
-		border-top: 2px solid var(--color-primary);
 	}
 
 	.profile-left {
@@ -277,9 +276,9 @@
 
 	.profile-info h1 {
 		margin: 0;
-		font-size: 1.5rem;
+		font-size: 1.35rem;
 		font-weight: 700;
-		letter-spacing: -0.025em;
+		letter-spacing: -0.02em;
 	}
 
 	.handle-text {
@@ -383,27 +382,6 @@
 		gap: 1.15rem;
 		min-width: 0;
 		max-width: 100%;
-	}
-
-	.btn-pri {
-		height: 36px;
-		padding: 0 0.95rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		font-size: 0.85rem;
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		text-decoration: none;
-		cursor: pointer;
-	}
-
-	.btn-pri:hover:not(:disabled) {
-		background: var(--color-primary-dark);
 	}
 
 	@media (max-width: 640px) {

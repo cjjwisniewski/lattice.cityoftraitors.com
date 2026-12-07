@@ -1,10 +1,11 @@
 <script lang="ts">
+	import Icon, { type IconName } from '$lib/components/brand/Icon.svelte';
 	import { setTheme, themeStore, type ThemeMode } from '$lib/stores/app';
 
-	const themes: { value: ThemeMode; label: string; icon: string }[] = [
-		{ value: 'light', label: 'Light', icon: 'fa-solid fa-sun' },
-		{ value: 'dark', label: 'Dark', icon: 'fa-solid fa-moon' },
-		{ value: 'system', label: 'System', icon: 'fa-solid fa-desktop' }
+	const themes: { value: ThemeMode; label: string; icon: IconName }[] = [
+		{ value: 'light', label: 'Light', icon: 'sun' },
+		{ value: 'dark', label: 'Dark', icon: 'moon' },
+		{ value: 'system', label: 'System', icon: 'desktop' }
 	];
 </script>
 
@@ -20,7 +21,7 @@
 			aria-checked={$themeStore === value}
 			aria-label={`Set theme to ${label}`}
 		>
-			<i class={icon} aria-hidden="true"></i>
+			<Icon name={icon} />
 		</button>
 	{/each}
 </div>
@@ -54,11 +55,6 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
-	}
-
-	.theme-option i {
-		width: 1em;
-		text-align: center;
 	}
 
 	.theme-option:hover:not(.active) {

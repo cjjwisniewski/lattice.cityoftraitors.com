@@ -8,10 +8,10 @@ export default defineConfig({
 		SvelteKitPWA({
 			registerType: 'autoUpdate',
 			manifest: {
-				name: 'Lattice — Competitive MTG Matchup Telemetry',
+				name: 'Lattice — Premodern & Legacy Matchup Matrix',
 				short_name: 'Lattice',
 				description:
-					'Field-weighted competitive Magic: The Gathering matchup telemetry, offline match logger, and decklist package tracker.',
+					'Premodern and Legacy matchup matrix, tournament match log, and 75-card decklist tracking.',
 				start_url: '/',
 				scope: '/',
 				display: 'standalone',

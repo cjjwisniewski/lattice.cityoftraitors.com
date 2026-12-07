@@ -22,7 +22,7 @@
 			<p class="detail">{$page.error.message}</p>
 		{/if}
 		<div class="actions">
-			<a href="/" class="btn-primary">Return to Matrix</a>
+			<a href="/" class="btn-pri">Return to Matrix</a>
 		</div>
 	</div>
 </section>
@@ -83,28 +83,5 @@
 		justify-content: center;
 		flex-wrap: wrap;
 		gap: 0.75rem;
-	}
-
-	.btn-primary {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0.55rem 1.15rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.88rem;
-		font-weight: 600;
-		text-decoration: none;
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: 1px solid var(--color-primary);
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-
-	.btn-primary:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
-		text-decoration: none;
 	}
 </style>

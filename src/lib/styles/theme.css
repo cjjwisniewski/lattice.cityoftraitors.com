@@ -197,17 +197,6 @@ body {
 	overflow-x: clip;
 }
 
-@keyframes fadeIn {
-	from {
-		opacity: 0;
-		transform: translateY(6px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
 ::-webkit-scrollbar {
 	width: 10px;
 	height: 10px;
@@ -344,6 +333,30 @@ textarea {
 .btn-danger:disabled {
 	opacity: 0.55;
 	cursor: not-allowed;
+}
+
+.btn-pri.btn-sm,
+.btn-sec.btn-sm,
+.btn-danger.btn-sm {
+	height: 34px;
+	padding: 0 0.75rem;
+	font-size: 0.82rem;
+	gap: 0.35rem;
+}
+
+.btn-pri.sm,
+.btn-sec.sm,
+.btn-danger.sm {
+	height: 30px;
+	padding: 0 0.65rem;
+	font-size: 0.78rem;
+	gap: 0.35rem;
+}
+
+.btn-pri.full,
+.btn-sec.full,
+.btn-danger.full {
+	width: 100%;
 }
 
 .macro-badge {

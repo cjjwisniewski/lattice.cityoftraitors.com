@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 
 	export let isAuthenticated: boolean;
@@ -27,41 +28,41 @@
 			<div class="user-avatar default-avatar">{initial}</div>
 		{/if}
 		<span class="user-name">{navUsername}</span>
-		<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+		<Icon name="chevron-down" className="chev-icon" />
 	</button>
 
 	{#if dropdownOpen}
 		<div class="dropdown-menu" role="menu" tabindex="-1">
 			{#if isAuthenticated}
 				<a href="/account" class="dropdown-item" role="menuitem" on:click={onClose}>
-					<i class="fa-solid fa-user" aria-hidden="true"></i>
+					<Icon name="user" className="menu-icon" />
 					Account
 				</a>
 				{#if isAdmin}
 					<a href="/admin" class="dropdown-item" role="menuitem" on:click={onClose}>
-						<i class="fa-solid fa-shield" aria-hidden="true"></i>
+						<Icon name="shield" className="menu-icon" />
 						Admin
 					</a>
 				{/if}
 				<a href="/about" class="dropdown-item mobile-only-item" role="menuitem" on:click={onClose}>
-					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+					<Icon name="circle-info" className="menu-icon" />
 					About
 				</a>
 				<button type="button" class="dropdown-item" role="menuitem" on:click={onLogout}>
-					<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+					<Icon name="right-from-bracket" className="menu-icon" />
 					Logout
 				</button>
 			{:else}
 				<a href="/login" class="dropdown-item" role="menuitem" on:click={onClose}>
-					<i class="fa-brands fa-discord" aria-hidden="true"></i>
+					<Icon name="discord" className="menu-icon" />
 					Login
 				</a>
 				<a href="/about" class="dropdown-item mobile-only-item" role="menuitem" on:click={onClose}>
-					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+					<Icon name="circle-info" className="menu-icon" />
 					About
 				</a>
 				<button type="button" class="dropdown-item" role="menuitem" on:click={onExitDemo}>
-					<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+					<Icon name="right-from-bracket" className="menu-icon" />
 					Exit Demo
 				</button>
 			{/if}
@@ -100,14 +101,14 @@
 		border-color: var(--color-border);
 	}
 
-	.user-button i.fa-chevron-down {
-		font-size: 0.68em;
-		margin-left: 0.15rem;
+	.user-button :global(.chev-icon) {
+		font-size: 0.78em;
+		margin-left: 0.1rem;
 		transition: transform var(--transition-fast);
 		color: var(--color-text-muted);
 	}
 
-	.user-button[aria-expanded='true'] i.fa-chevron-down {
+	.user-button[aria-expanded='true'] :global(.chev-icon) {
 		transform: rotate(180deg);
 	}
 
@@ -212,9 +213,9 @@
 		font-weight: 500;
 	}
 
-	.dropdown-item i {
-		width: 1.15em;
-		text-align: center;
+	.dropdown-item :global(.menu-icon) {
+		width: 1.05em;
+		height: 1.05em;
 		color: var(--color-text-muted);
 		transition: color var(--transition-fast);
 	}
@@ -225,7 +226,7 @@
 		text-decoration: none;
 	}
 
-	.dropdown-item:hover i {
+	.dropdown-item:hover :global(.menu-icon) {
 		color: var(--color-primary);
 	}
 

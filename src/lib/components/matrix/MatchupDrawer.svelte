@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { focusTrap } from '$lib/actions/focusTrap';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { formatLabel } from '$lib/stores/app';
 	import type { MatchupDiagnosis } from '$lib/types/lattice';
 	import { formatPct } from '$lib/utils/metrics';
@@ -65,12 +66,12 @@
 							diagnosis &&
 							onQuickLog(diagnosis.pilot_archetype.slug, diagnosis.opponent_archetype.slug)}
 					>
-						<i class="fa-solid fa-plus" aria-hidden="true"></i>
+						<Icon name="plus" />
 						<span>Log</span>
 					</button>
 				{/if}
 				<button type="button" class="close-btn" on:click={onClose} aria-label="Close drawer">
-					<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+					<Icon name="xmark" />
 				</button>
 			</div>
 		</div>
@@ -246,7 +247,7 @@
 													title="Delete match"
 													aria-label="Delete match"
 												>
-													<i class="fa-solid fa-trash" aria-hidden="true"></i>
+													<Icon name="trash" />
 												</button>
 											{/if}
 										{/if}

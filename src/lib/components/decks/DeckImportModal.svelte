@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { focusTrap } from '$lib/actions/focusTrap';
 	import { createDecklist, fetchMetagame, fetchMoxfieldDeck } from '$lib/api';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import PackageDiffPlate from '$lib/components/decks/PackageDiffPlate.svelte';
 	import { DEMO_METAGAME } from '$lib/data/demoData';
 	import { getCachedCardDictionary } from '$lib/offline/cardIndex';
@@ -171,7 +172,7 @@
 		<div class="modal-head">
 			<h2>Import 75-Card Decklist ({formatLabel($formatStore)})</h2>
 			<button type="button" class="close-btn" on:click={onClose} aria-label="Close">
-				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+				<Icon name="xmark" />
 			</button>
 		</div>
 
@@ -185,7 +186,7 @@
 							type="text"
 							class="inp"
 							bind:value={moxfieldInput}
-							placeholder="https://www.moxfield.com/decks/..."
+							placeholder="https://www.moxfield.com/decks/…"
 						/>
 						<button
 							type="button"
@@ -193,7 +194,7 @@
 							disabled={!moxfieldInput.trim() || fetchingMoxfield}
 							on:click={handleFetchMoxfield}
 						>
-							<i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i>
+							<Icon name="cloud-arrow-down" />
 							<span>{fetchingMoxfield ? 'Fetching…' : 'Fetch'}</span>
 						</button>
 					</div>
@@ -245,7 +246,7 @@
 					rows="9"
 					bind:this={decklistTextarea}
 					bind:value={rawDecklist}
-					placeholder={'4 Swords to Plowshares\n4 Standstill\n...\n\nSideboard\n3 Hydroblast'}
+					placeholder={'4 Swords to Plowshares\n4 Standstill\n…\n\nSideboard\n3 Hydroblast'}
 					required
 				></textarea>
 			</label>
@@ -274,7 +275,7 @@
 	.modal-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(7, 10, 16, 0.58);
+		background: var(--color-backdrop);
 		z-index: 1095;
 	}
 	.modal {
@@ -389,24 +390,6 @@
 		display: flex;
 		justify-content: flex-end;
 		gap: 0.5rem;
-	}
-	.btn-sec,
-	.btn-pri {
-		height: 36px;
-		padding: 0 0.9rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.84rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.btn-sec {
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-	}
-	.btn-pri {
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
 	}
 	@media (max-width: 640px) {
 		.modal {

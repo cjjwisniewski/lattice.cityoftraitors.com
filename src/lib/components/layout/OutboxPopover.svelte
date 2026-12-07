@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { logMatchBatch } from '$lib/api';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { removeQueuedMatch } from '$lib/offline/outbox';
 	import {
 		outboxStore,
@@ -24,7 +25,7 @@
 	<div class="pop-header">
 		<span class="pop-title">Offline Outbox ({$outboxStore.length})</span>
 		<button type="button" class="close-btn" on:click={onClose} aria-label="Close outbox">
-			<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+			<Icon name="xmark" />
 		</button>
 	</div>
 
@@ -49,14 +50,14 @@
 						title="Discard queued match"
 						aria-label="Discard queued match"
 					>
-						<i class="fa-solid fa-trash" aria-hidden="true"></i>
+						<Icon name="trash" />
 					</button>
 				</li>
 			{/each}
 		</ul>
 		<div class="pop-actions">
 			<button type="button" class="retry-btn" disabled={$syncingOutboxStore} on:click={handleRetry}>
-				<i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+				<Icon name="cloud-arrow-up" />
 				<span>{$syncingOutboxStore ? 'Syncing…' : 'Retry Sync'}</span>
 			</button>
 		</div>

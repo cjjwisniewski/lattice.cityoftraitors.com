@@ -1,6 +1,6 @@
 # Lattice
 
-> Premodern and Legacy Magic: The Gathering matchup matrix, field-weighted performance (`P_field`) engine, tournament log, and versioned 75-card decklist tracker.
+> Premodern and Legacy Magic: The Gathering matchup matrix, field-weighted win rates (`P_field`), tournament log, and versioned 75-card decklist tracker.
 
 ## Public Pages
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import type {
 		FormatId,
 		MajorEventRecord,
@@ -99,20 +100,22 @@
 				</span>
 				{#if deckInfo}
 					<span class="deck-pill mono" class:versioned={deckInfo.isVersioned}>
-						<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+						<Icon name="layer-group" />
 						{deckInfo.label}{deckInfo.inferred ? ' (from rounds)' : ''}
 					</span>
 				{/if}
 				{#if tournament.major_event_id}
 					<span class="crew-pill mono">
-						<i class="fa-solid fa-users" aria-hidden="true"></i>
+						<Icon name="users" />
 						Crew: {resolveMajorEventName(tournament.major_event_id, majorEvents)}
 					</span>
 				{/if}
 				<span class="trn-inline-meta mono">
 					{eventTypeLabel(tournament.event_type)}
-					{#if tournament.event_date} · {tournament.event_date}{/if}
-					{#if tournament.location} · {tournament.location}{/if}
+					{#if tournament.event_date}
+						· {tournament.event_date}{/if}
+					{#if tournament.location}
+						· {tournament.location}{/if}
 				</span>
 			</div>
 			<h3>{tournament.name}</h3>
@@ -137,7 +140,7 @@
 			href="{inDemo ? '/demo' : '/'}?tournament={encodeURIComponent(tournament.tournament_id)}"
 			class="btn-sm"
 		>
-			<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+			<Icon name="table-cells" />
 			<span>View Lattice</span>
 		</a>
 		{#if tournament.major_event_id}
@@ -147,20 +150,20 @@
 				)}&scope=community"
 				class="btn-sm"
 			>
-				<i class="fa-solid fa-users" aria-hidden="true"></i>
+				<Icon name="users" />
 				<span>Crew Lattice</span>
 			</a>
 		{/if}
 		<button type="button" class="btn-sm" on:click={() => onCopyMarkdown(tournament)}>
-			<i class={copied ? 'fa-solid fa-check' : 'fa-solid fa-copy'} aria-hidden="true"></i>
+			<Icon name={copied ? 'check' : 'copy'} />
 			<span>{copied ? 'Copied' : 'Copy Markdown'}</span>
 		</button>
 		<button type="button" class="btn-sm" on:click={() => onToggleDeckEditor(tournament)}>
-			<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+			<Icon name="layer-group" />
 			<span>{deckInfo ? 'Edit Deck' : 'Set Deck'}</span>
 		</button>
 		<button type="button" class="btn-sm" on:click={() => onToggleAssign(tournament.tournament_id)}>
-			<i class="fa-solid fa-link" aria-hidden="true"></i>
+			<Icon name="link" />
 			<span>Assign Matches ({assignedMatches.length})</span>
 		</button>
 		<button type="button" class="btn-sm" on:click={() => onToggleStatus(tournament)}>
@@ -179,7 +182,7 @@
 				title="Delete event (logged matches are preserved)"
 				aria-label="Delete event"
 			>
-				<i class="fa-solid fa-trash" aria-hidden="true"></i>
+				<Icon name="trash" />
 			</button>
 		{/if}
 	</div>
@@ -258,7 +261,9 @@
 							<li>
 								<span class="mono">
 									{m.round_number ? `Rd ${m.round_number} · ` : ''}
-									{m.games_won}-{m.games_lost}{m.draws ? `-${m.draws}` : ''} vs {opponentLabel(m.opponent_archetype_slug)}
+									{m.games_won}-{m.games_lost}{m.draws ? `-${m.draws}` : ''} vs {opponentLabel(
+										m.opponent_archetype_slug
+									)}
 								</span>
 								<button
 									type="button"
@@ -284,7 +289,9 @@
 						{#each unassignedMatches.slice(0, 12) as m (m.match_id)}
 							<li>
 								<span class="mono">
-									{m.played_utc.slice(0, 10)} · {m.games_won}-{m.games_lost} vs {opponentLabel(m.opponent_archetype_slug)}
+									{m.played_utc.slice(0, 10)} · {m.games_won}-{m.games_lost} vs {opponentLabel(
+										m.opponent_archetype_slug
+									)}
 								</span>
 								<button
 									type="button"

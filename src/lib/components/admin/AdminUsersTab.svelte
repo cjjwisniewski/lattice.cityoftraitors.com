@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { formatLabel } from '$lib/stores/app';
 	import type { AdminOverviewResponse } from '$lib/types/lattice';
 	import { sanitizeAvatarUrl } from '$lib/utils/metrics';
@@ -36,16 +37,16 @@
 			<div>
 				<h2>Pilot Directory</h2>
 				<p class="muted">
-					All authenticated City of Traitors users on Lattice and their telemetry volume.
+					All authenticated City of Traitors users on Lattice and their match volume.
 				</p>
 			</div>
 			<div class="filter-bar">
 				<div class="search-wrap">
-					<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+					<Icon name="magnifying-glass" />
 					<input
 						type="search"
 						bind:value={userSearch}
-						placeholder="Search name or Discord ID..."
+						placeholder="Search name or Discord ID…"
 						aria-label="Filter users"
 					/>
 				</div>

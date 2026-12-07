@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import type {
 		MacroArchetype,
 		MajorEventRecord,
@@ -128,7 +129,7 @@
 		</button>
 
 		<button type="button" class="tb-btn" on:click={onExportMarkdown}>
-			<i class={exported ? 'fa-solid fa-check' : 'fa-solid fa-copy'} aria-hidden="true"></i>
+			<Icon name={exported ? 'check' : 'copy'} />
 			<span>{exported ? 'Copied' : 'Export MD'}</span>
 		</button>
 	</div>

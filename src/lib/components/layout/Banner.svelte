@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
+	import Icon, { type IconName } from '$lib/components/brand/Icon.svelte';
 	import type { BannerData } from '$lib/types/lattice';
 
 	export let bannerData: BannerData | null = null;
@@ -41,23 +42,24 @@
 	);
 
 	$: bannerType = bannerData?.type || 'info';
-	$: iconClass =
+	let iconName: IconName = 'circle-info';
+	$: iconName =
 		bannerType === 'error'
-			? 'fa-circle-exclamation'
+			? 'circle-exclamation'
 			: bannerType === 'warning'
-				? 'fa-triangle-exclamation'
-				: 'fa-circle-info';
+				? 'triangle-exclamation'
+				: 'circle-info';
 </script>
 
 {#if show && bannerData}
 	<div class="banner banner-{bannerType}" role="alert">
 		<div class="banner-content">
 			<div class="banner-message">
-				<i class={`fa-solid ${iconClass}`} aria-hidden="true"></i>
+				<Icon name={iconName} size="1.1rem" />
 				<span>{bannerData.message}</span>
 			</div>
 			<button type="button" class="dismiss-btn" on:click={dismiss} aria-label="Dismiss banner">
-				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+				<Icon name="xmark" />
 			</button>
 		</div>
 	</div>
@@ -74,7 +76,7 @@
 		align-items: center;
 		transition: all var(--transition-normal);
 		box-shadow: var(--shadow-sm);
-		border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	.banner-content {
@@ -95,11 +97,6 @@
 		align-items: center;
 		gap: 0.75rem;
 		line-height: 1.4;
-	}
-
-	.banner-message i {
-		font-size: 1.1rem;
-		flex-shrink: 0;
 	}
 
 	.dismiss-btn {

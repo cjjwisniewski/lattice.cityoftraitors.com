@@ -11,6 +11,7 @@
 		getLoginUrl,
 		updateTournament
 	} from '$lib/api';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import ActiveTournamentCard from '$lib/components/events/ActiveTournamentCard.svelte';
 	import CreateTournamentForm from '$lib/components/events/CreateTournamentForm.svelte';
 	import TournamentCard from '$lib/components/events/TournamentCard.svelte';
@@ -420,8 +421,7 @@
 					aria-expanded={mobileCreateOpen}
 					on:click={() => (mobileCreateOpen = !mobileCreateOpen)}
 				>
-					<i class={`fa-solid ${mobileCreateOpen ? 'fa-chevron-up' : 'fa-plus'}`} aria-hidden="true"
-					></i>
+					<Icon name={mobileCreateOpen ? 'chevron-up' : 'plus'} />
 					<span>{mobileCreateOpen ? 'Hide Event Form' : 'New Live / Past Event'}</span>
 				</button>
 			</div>
@@ -530,25 +530,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.8rem;
-	}
-	.btn-pri {
-		border-radius: var(--radius-sm);
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		cursor: pointer;
-		text-decoration: none;
-		height: 36px;
-		padding: 0 0.85rem;
-		font-size: 0.84rem;
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.btn-pri.full {
-		width: 100%;
 	}
 	@media (max-width: 960px) {
 		.mobile-create-bar {

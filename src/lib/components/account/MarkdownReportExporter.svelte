@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fetchDecklists, fetchMatrix, fetchTournaments } from '$lib/api';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import type { MatrixResponse, PilotDecklist, TournamentRecord } from '$lib/types/lattice';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
@@ -72,7 +73,7 @@
 	<div class="section-title-row">
 		<div class="card-title-text">
 			<h2>
-				<i class="fa-solid fa-file-lines title-icon" aria-hidden="true"></i>
+				<Icon name="file-lines" className="title-icon" />
 				Tournament Report Markdown Exporter
 			</h2>
 			<p class="sub">
@@ -142,7 +143,7 @@
 		align-items: center;
 		gap: 0.55rem;
 	}
-	.title-icon {
+	h2 :global(.title-icon) {
 		color: var(--color-primary);
 		font-size: 0.95rem;
 	}
@@ -195,24 +196,6 @@
 		overflow-x: auto;
 		white-space: pre;
 	}
-	.btn-sec,
-	.btn-pri {
-		height: 36px;
-		padding: 0 0.9rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.84rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.btn-sec {
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-	}
-	.btn-pri {
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
 	@media (max-width: 640px) {
 		.card {
 			padding: 1rem;
@@ -223,8 +206,8 @@
 		.actions {
 			flex-direction: column;
 		}
-		.btn-sec,
-		.btn-pri {
+		.actions :global(.btn-sec),
+		.actions :global(.btn-pri) {
 			width: 100%;
 		}
 	}

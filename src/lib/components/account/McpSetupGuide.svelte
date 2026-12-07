@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import {
 		buildMcpConfigSnippet,
 		getMcpConfigHeader,
@@ -58,7 +59,7 @@
 	<div class="snippet-head">
 		<div class="snippet-lbl mono">{configHeaderLabel}</div>
 		<button type="button" class="btn-sm" on:click={() => onCopyConfig(activeConfigSnippet)}>
-			<i class={`fa-solid ${copiedConfig ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"></i>
+			<Icon name={copiedConfig ? 'check' : 'copy'} />
 			{copiedConfig ? 'Copied' : 'Copy JSON'}
 		</button>
 	</div>

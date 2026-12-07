@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { formatLabel } from '$lib/stores/app';
 	import type { UserProfile } from '$lib/types/lattice';
 
@@ -13,7 +14,7 @@
 	<section class="surface-card settings-card">
 		<div class="section-title-row">
 			<div class="card-head">
-				<h2><i class="fa-solid fa-id-card title-icon" aria-hidden="true"></i> Account Information</h2>
+				<h2><Icon name="id-card" className="title-icon" /> Account Information</h2>
 				<p class="card-sub">Identity and role details synced from Discord OAuth.</p>
 			</div>
 		</div>
@@ -33,10 +34,7 @@
 				<dt class="info-label">Account Role</dt>
 				<dd class="info-value">
 					<span class="role-badge" class:admin={user.is_admin}>
-						<i
-							class={`fa-solid ${user.is_admin ? 'fa-shield-halved' : 'fa-user'}`}
-							aria-hidden="true"
-						></i>
+						<Icon name={user.is_admin ? 'shield-halved' : 'user'} />
 						{user.is_admin ? 'Administrator' : 'Pilot'}
 					</span>
 				</dd>
@@ -64,7 +62,7 @@
 						aria-label="Copy Discord User ID"
 						title="Copy Discord User ID"
 					>
-						<i class={`fa-solid ${copiedUserId ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"></i>
+						<Icon name={copiedUserId ? 'check' : 'copy'} />
 						<span>{copiedUserId ? 'Copied' : 'Copy'}</span>
 					</button>
 				</dd>
@@ -101,7 +99,7 @@
 		align-items: center;
 		gap: 0.55rem;
 	}
-	.title-icon {
+	.card-head h2 :global(.title-icon) {
 		color: var(--color-primary);
 		font-size: 0.95rem;
 	}

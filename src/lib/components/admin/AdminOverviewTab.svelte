@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import type { AdminOverviewResponse, FormatId } from '$lib/types/lattice';
 
 	export let overview: AdminOverviewResponse | null;
@@ -53,7 +54,7 @@
 		</div>
 	{:else}
 		<div class="surface-card panel-box">
-			<p class="muted">{loading ? 'Loading system telemetry...' : 'No telemetry yet.'}</p>
+			<p class="muted">{loading ? 'Loading system stats…' : 'No stats yet.'}</p>
 		</div>
 	{/if}
 
@@ -72,7 +73,7 @@
 					disabled={syncing}
 					on:click={() => onSync(['premodern'])}
 				>
-					<i class="fa-solid fa-rotate" aria-hidden="true"></i>
+					<Icon name="rotate" />
 					Sync Premodern
 				</button>
 				<button
@@ -81,7 +82,7 @@
 					disabled={syncing}
 					on:click={() => onSync(['legacy'])}
 				>
-					<i class="fa-solid fa-rotate" aria-hidden="true"></i>
+					<Icon name="rotate" />
 					Sync Legacy
 				</button>
 				<button
@@ -90,7 +91,7 @@
 					disabled={syncing}
 					on:click={() => onSync(['premodern', 'legacy'])}
 				>
-					<i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+					<Icon name="arrows-rotate" />
 					Sync Both Formats
 				</button>
 			</div>
@@ -157,39 +158,5 @@
 		display: flex;
 		gap: 0.5rem;
 		flex-wrap: wrap;
-	}
-	.btn-pri,
-	.btn-sec {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		height: 36px;
-		padding: 0 0.9rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.btn-pri {
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.btn-pri:hover:not(:disabled) {
-		background: var(--color-primary-dark);
-	}
-	.btn-sec {
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-	}
-	.btn-sec:hover:not(:disabled) {
-		background: var(--color-bg-hover);
-		border-color: var(--color-border-hover);
-	}
-	.btn-pri:disabled,
-	.btn-sec:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
 	}
 </style>

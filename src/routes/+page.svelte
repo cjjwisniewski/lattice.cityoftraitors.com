@@ -273,8 +273,8 @@
 			<div>
 				<h1>Matchup Matrix</h1>
 				<p class="page-sub">
-					{formatLabel($formatStore)} field-weighted results · Click any cell to inspect play/draw
-					&amp; card splits
+					{formatLabel($formatStore)} field-weighted results · Click any cell to inspect play/draw &amp;
+					card splits
 				</p>
 			</div>
 		</header>
@@ -318,7 +318,7 @@
 		{:else}
 			<div class="surface-card empty-card">
 				<p>No matches logged for {formatLabel($formatStore)} yet.</p>
-				<button type="button" class="btn-primary" on:click={() => openQuickLogModal()}>
+				<button type="button" class="btn-pri" on:click={() => openQuickLogModal()}>
 					Log Your First Match
 				</button>
 			</div>
@@ -368,21 +368,6 @@
 	.empty-card {
 		padding: 1.75rem;
 		text-align: center;
-	}
-	.btn-primary {
-		height: 38px;
-		padding: 0 1rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.86rem;
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		cursor: pointer;
-		text-decoration: none;
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
 	}
 	.mobile-matrix {
 		display: none;

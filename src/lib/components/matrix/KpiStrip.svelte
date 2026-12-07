@@ -12,7 +12,9 @@
 <section class="kpi-strip" aria-label="Performance key metrics">
 	<article class="kpi-card surface-card">
 		<div class="kpi-head">
-			<span class="kpi-label">Field-Weighted (<span class="kpi-sym mono">P<sub>field</sub></span>)</span>
+			<span class="kpi-label"
+				>Field-Weighted (<span class="kpi-sym mono">P<sub>field</sub></span>)</span
+			>
 			{#if smoothed}
 				<span class="k-tag mono">k=4</span>
 			{/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import type { MetagameEntry } from '$lib/types/lattice';
 
 	export let entries: MetagameEntry[] = [];
@@ -42,10 +43,10 @@
 					<td class="mono rank">{idx + 1}</td>
 					<td class="name">
 						<span class="name-row">
-							<i
-								class={`fa-solid ${expandedSlug === entry.archetype_slug ? 'fa-chevron-down' : 'fa-chevron-right'} chev`}
-								aria-hidden="true"
-							></i>
+							<Icon
+								name={expandedSlug === entry.archetype_slug ? 'chevron-down' : 'chevron-right'}
+								className="chev"
+							/>
 							<span>{entry.canonical_name}</span>
 						</span>
 					</td>
@@ -137,8 +138,8 @@
 		align-items: center;
 		gap: 0.45rem;
 	}
-	.chev {
-		font-size: 0.68rem;
+	.name-row :global(.chev) {
+		font-size: 0.78rem;
 		color: var(--color-text-muted);
 	}
 	.share-wrap {

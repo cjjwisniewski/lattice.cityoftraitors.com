@@ -1,52 +1,8 @@
 <script lang="ts">
 	import { API_BASE_URL } from '$lib/api';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { demoModeStore } from '$lib/stores/app';
 	import { isAuthenticatedStore } from '$lib/stores/auth';
-
-	const metrics = [
-		{
-			name: 'Field-Weighted Performance (P_field)',
-			displayHtml: 'Field-Weighted Performance (P<sub>field</sub>)',
-			icon: 'fa-chart-line',
-			description:
-				'Weighted average of your archetype matchup win rates scaled by each opponent archetype’s current MTGTop8 metagame share.'
-		},
-		{
-			name: 'Field Coverage %',
-			displayHtml: 'Field Coverage %',
-			icon: 'fa-chart-pie',
-			description:
-				'Percentage of the active format metagame represented across opponents you have actually played against.'
-		},
-		{
-			name: 'Execution Spread',
-			displayHtml: 'Execution Spread (P<sub>field</sub> &minus; Raw Win %)',
-			icon: 'fa-scale-balanced',
-			description:
-				'Shows whether your raw record outperforms or trails your expected field-weighted win rate based on pairing strength.'
-		},
-		{
-			name: 'Pilot Delta',
-			displayHtml: 'Pilot Delta (&Delta;<sub>pilot</sub>)',
-			icon: 'fa-gauge-high',
-			description:
-				'Compares your personal matchup win rate against anonymized City of Traitors community performance in the same pairing.'
-		},
-		{
-			name: 'Bayesian Smoothing (k = 4)',
-			displayHtml: 'Bayesian Smoothing (k = 4)',
-			icon: 'fa-sliders',
-			description:
-				'Optional conjugate prior toward 50% so small samples (1–0 or 0–1) do not swing win-rate estimates disproportionately.'
-		},
-		{
-			name: 'Package Delta & Nemesis Delta',
-			displayHtml: 'Package Delta &amp; Nemesis Delta',
-			icon: 'fa-code-compare',
-			description:
-				'Measures card-level win-rate deltas across 75-card decklist revisions (grouping simultaneous swaps to prevent confounding) and flags opponent hate cards correlated with losses.'
-		}
-	];
 
 	const mcpTools = [
 		{
@@ -84,15 +40,15 @@
 	<div class="about-content">
 		<h1>About Lattice</h1>
 		<p class="about-lead">
-			Lattice is a match and testing tracker for Premodern and Legacy pilots. Log rounds offline
-			at tournaments, compare 75-card decklist revisions with automatic Package Diffs, weigh your
+			Lattice is a match and testing tracker for Premodern and Legacy pilots. Log rounds offline at
+			tournaments, compare 75-card decklist revisions with automatic Package Diffs, weigh your
 			results against MTGTop8 field shares, and connect Gemini, Claude, or Cursor via Model Context
 			Protocol (MCP).
 		</p>
 
 		<div class="contact-card">
 			<div class="contact-icon">
-				<i class="fa-brands fa-discord" aria-hidden="true"></i>
+				<Icon name="discord" size="1.45rem" />
 			</div>
 			<div class="contact-details">
 				<strong>Questions, feedback, or feature requests?</strong>
@@ -105,65 +61,124 @@
 				</span>
 			</div>
 			{#if !$isAuthenticatedStore && !$demoModeStore}
-				<a href="/demo" class="about-demo-cta">
-					<i class="fa-solid fa-flask" aria-hidden="true"></i>
-					<span>Try Interactive Demo</span>
+				<a href="/demo" class="btn-pri btn-sm about-demo-cta">
+					<Icon name="flask" />
+					<span>Open Demo</span>
 				</a>
 			{/if}
 		</div>
 
 		<h2>How Metrics Work</h2>
-		<p>How Lattice turns raw match logs and MTGTop8 snapshots into actionable matchup signals.</p>
+		<p>How Lattice weights your match records against MTGTop8 metagame shares.</p>
 
-		<div class="cards-grid">
-			{#each metrics as m (m.name)}
-				<article class="info-card">
-					<div class="card-title">
-						<i class={`fa-solid ${m.icon}`} aria-hidden="true"></i>
-						<h3>{@html m.displayHtml}</h3>
-					</div>
-					<p>{m.description}</p>
-				</article>
-			{/each}
-		</div>
+		<dl class="spec-list">
+			<div class="spec-row">
+				<dt class="spec-term">
+					<span class="spec-name">Field-Weighted Win %</span>
+					<span class="spec-symbol mono">P<sub>field</sub></span>
+				</dt>
+				<dd class="spec-desc">
+					Weighted average of your archetype matchup win rates scaled by each opponent archetype’s
+					current MTGTop8 metagame share.
+				</dd>
+			</div>
+
+			<div class="spec-row">
+				<dt class="spec-term">
+					<span class="spec-name">Field Coverage</span>
+					<span class="spec-symbol mono">Coverage %</span>
+				</dt>
+				<dd class="spec-desc">
+					Percentage of the active format metagame represented across opponents you have actually
+					played against.
+				</dd>
+			</div>
+
+			<div class="spec-row">
+				<dt class="spec-term">
+					<span class="spec-name">Execution Spread</span>
+					<span class="spec-symbol mono">P<sub>field</sub> &minus; W<sub>raw</sub></span>
+				</dt>
+				<dd class="spec-desc">
+					Shows whether your raw record outperforms or trails your expected field-weighted win rate
+					based on pairing strength.
+				</dd>
+			</div>
+
+			<div class="spec-row">
+				<dt class="spec-term">
+					<span class="spec-name">Pilot Delta</span>
+					<span class="spec-symbol mono">&Delta;<sub>pilot</sub></span>
+				</dt>
+				<dd class="spec-desc">
+					Compares your personal matchup win rate against anonymized City of Traitors community
+					performance in the same pairing.
+				</dd>
+			</div>
+
+			<div class="spec-row">
+				<dt class="spec-term">
+					<span class="spec-name">Bayesian Smoothing</span>
+					<span class="spec-symbol mono">k = 4</span>
+				</dt>
+				<dd class="spec-desc">
+					Optional conjugate prior toward 50% so small samples (1–0 or 0–1) do not swing win-rate
+					estimates disproportionately.
+				</dd>
+			</div>
+
+			<div class="spec-row">
+				<dt class="spec-term">
+					<span class="spec-name">Package &amp; Nemesis Delta</span>
+					<span class="spec-symbol mono"
+						>&Delta;<sub>inclusion</sub> / &Delta;<sub>nemesis</sub></span
+					>
+				</dt>
+				<dd class="spec-desc">
+					Measures card-level win-rate deltas across 75-card decklist revisions (grouping
+					simultaneous swaps to prevent confounding) and flags opponent hate cards correlated with
+					losses.
+				</dd>
+			</div>
+		</dl>
 
 		<h2>Architecture &amp; Privacy</h2>
-		<p>Built for tournament floors with low-latency caching and strict per-user isolation.</p>
+		<p>Works offline on bad venue Wi-Fi, and keeps your testing notes private.</p>
 
-		<div class="three-col">
-			<article class="info-card">
-				<div class="card-title">
-					<i class="fa-solid fa-database" aria-hidden="true"></i>
-					<h3>MTGTop8 &amp; Scryfall</h3>
-				</div>
-				<p>
+		<dl class="spec-list">
+			<div class="spec-row">
+				<dt class="spec-term">
+					<span class="spec-name">MTGTop8 &amp; Scryfall</span>
+					<span class="spec-symbol mono">Daily Sync</span>
+				</dt>
+				<dd class="spec-desc">
 					Daily snapshots track Premodern and Legacy field shares alongside a compact local Scryfall
 					card dictionary for instant offline autocomplete.
-				</p>
-			</article>
+				</dd>
+			</div>
 
-			<article class="info-card">
-				<div class="card-title">
-					<i class="fa-solid fa-wifi" aria-hidden="true"></i>
-					<h3>Offline-First Outbox</h3>
-				</div>
-				<p>
+			<div class="spec-row">
+				<dt class="spec-term">
+					<span class="spec-name">Offline-First Outbox</span>
+					<span class="spec-symbol mono">IndexedDB</span>
+				</dt>
+				<dd class="spec-desc">
 					Rounds logged without venue cell service queue safely in IndexedDB, project into your
 					Lattice immediately, and sync idempotently when back online.
-				</p>
-			</article>
+				</dd>
+			</div>
 
-			<article class="info-card">
-				<div class="card-title">
-					<i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-					<h3>User Isolation</h3>
-				</div>
-				<p>
-					Your match ledger, notes, and 75-card builds stay isolated to your Discord account;
+			<div class="spec-row">
+				<dt class="spec-term">
+					<span class="spec-name">User Isolation</span>
+					<span class="spec-symbol mono">Per-Pilot Scope</span>
+				</dt>
+				<dd class="spec-desc">
+					Your match log, testing notes, and 75-card builds stay isolated to your Discord account;
 					Community mode aggregates anonymized win rates only.
-				</p>
-			</article>
-		</div>
+				</dd>
+			</div>
+		</dl>
 
 		<h2>Remote MCP Integration</h2>
 		<p>
@@ -221,14 +236,12 @@
 		gap: 0.95rem;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-left: 3px solid var(--color-primary);
 		border-radius: var(--radius-sm);
 		padding: 0.95rem 1.15rem;
 		margin: 1.4rem 0;
 	}
 
 	.contact-icon {
-		font-size: 1.45rem;
 		color: var(--color-discord);
 		display: flex;
 		align-items: center;
@@ -254,28 +267,7 @@
 
 	.about-demo-cta {
 		margin-left: auto;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		height: 34px;
-		padding: 0 0.85rem;
-		border-radius: var(--radius-sm);
-		background: var(--color-primary);
-		border: 1px solid var(--color-primary);
-		color: var(--color-text-on-primary);
-		text-decoration: none;
-		font-size: 0.82rem;
-		font-weight: 600;
 		white-space: nowrap;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-
-	.about-demo-cta:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
-		text-decoration: none;
 	}
 
 	.about-content h2 {
@@ -295,13 +287,15 @@
 		line-height: 1.6;
 	}
 
-	a {
+	.about-content p a,
+	.contact-details a {
 		color: var(--color-primary);
 		text-decoration: none;
 		font-weight: 500;
 	}
 
-	a:hover {
+	.about-content p a:hover,
+	.contact-details a:hover {
 		text-decoration: underline;
 	}
 
@@ -315,51 +309,43 @@
 		color: var(--color-primary);
 	}
 
-	.cards-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.9rem 1.5rem;
-		margin-top: 1rem;
+	.spec-list {
+		margin: 0.75rem 0 0;
+		padding: 0;
+		border-top: 1px solid var(--color-border-light);
 	}
 
-	.three-col {
+	.spec-row {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.9rem 1.5rem;
-		margin-top: 1rem;
-	}
-
-	.info-card {
-		padding: 0.25rem 0 0.75rem;
-		background: transparent;
-		border: none;
+		grid-template-columns: 240px 1fr;
+		align-items: baseline;
+		gap: 0.35rem 1.25rem;
+		padding: 0.72rem 0;
 		border-bottom: 1px solid var(--color-border-light);
+	}
+
+	.spec-term {
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: 0.12rem;
 	}
 
-	.card-title {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.card-title i {
-		color: var(--color-primary);
-		font-size: 0.9rem;
-	}
-
-	.card-title h3 {
-		margin: 0;
-		font-size: 0.92rem;
+	.spec-name {
+		font-size: 0.88rem;
+		font-weight: 600;
 		color: var(--color-text-primary);
 	}
 
-	.info-card p {
+	.spec-symbol {
+		font-size: 0.76rem;
+		font-weight: 500;
+		color: var(--color-primary);
+	}
+
+	.spec-desc {
 		margin: 0;
-		font-size: 0.82rem;
-		line-height: 1.5;
+		font-size: 0.85rem;
+		line-height: 1.55;
 		color: var(--color-text-secondary);
 	}
 
@@ -372,9 +358,9 @@
 
 	.command-card {
 		display: grid;
-		grid-template-columns: 210px 1fr;
+		grid-template-columns: 240px 1fr;
 		align-items: baseline;
-		gap: 0.35rem 1rem;
+		gap: 0.35rem 1.25rem;
 		padding: 0.65rem 0;
 		background: transparent;
 		border: none;
@@ -396,8 +382,7 @@
 	}
 
 	@media (max-width: 720px) {
-		.cards-grid,
-		.three-col,
+		.spec-row,
 		.command-card {
 			grid-template-columns: 1fr;
 		}
@@ -421,11 +406,6 @@
 			margin-left: 0;
 			width: 100%;
 			justify-content: center;
-		}
-
-		.commands-grid,
-		.cards-grid {
-			grid-template-columns: 1fr;
 		}
 	}
 </style>

@@ -11,7 +11,7 @@
 
 	export let format: FormatId = 'premodern';
 	export let onAddCard: (cardName: string) => void;
-	export let placeholder = 'Add any Scryfall card (offline autocomplete)...';
+	export let placeholder = 'Add any Scryfall card (offline autocomplete)…';
 
 	let query = '';
 	let cards: CompactCard[] = [];

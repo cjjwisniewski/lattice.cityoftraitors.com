@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { API_BASE_URL, createApiToken, fetchApiTokens, revokeApiToken } from '$lib/api';
 	import McpSetupGuide from '$lib/components/account/McpSetupGuide.svelte';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { pushToast } from '$lib/stores/app';
 	import type { ApiTokenItem } from '$lib/types/lattice';
 
@@ -96,10 +97,10 @@
 <section class="surface-card mcp-panel">
 	<div class="section-title-row">
 		<div class="head">
-			<h2><i class="fa-solid fa-key title-icon" aria-hidden="true"></i> MCP API Integration</h2>
+			<h2><Icon name="key" className="title-icon" /> MCP API Integration</h2>
 			<p class="sub">
-				Connect Gemini CLI, Antigravity, Claude Desktop, Cursor, or OpenCode to your live Lattice
-				ledger via Model Context Protocol.
+				Connect Gemini CLI, Antigravity, Claude Desktop, Cursor, or OpenCode to your Lattice match
+				log via Model Context Protocol.
 			</p>
 		</div>
 	</div>
@@ -112,7 +113,7 @@
 		<div class="endpoint-row">
 			<code class="endpoint-url mono">{mcpEndpointUrl}</code>
 			<button type="button" class="btn-sm copy-url-btn" on:click={handleCopyEndpoint}>
-				<i class={`fa-solid ${copiedUrl ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"></i>
+				<Icon name={copiedUrl ? 'check' : 'copy'} />
 				{copiedUrl ? 'Copied' : 'Copy URL'}
 			</button>
 		</div>
@@ -126,7 +127,7 @@
 			aria-label="MCP token label"
 		/>
 		<button type="button" class="btn-pri" disabled={creating} on:click={handleCreate}>
-			{creating ? 'Generating...' : 'Generate Token'}
+			{creating ? 'Generating…' : 'Generate Token'}
 		</button>
 	</div>
 
@@ -139,7 +140,7 @@
 					class="btn-sm"
 					on:click={() => copyText(newlyMintedToken || '', 'MCP token')}
 				>
-					<i class="fa-regular fa-copy" aria-hidden="true"></i>
+					<Icon name="copy" />
 					Copy Token
 				</button>
 			</div>
@@ -148,7 +149,7 @@
 	{/if}
 
 	{#if loading}
-		<p class="muted">Loading tokens...</p>
+		<p class="muted">Loading tokens…</p>
 	{:else if tokens.length === 0}
 		<p class="muted">No active MCP tokens issued yet.</p>
 	{:else}
@@ -237,7 +238,7 @@
 		gap: 0.55rem;
 	}
 
-	.title-icon {
+	.head h2 :global(.title-icon) {
 		color: var(--color-primary);
 		font-size: 0.95rem;
 	}
@@ -311,29 +312,13 @@
 
 	.create-row input {
 		flex: 1;
-		height: 38px;
+		height: 36px;
 		padding: 0 0.7rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
 		color: var(--color-text-primary);
 		font-size: 0.88rem;
-	}
-
-	.btn-pri {
-		height: 38px;
-		padding: 0 0.95rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	.btn-pri:hover:not(:disabled) {
-		background: var(--color-primary-dark);
 	}
 
 	.minted-box {
@@ -445,7 +430,7 @@
 			width: 100%;
 			font-size: 16px;
 		}
-		.btn-pri {
+		.create-row :global(.btn-pri) {
 			width: 100%;
 		}
 		.rev-btn {

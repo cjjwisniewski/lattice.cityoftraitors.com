@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import type { BannerType } from '$lib/types/lattice';
 
 	export let bannerMessage = '';
@@ -22,7 +23,7 @@
 		</div>
 
 		<div class="oauth-note" role="note">
-			<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+			<Icon name="circle-info" className="oauth-icon" />
 			<span>
 				Lattice shares the OAuth-only <strong>City of Traitors</strong> Discord application (without a
 				Discord bot token), so announcements appear as web banners rather than Discord DM broadcasts.
@@ -52,7 +53,7 @@
 						aria-pressed={bannerType === 'info'}
 						on:click={() => (bannerType = 'info')}
 					>
-						<i class="fa-solid fa-circle-info" aria-hidden="true"></i> Info
+						<Icon name="circle-info" /> Info
 					</button>
 					<button
 						type="button"
@@ -61,7 +62,7 @@
 						aria-pressed={bannerType === 'warning'}
 						on:click={() => (bannerType = 'warning')}
 					>
-						<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Warning
+						<Icon name="triangle-exclamation" /> Warning
 					</button>
 					<button
 						type="button"
@@ -70,7 +71,7 @@
 						aria-pressed={bannerType === 'error'}
 						on:click={() => (bannerType = 'error')}
 					>
-						<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Alert
+						<Icon name="circle-exclamation" /> Alert
 					</button>
 				</div>
 			</div>
@@ -85,16 +86,13 @@
 			<div class="preview-block">
 				<span class="ctrl-label">Live Preview</span>
 				<div class="preview-banner preview-{bannerType}">
-					<i
-						class={`fa-solid ${
-							bannerType === 'error'
-								? 'fa-circle-exclamation'
-								: bannerType === 'warning'
-									? 'fa-triangle-exclamation'
-									: 'fa-circle-info'
-						}`}
-						aria-hidden="true"
-					></i>
+					<Icon
+						name={bannerType === 'error'
+							? 'circle-exclamation'
+							: bannerType === 'warning'
+								? 'triangle-exclamation'
+								: 'circle-info'}
+					/>
 					<span>{bannerMessage}</span>
 				</div>
 			</div>
@@ -102,8 +100,8 @@
 
 		<div class="editor-actions">
 			<button type="button" class="btn-pri" disabled={savingBanner} on:click={onSave}>
-				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-				{savingBanner ? 'Saving...' : 'Save Banner'}
+				<Icon name="floppy-disk" />
+				{savingBanner ? 'Saving…' : 'Save Banner'}
 			</button>
 			<button type="button" class="btn-sec" disabled={savingBanner} on:click={onClear}>
 				Disable &amp; Clear
@@ -151,7 +149,7 @@
 		font-size: 0.84rem;
 		color: var(--color-text-primary);
 	}
-	.oauth-note i {
+	.oauth-note :global(.oauth-icon) {
 		color: var(--color-etherium);
 		margin-top: 0.15rem;
 	}
@@ -267,32 +265,5 @@
 		display: flex;
 		gap: 0.6rem;
 		flex-wrap: wrap;
-	}
-	.btn-pri,
-	.btn-sec {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		height: 36px;
-		padding: 0 0.9rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.btn-pri {
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.btn-sec {
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-	}
-	.btn-pri:disabled,
-	.btn-sec:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
 	}
 </style>

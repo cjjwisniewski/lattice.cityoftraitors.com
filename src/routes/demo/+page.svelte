@@ -139,8 +139,8 @@
 	<header class="page-header">
 		<h1>Premodern Matchup Matrix</h1>
 		<p class="page-sub">
-			Interactive sandbox preview · Click any cell to inspect play/draw splits, package deltas, and
-			nemesis cards
+			Sample Premodern data (local only) · Click any cell to inspect play/draw splits, package
+			deltas, and nemesis cards
 		</p>
 	</header>
 

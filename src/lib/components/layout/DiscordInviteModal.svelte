@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { focusTrap } from '$lib/actions/focusTrap';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { sanitizeExternalUrl } from '$lib/utils/metrics';
 
 	export let open = false;
@@ -34,25 +35,25 @@
 			<div class="modal-header">
 				<div class="title-wrap">
 					<h2 id="discord-modal-title">
-						<i class="fa-brands fa-discord" aria-hidden="true"></i>
+						<Icon name="discord" className="discord-title-icon" />
 						<span>Join the City of Traitors Discord</span>
 					</h2>
 				</div>
 				<button type="button" class="close-btn" on:click={close} aria-label="Close modal">
-					<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+					<Icon name="xmark" />
 				</button>
 			</div>
 
 			<div class="modal-body">
 				<p>
 					This is a <strong>temporary invite</strong> to the City of Traitors Discord server. Join to
-					discuss Premodern and Legacy matchups, share lists, and set up MCP tools — once inside,
-					pick a role in onboarding so your membership sticks.
+					discuss Premodern and Legacy matchups, share lists, and set up MCP tools — once inside, pick
+					a role in onboarding so your membership sticks.
 				</p>
 			</div>
 
 			<div class="modal-actions">
-				<button type="button" class="btn-secondary" on:click={close}> Cancel </button>
+				<button type="button" class="btn-sec" on:click={close}> Cancel </button>
 				<a
 					href={DISCORD_INVITE_URL}
 					target="_blank"
@@ -60,7 +61,7 @@
 					class="btn-discord"
 					on:click={close}
 				>
-					<i class="fa-brands fa-discord" aria-hidden="true"></i>
+					<Icon name="discord" />
 					Join Server
 				</a>
 			</div>
@@ -116,7 +117,7 @@
 		margin: 0;
 	}
 
-	.modal-header h2 i {
+	.modal-header h2 :global(.discord-title-icon) {
 		color: var(--color-discord);
 	}
 
@@ -164,22 +165,6 @@
 		background: var(--color-bg-secondary);
 	}
 
-	.btn-secondary {
-		padding: 0.5rem 1rem;
-		border-radius: var(--radius-sm);
-		font-weight: 500;
-		font-size: 0.85rem;
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-elevated);
-		color: var(--color-text-primary);
-		cursor: pointer;
-	}
-
-	.btn-secondary:hover {
-		background: var(--color-bg-hover);
-		border-color: var(--color-border-hover);
-	}
-
 	.btn-discord {
 		display: inline-flex;
 		align-items: center;
@@ -205,7 +190,7 @@
 			align-items: stretch;
 			padding: 0.9rem 1rem;
 		}
-		.btn-secondary,
+		.modal-actions :global(.btn-sec),
 		.btn-discord {
 			width: 100%;
 			min-height: 44px;

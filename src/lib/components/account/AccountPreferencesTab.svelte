@@ -1,5 +1,6 @@
 <script lang="ts">
 	import MarkdownReportExporter from '$lib/components/account/MarkdownReportExporter.svelte';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import type { ActiveFormatId } from '$lib/types/lattice';
 
 	export let defaultFormat: ActiveFormatId;
@@ -11,7 +12,7 @@
 	<section class="surface-card settings-card">
 		<div class="section-title-row">
 			<div class="card-head">
-				<h2><i class="fa-solid fa-sliders title-icon" aria-hidden="true"></i> Pilot Preferences</h2>
+				<h2><Icon name="sliders" className="title-icon" /> Pilot Preferences</h2>
 				<p class="card-sub">
 					Defaults for your personal matchup matrix, decklists, and match logger.
 				</p>
@@ -35,7 +36,7 @@
 
 		<div class="save-row">
 			<button type="button" class="btn-pri" disabled={saving} on:click={onSave}>
-				{saving ? 'Saving...' : 'Save Preferences'}
+				{saving ? 'Saving…' : 'Save Preferences'}
 			</button>
 		</div>
 	</section>
@@ -71,7 +72,7 @@
 		align-items: center;
 		gap: 0.55rem;
 	}
-	.title-icon {
+	.card-head h2 :global(.title-icon) {
 		color: var(--color-primary);
 		font-size: 0.95rem;
 	}
@@ -122,24 +123,6 @@
 		display: flex;
 		justify-content: flex-end;
 	}
-	.btn-pri {
-		height: 36px;
-		padding: 0 0.95rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		font-size: 0.85rem;
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		cursor: pointer;
-	}
-	.btn-pri:hover:not(:disabled) {
-		background: var(--color-primary-dark);
-	}
 	@media (max-width: 640px) {
 		.settings-card {
 			padding: 1rem;
@@ -154,7 +137,7 @@
 			width: 100%;
 			font-size: 16px;
 		}
-		.save-row .btn-pri {
+		.save-row :global(.btn-pri) {
 			width: 100%;
 		}
 	}

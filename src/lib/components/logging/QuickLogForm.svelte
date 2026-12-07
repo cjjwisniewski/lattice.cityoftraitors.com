@@ -8,6 +8,7 @@
 		logSingleMatch
 	} from '$lib/api';
 	import { DEMO_DECKLISTS, DEMO_METAGAME, DEMO_TOURNAMENTS } from '$lib/data/demoData';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import OfflineCardAutocomplete from '$lib/components/logging/OfflineCardAutocomplete.svelte';
 	import { enqueueMatch } from '$lib/offline/outbox';
 	import { formatStore, pushToast, refreshOutbox } from '$lib/stores/app';
@@ -326,7 +327,7 @@
 			type="text"
 			class="text-input"
 			bind:value={oppSearch}
-			placeholder="Search opponent or alias..."
+			placeholder="Search opponent or alias…"
 		/>
 		<div class="opp-grid">
 			{#each filteredOpponents as opp (opp.archetype_slug)}
@@ -420,10 +421,7 @@
 
 	<div class="notes-toggle-wrap">
 		<button type="button" class="toggle-notes" on:click={() => (showNotes = !showNotes)}>
-			<i
-				class={showNotes ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-right'}
-				aria-hidden="true"
-			></i>
+			<Icon name={showNotes ? 'chevron-down' : 'chevron-right'} />
 			<span>Event & Sideboard Notes (optional)</span>
 		</button>
 	</div>
@@ -451,21 +449,16 @@
 				rows="2"
 				bind:value={notes}
 				aria-label="Sideboard plan and gameplay notes"
-				placeholder="Sideboard plan and gameplay notes..."
+				placeholder="Sideboard plan and gameplay notes…"
 			></textarea>
 		</div>
 	{/if}
 
 	<div class="form-actions">
-		<button
-			type="button"
-			class="btn-secondary"
-			disabled={saving}
-			on:click={() => submitMatch(true)}
-		>
+		<button type="button" class="btn-sec" disabled={saving} on:click={() => submitMatch(true)}>
 			Save & Log Another
 		</button>
-		<button type="submit" class="btn-primary" disabled={saving}>
+		<button type="submit" class="btn-pri" disabled={saving}>
 			{saving ? 'Saving…' : 'Save Match'}
 		</button>
 	</div>
@@ -634,24 +627,6 @@
 		gap: 0.6rem;
 		padding-top: 0.3rem;
 	}
-	.btn-secondary,
-	.btn-primary {
-		height: 38px;
-		padding: 0 0.95rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.btn-secondary {
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-	}
-	.btn-primary {
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
 	@media (max-width: 640px) {
 		.opp-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -675,8 +650,8 @@
 		.form-actions {
 			flex-direction: column-reverse;
 		}
-		.btn-primary,
-		.btn-secondary {
+		.form-actions :global(.btn-pri),
+		.form-actions :global(.btn-sec) {
 			width: 100%;
 			height: 44px;
 		}

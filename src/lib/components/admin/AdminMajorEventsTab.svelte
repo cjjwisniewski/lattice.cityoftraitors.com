@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { formatLabel } from '$lib/stores/app';
 	import type { FormatId, MajorEventRecord } from '$lib/types/lattice';
 
@@ -58,7 +59,7 @@
 			</label>
 			<div>
 				<button type="submit" class="btn-pri" disabled={savingMajorEvent || !meName.trim()}>
-					<i class="fa-solid fa-plus" aria-hidden="true"></i>
+					<Icon name="plus" />
 					{savingMajorEvent ? 'Saving…' : `Create ${formatLabel(currentFormat)} Major Event`}
 				</button>
 			</div>
@@ -196,37 +197,6 @@
 	.muted-cell {
 		color: var(--color-text-secondary);
 		font-size: 0.78rem;
-	}
-	.btn-pri,
-	.btn-sec {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		height: 36px;
-		padding: 0 0.9rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.btn-sec.sm {
-		height: 30px;
-		padding: 0 0.65rem;
-		font-size: 0.78rem;
-	}
-	.btn-pri {
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.btn-pri:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
-	}
-	.btn-sec {
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
 	}
 	@media (max-width: 768px) {
 		.me-row {

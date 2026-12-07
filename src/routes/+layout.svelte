@@ -6,7 +6,6 @@
 	import '@fontsource/ibm-plex-mono/400.css';
 	import '@fontsource/ibm-plex-mono/500.css';
 	import '@fontsource/ibm-plex-mono/600.css';
-	import '@fortawesome/fontawesome-free/css/all.min.css';
 	import '$lib/styles/theme.css';
 
 	import { onMount } from 'svelte';

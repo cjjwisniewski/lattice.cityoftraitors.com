@@ -184,7 +184,7 @@
 				class="txt"
 				rows="2"
 				bind:value={notes}
-				placeholder="Decklist goals, finish, metagame read..."
+				placeholder="Decklist goals, finish, metagame read…"
 			></textarea>
 		</label>
 
@@ -273,24 +273,6 @@
 	}
 	.inp {
 		height: 36px;
-	}
-	.btn-pri {
-		border-radius: var(--radius-sm);
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		cursor: pointer;
-		height: 36px;
-		padding: 0 0.85rem;
-		font-size: 0.84rem;
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.btn-pri.full {
-		width: 100%;
 	}
 	@media (max-width: 960px) {
 		.create-card:not(.mobile-visible) {

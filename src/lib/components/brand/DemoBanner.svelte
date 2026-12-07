@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { exitDemoMode } from '$lib/stores/app';
 
 	function handleExitDemo(): void {
@@ -11,11 +12,11 @@
 	}
 </script>
 
-<div class="demo-banner" role="region" aria-label="Interactive Demo Sandbox Controls">
+<div class="demo-banner" role="region" aria-label="Demo controls">
 	<div class="demo-banner-inner">
 		<div class="demo-banner-info">
 			<span class="demo-tag">
-				<i class="fa-solid fa-flask" aria-hidden="true"></i>
+				<Icon name="flask" />
 				DEMO
 			</span>
 			<span class="demo-copy">
@@ -26,7 +27,7 @@
 
 		<div class="demo-banner-actions">
 			<a href="/login" class="demo-btn demo-btn-primary">
-				<i class="fa-brands fa-discord" aria-hidden="true"></i>
+				<Icon name="discord" />
 				<span>Login</span>
 			</a>
 
@@ -34,10 +35,10 @@
 				type="button"
 				class="demo-btn demo-btn-exit"
 				on:click={handleExitDemo}
-				title="Exit Demo Sandbox"
-				aria-label="Exit Demo Sandbox"
+				title="Exit Demo"
+				aria-label="Exit Demo"
 			>
-				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+				<Icon name="xmark" />
 			</button>
 		</div>
 	</div>

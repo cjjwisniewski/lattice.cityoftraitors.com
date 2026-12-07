@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
+
 	export let pathname: string;
 	export let inDemo: boolean;
 	export let hasSessionOrDemo: boolean;
@@ -14,7 +16,7 @@
 		aria-current={(inDemo ? pathname.startsWith('/demo') : pathname === '/') ? 'page' : undefined}
 		on:click={onCloseMenu}
 	>
-		<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+		<Icon name="table-cells" className="mob-icon" />
 		<span>{hasSessionOrDemo ? 'Matchups' : 'Home'}</span>
 	</a>
 	<a
@@ -24,12 +26,12 @@
 		aria-current={pathname.startsWith('/events') ? 'page' : undefined}
 		on:click={onCloseMenu}
 	>
-		<i class="fa-solid fa-trophy" aria-hidden="true"></i>
+		<Icon name="trophy" className="mob-icon" />
 		<span>Events</span>
 	</a>
 	{#if hasSessionOrDemo}
 		<button type="button" class="mob-tab mob-log-tab" on:click={onLogMatch}>
-			<i class="fa-solid fa-plus" aria-hidden="true"></i>
+			<Icon name="plus" className="mob-icon" />
 			<span>Log</span>
 		</button>
 	{/if}
@@ -40,7 +42,7 @@
 		aria-current={pathname.startsWith('/decks') ? 'page' : undefined}
 		on:click={onCloseMenu}
 	>
-		<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+		<Icon name="layer-group" className="mob-icon" />
 		<span>Decks</span>
 	</a>
 	<a
@@ -50,7 +52,7 @@
 		aria-current={pathname.startsWith('/meta') ? 'page' : undefined}
 		on:click={onCloseMenu}
 	>
-		<i class="fa-solid fa-chart-bar" aria-hidden="true"></i>
+		<Icon name="chart-bar" className="mob-icon" />
 		<span>Meta</span>
 	</a>
 	{#if !hasSessionOrDemo}
@@ -61,7 +63,7 @@
 			aria-current={pathname.startsWith('/about') ? 'page' : undefined}
 			on:click={onCloseMenu}
 		>
-			<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+			<Icon name="circle-info" className="mob-icon" />
 			<span>About</span>
 		</a>
 	{/if}
@@ -106,8 +108,8 @@
 			line-height: 1.1;
 		}
 
-		.mob-tab i {
-			font-size: 0.96rem;
+		.mob-tab :global(.mob-icon) {
+			font-size: 1rem;
 		}
 
 		.mob-tab:hover {

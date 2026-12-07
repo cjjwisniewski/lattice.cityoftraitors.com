@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { focusTrap } from '$lib/actions/focusTrap';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import QuickLogForm from '$lib/components/logging/QuickLogForm.svelte';
 	import {
 		closeQuickLogModal,
@@ -37,7 +38,7 @@
 				on:click={closeQuickLogModal}
 				aria-label="Close modal"
 			>
-				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+				<Icon name="xmark" />
 			</button>
 		</div>
 
@@ -66,7 +67,7 @@
 	.modal-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(7, 10, 16, 0.58);
+		background: var(--color-backdrop);
 		z-index: 1095;
 	}
 	.modal {

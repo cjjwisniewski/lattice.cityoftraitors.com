@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { openQuickLogModal } from '$lib/stores/app';
 	import type {
 		MajorEventRecord,
@@ -33,13 +34,13 @@
 			<span class="type-pill mono">{eventTypeLabel(tournament.event_type)}</span>
 			{#if tournament.major_event_id}
 				<span class="crew-pill mono">
-					<i class="fa-solid fa-users" aria-hidden="true"></i>
+					<Icon name="users" />
 					Crew: {resolveMajorEventName(tournament.major_event_id, majorEvents)}
 				</span>
 			{/if}
 			{#if deckInfo}
 				<span class="deck-pill mono" class:versioned={deckInfo.isVersioned}>
-					<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+					<Icon name="layer-group" />
 					{deckInfo.label}{deckInfo.inferred ? ' (from rounds)' : ''}
 				</span>
 			{/if}
@@ -74,14 +75,14 @@
 					isDemo: inDemo
 				})}
 		>
-			<i class="fa-solid fa-plus" aria-hidden="true"></i>
+			<Icon name="plus" />
 			<span>Log Round</span>
 		</button>
 		<a
 			href="{inDemo ? '/demo' : '/'}?tournament={encodeURIComponent(tournament.tournament_id)}"
 			class="btn-sec"
 		>
-			<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+			<Icon name="table-cells" />
 			<span>View Lattice</span>
 		</a>
 		{#if tournament.major_event_id}
@@ -91,7 +92,7 @@
 				)}&scope=community"
 				class="btn-sec"
 			>
-				<i class="fa-solid fa-users" aria-hidden="true"></i>
+				<Icon name="users" />
 				<span>Crew Lattice</span>
 			</a>
 		{/if}
@@ -105,7 +106,6 @@
 	.active-banner {
 		padding: 1rem 1.15rem;
 		margin-bottom: 1rem;
-		border-left: 4px solid var(--color-primary);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -183,30 +183,6 @@
 		gap: 0.5rem;
 		flex-wrap: wrap;
 	}
-	.btn-pri,
-	.btn-sec {
-		border-radius: var(--radius-sm);
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		cursor: pointer;
-		text-decoration: none;
-		height: 36px;
-		padding: 0 0.85rem;
-		font-size: 0.84rem;
-	}
-	.btn-pri {
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.btn-sec {
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-	}
 	@media (max-width: 640px) {
 		.active-banner {
 			padding: 0.9rem;
@@ -221,8 +197,8 @@
 		.active-actions {
 			width: 100%;
 		}
-		.active-actions .btn-pri,
-		.active-actions .btn-sec {
+		.active-actions :global(.btn-pri),
+		.active-actions :global(.btn-sec) {
 			flex: 1 1 130px;
 			height: 40px;
 		}

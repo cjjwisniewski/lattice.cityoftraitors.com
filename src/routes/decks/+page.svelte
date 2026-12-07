@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { deleteDecklist, fetchDecklists, getLoginUrl, updateDecklist } from '$lib/api';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import DeckImportModal from '$lib/components/decks/DeckImportModal.svelte';
 	import DeckVersionRail from '$lib/components/decks/DeckVersionRail.svelte';
 	import PackageDiffPlate from '$lib/components/decks/PackageDiffPlate.svelte';
@@ -168,7 +169,7 @@
 							{#if !inDemo && !selected.is_active}
 								<button
 									type="button"
-									class="btn-sec"
+									class="btn-sec btn-sm"
 									on:click={() => selected && handleSetActive(selected)}
 								>
 									Set Active
@@ -177,41 +178,45 @@
 							{#if !inDemo && selected.moxfield_url}
 								<button
 									type="button"
-									class="btn-sec"
+									class="btn-sec btn-sm"
 									on:click={() => selected && openMoxfieldResync(selected)}
 								>
-									<i class="fa-solid fa-rotate" aria-hidden="true"></i>
+									<Icon name="rotate" />
 									<span>Re-sync Moxfield</span>
 								</button>
 							{/if}
 							<button
 								type="button"
-								class="btn-sec"
+								class="btn-sec btn-sm"
 								on:click={() => selected && handleCopyMtgo(selected)}
 							>
-								<i class="fa-solid fa-copy" aria-hidden="true"></i>
+								<Icon name="copy" />
 								<span>Copy MTGO</span>
 							</button>
 							{#if !inDemo}
 								{#if confirmDeleteId === selected.decklist_id}
 									<button
 										type="button"
-										class="btn-danger"
+										class="btn-danger btn-sm"
 										on:click={() => selected && handleDelete(selected)}
 									>
 										Confirm Delete
 									</button>
-									<button type="button" class="btn-sec" on:click={() => (confirmDeleteId = null)}>
+									<button
+										type="button"
+										class="btn-sec btn-sm"
+										on:click={() => (confirmDeleteId = null)}
+									>
 										Cancel
 									</button>
 								{:else}
 									<button
 										type="button"
-										class="btn-danger"
+										class="btn-danger btn-sm"
 										on:click={() => (confirmDeleteId = selected?.decklist_id ?? null)}
 										aria-label="Delete decklist"
 									>
-										<i class="fa-solid fa-trash" aria-hidden="true"></i>
+										<Icon name="trash" />
 									</button>
 								{/if}
 							{/if}
@@ -400,35 +405,6 @@
 		justify-content: center;
 		gap: 0.6rem;
 		margin-top: 0.8rem;
-	}
-	.btn-pri,
-	.btn-sec,
-	.btn-danger {
-		height: 34px;
-		padding: 0 0.75rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.82rem;
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		cursor: pointer;
-		text-decoration: none;
-	}
-	.btn-pri {
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.btn-sec {
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-	}
-	.btn-danger {
-		border: 1px solid var(--color-error-border);
-		background: var(--color-error-bg);
-		color: var(--color-error);
 	}
 	.muted {
 		color: var(--color-text-muted);

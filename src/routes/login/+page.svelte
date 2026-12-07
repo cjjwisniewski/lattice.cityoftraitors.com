@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { getLoginUrl } from '$lib/api';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import Logo from '$lib/components/brand/Logo.svelte';
 	import { enterDemoMode } from '$lib/stores/app';
 
@@ -47,7 +48,7 @@
 				<div>{errorMessage}</div>
 				{#if errorCode === 'server_required'}
 					<a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer" class="join-btn">
-						<i class="fa-brands fa-discord" aria-hidden="true"></i>
+						<Icon name="discord" />
 						<span>Join City of Traitors Discord</span>
 					</a>
 				{/if}
@@ -55,15 +56,15 @@
 		{/if}
 
 		<a href={getLoginUrl('/')} class="login-button">
-			<i class="fa-brands fa-discord" aria-hidden="true"></i>
+			<Icon name="discord" size="1.1rem" />
 			Login with Discord
 		</a>
 
 		<div class="demo-divider"><span>or explore without signing in</span></div>
 
 		<button type="button" class="demo-button" on:click={startDemo}>
-			<i class="fa-solid fa-flask" aria-hidden="true"></i>
-			Try Interactive Demo
+			<Icon name="flask" />
+			Open Demo
 		</button>
 		<p class="demo-hint">
 			Explore a seeded Premodern &amp; Legacy matrix, inspect versioned 75-card decklists, and test
@@ -94,7 +95,6 @@
 		width: 100%;
 		margin-bottom: 2rem;
 		border: 1px solid var(--color-border);
-		border-top: 2px solid var(--color-primary);
 	}
 
 	.login-logo {
@@ -140,10 +140,6 @@
 	.login-button:hover {
 		background-color: var(--color-discord-hover);
 		text-decoration: none;
-	}
-
-	.login-button i {
-		font-size: 1.1rem;
 	}
 
 	.error {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import type { PilotDecklist } from '$lib/types/lattice';
 
 	export let decklists: PilotDecklist[] = [];
@@ -19,7 +20,7 @@
 		<span class="rail-title">Pilot Decks</span>
 		{#if !readOnly}
 			<button type="button" class="import-btn" on:click={onOpenImport}>
-				<i class="fa-solid fa-plus" aria-hidden="true"></i>
+				<Icon name="plus" />
 				<span>Import 75</span>
 			</button>
 		{/if}

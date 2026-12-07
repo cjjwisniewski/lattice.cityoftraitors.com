@@ -23,9 +23,9 @@
 		</div>
 	{:else if !$isAuthenticatedStore && !$demoModeStore}
 		<div class="surface-card auth-box">
-			<p>Sign in with Discord to save matches to your telemetry ledger.</p>
+			<p>Sign in with Discord to save matches to your log.</p>
 			<div class="auth-actions">
-				<a href={getLoginUrl('/log')} class="btn-primary">Continue with Discord</a>
+				<a href={getLoginUrl('/log')} class="btn-pri">Continue with Discord</a>
 			</div>
 		</div>
 	{:else if $demoModeStore && !$isAuthenticatedStore}
@@ -76,18 +76,5 @@
 		justify-content: center;
 		gap: 0.6rem;
 		margin-top: 0.85rem;
-	}
-	.btn-primary {
-		height: 36px;
-		padding: 0 0.9rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.85rem;
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		text-decoration: none;
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: 1px solid var(--color-primary);
 	}
 </style>

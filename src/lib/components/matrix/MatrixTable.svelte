@@ -88,8 +88,9 @@
 									{/if}
 								</div>
 								<div class="pilot-stats mono">
-									P<sub>field</sub> {formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary
-										.record.losses}
+									P<sub>field</sub>
+									{formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary.record
+										.losses}
 								</div>
 							</button>
 						</th>

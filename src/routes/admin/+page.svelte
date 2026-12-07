@@ -17,6 +17,7 @@
 	import AdminMajorEventsTab from '$lib/components/admin/AdminMajorEventsTab.svelte';
 	import AdminOverviewTab from '$lib/components/admin/AdminOverviewTab.svelte';
 	import AdminUsersTab from '$lib/components/admin/AdminUsersTab.svelte';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore, userStore } from '$lib/stores/auth';
 	import type {
@@ -269,8 +270,8 @@
 		<div class="header-copy">
 			<h1>Admin Console</h1>
 			<p class="page-sub">
-				System telemetry, pilot directory, MTGTop8 canonical taxonomy ({formatLabel($formatStore)}),
-				and site announcements
+				System stats, pilot directory, MTGTop8 canonical taxonomy ({formatLabel($formatStore)}), and
+				site announcements
 			</p>
 		</div>
 		{#if canAccessAdmin}
@@ -280,7 +281,7 @@
 				disabled={loading}
 				on:click={() => loadAllAdminData($formatStore)}
 			>
-				<i class="fa-solid fa-rotate" class:fa-spin={loading} aria-hidden="true"></i>
+				<Icon name="rotate" spin={loading} />
 				Refresh
 			</button>
 		{/if}
@@ -298,8 +299,8 @@
 	{:else if !$userStore?.is_admin}
 		<div class="surface-card gate-card">
 			<p>
-				<i class="fa-solid fa-lock" aria-hidden="true"></i> Administrator privileges are required to view
-				system telemetry, manage canonical archetypes, or publish site banners.
+				<Icon name="lock" /> Administrator privileges are required to view system stats, manage canonical
+				archetypes, or publish site banners.
 			</p>
 			<a href="/" class="btn-sec">Return to Lattice</a>
 		</div>
@@ -313,7 +314,7 @@
 				class:active={activeTab === 'overview'}
 				on:click={() => (activeTab = 'overview')}
 			>
-				<i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+				<Icon name="chart-line" />
 				Overview
 			</button>
 			<button
@@ -324,7 +325,7 @@
 				class:active={activeTab === 'users'}
 				on:click={() => (activeTab = 'users')}
 			>
-				<i class="fa-solid fa-users" aria-hidden="true"></i>
+				<Icon name="users" />
 				Users
 				{#if overview}
 					<span class="tab-badge mono">{overview.stats.total_users}</span>
@@ -338,7 +339,7 @@
 				class:active={activeTab === 'archetypes'}
 				on:click={() => (activeTab = 'archetypes')}
 			>
-				<i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+				<Icon name="sitemap" />
 				Archetypes
 				{#if unmapped.length > 0}
 					<span class="tab-badge warn mono">{unmapped.length}</span>
@@ -352,7 +353,7 @@
 				class:active={activeTab === 'major_events'}
 				on:click={() => (activeTab = 'major_events')}
 			>
-				<i class="fa-solid fa-trophy" aria-hidden="true"></i>
+				<Icon name="trophy" />
 				Major Events
 				{#if majorEvents.length > 0}
 					<span class="tab-badge mono">{majorEvents.length}</span>
@@ -366,7 +367,7 @@
 				class:active={activeTab === 'banner'}
 				on:click={() => (activeTab = 'banner')}
 			>
-				<i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+				<Icon name="bullhorn" />
 				Banner
 				{#if bannerEnabled}
 					<span class="tab-badge ok">ON</span>
@@ -431,7 +432,9 @@
 	}
 	.page-header h1 {
 		margin: 0;
-		font-size: 1.45rem;
+		font-size: 1.35rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
 	}
 	.page-sub {
 		margin: 0.25rem 0 0;
@@ -500,33 +503,6 @@
 		background: var(--color-success-bg);
 		border-color: var(--color-success-border);
 		color: var(--color-success);
-	}
-	.btn-pri,
-	.btn-sec {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		height: 36px;
-		padding: 0 0.9rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-		text-decoration: none;
-	}
-	.btn-pri {
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.btn-sec {
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-	}
-	.btn-sec:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
 	}
 	@media (max-width: 640px) {
 		.page-wide {

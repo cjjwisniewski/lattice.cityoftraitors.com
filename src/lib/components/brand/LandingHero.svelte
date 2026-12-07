@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Icon from '$lib/components/brand/Icon.svelte';
+
 	export let onOpenDiscord: () => void;
 
 	const previewOpponents = [
@@ -40,6 +42,18 @@
 			]
 		}
 	];
+
+	let selectedRowIdx = 0;
+	let selectedColIdx = 1;
+
+	$: selectedRow = previewRows[selectedRowIdx];
+	$: selectedOpp = previewOpponents[selectedColIdx];
+	$: selectedCell = selectedRow.cells[selectedColIdx];
+
+	function selectCell(rowIdx: number, colIdx: number): void {
+		selectedRowIdx = rowIdx;
+		selectedColIdx = colIdx;
+	}
 </script>
 
 <div class="home-container">
@@ -55,7 +69,7 @@
 	<div class="preview-shell surface-card" aria-label="Sample Premodern matchup matrix preview">
 		<div class="preview-bar">
 			<span class="preview-title">Premodern Matchup Matrix</span>
-			<span class="preview-meta mono">Sample · MTGTop8 Field-Weighted</span>
+			<span class="preview-meta mono">Click any cell · MTGTop8 Field-Weighted</span>
 		</div>
 		<div class="preview-scroll">
 			<table class="preview-table">
@@ -72,14 +86,23 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each previewRows as row (row.pilot)}
+					{#each previewRows as row, rowIdx (row.pilot)}
 						<tr>
 							<td class="col-pilot">{row.pilot}</td>
 							<td class="col-pfield mono">{row.pField}</td>
-							{#each row.cells as cell}
-								<td class="heat-cell {cell.cls}">
-									<span class="cell-wr mono">{cell.wr}</span>
-									<span class="cell-rec mono">{cell.rec}</span>
+							{#each row.cells as cell, colIdx}
+								{@const isSelected = selectedRowIdx === rowIdx && selectedColIdx === colIdx}
+								<td class="heat-cell {cell.cls}" class:selected={isSelected}>
+									<button
+										type="button"
+										class="cell-btn"
+										aria-pressed={isSelected}
+										aria-label={`${row.pilot} vs. ${previewOpponents[colIdx].name}: ${cell.rec} (${cell.wr})`}
+										on:click={() => selectCell(rowIdx, colIdx)}
+									>
+										<span class="cell-wr mono">{cell.wr}</span>
+										<span class="cell-rec mono">{cell.rec}</span>
+									</button>
 								</td>
 							{/each}
 						</tr>
@@ -87,25 +110,26 @@
 				</tbody>
 			</table>
 		</div>
-	</div>
-
-	<div class="action-bar">
-		<div class="action-bar-copy">
-			<strong>Try the interactive demo without signing in.</strong>
-			<span>
-				Browse a seeded Premodern matrix, inspect package deltas and play/draw splits, and log
-				rounds offline or via MCP.
-			</span>
-		</div>
-		<div class="action-bar-buttons">
-			<a href="/demo" class="btn-pri">
-				<i class="fa-solid fa-flask" aria-hidden="true"></i>
-				<span>Open Demo</span>
-			</a>
-			<button type="button" class="btn-sec" on:click={onOpenDiscord}>
-				<i class="fa-brands fa-discord" aria-hidden="true"></i>
-				<span>Join Discord</span>
-			</button>
+		<div class="preview-footer">
+			<div class="diagnostic-readout" aria-live="polite">
+				<span class="readout-pairing mono">
+					{selectedRow.pilot} vs. {selectedOpp.name} &middot; {selectedCell.rec} ({selectedCell.wr})
+				</span>
+				<span class="readout-sep" aria-hidden="true">&middot;</span>
+				<a href="/demo" class="readout-link">
+					Play/Draw &amp; Package Deltas available in demo &rarr;
+				</a>
+			</div>
+			<div class="preview-footer-actions">
+				<a href="/demo" class="btn-pri btn-sm">
+					<Icon name="flask" />
+					<span>Open Demo</span>
+				</a>
+				<button type="button" class="btn-sec btn-sm" on:click={onOpenDiscord}>
+					<Icon name="discord" />
+					<span>Join Discord</span>
+				</button>
+			</div>
 		</div>
 	</div>
 </div>
@@ -176,6 +200,9 @@
 		border-right: 1px solid var(--color-border-light);
 		text-align: center;
 	}
+	.preview-table td.heat-cell {
+		padding: 0;
+	}
 	.preview-table tr:last-child td {
 		border-bottom: none;
 	}
@@ -213,6 +240,25 @@
 		font-weight: 400;
 		color: var(--color-text-muted);
 	}
+	.cell-btn {
+		width: 100%;
+		padding: 0.55rem 0.7rem;
+		border: none;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		transition: box-shadow var(--transition-fast);
+	}
+	.cell-btn:hover {
+		box-shadow: inset 0 0 0 1.5px var(--color-border-hover);
+	}
+	.heat-cell.selected .cell-btn {
+		box-shadow: inset 0 0 0 2px var(--color-primary);
+	}
 	.cell-wr {
 		display: block;
 		font-size: 0.85rem;
@@ -224,49 +270,59 @@
 		font-size: 0.69rem;
 		opacity: 0.8;
 	}
-	.action-bar {
-		margin-top: 1.15rem;
-		padding: 1.1rem 1.25rem;
-		border-radius: var(--radius-md);
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-left: 3px solid var(--color-etherium);
-		box-shadow: var(--shadow-sm);
+	.preview-footer {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1.15rem;
-		text-align: left;
+		gap: 0.85rem 1.15rem;
+		padding: 0.75rem 1rem;
+		background: var(--color-bg-secondary);
+		border-top: 1px solid var(--color-border);
 		flex-wrap: wrap;
 	}
-	.action-bar-copy {
+	.diagnostic-readout {
 		display: flex;
-		flex-direction: column;
-		gap: 0.22rem;
-		flex: 1 1 300px;
-		font-size: 0.85rem;
-		color: var(--color-text-secondary);
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.45rem;
+		flex: 1 1 320px;
+		font-size: 0.78rem;
 		line-height: 1.45;
+		color: var(--color-text-secondary);
 	}
-	.action-bar-copy strong {
-		color: var(--color-text-primary);
-		font-size: 0.94rem;
+	.readout-pairing {
 		font-weight: 600;
+		color: var(--color-text-primary);
 	}
-	.action-bar-buttons {
+	.readout-sep {
+		color: var(--color-text-muted);
+	}
+	.readout-link {
+		color: var(--color-primary);
+		font-weight: 500;
+		text-decoration: none;
+	}
+	.readout-link:hover {
+		text-decoration: underline;
+	}
+	.preview-footer-actions {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
 		flex-wrap: wrap;
 	}
 	@media (max-width: 640px) {
-		.action-bar-buttons {
+		.preview-footer {
+			flex-direction: column;
+			align-items: stretch;
+		}
+		.preview-footer-actions {
 			width: 100%;
 			flex-direction: column;
 			align-items: stretch;
 		}
-		.action-bar-buttons :global(.btn-pri),
-		.action-bar-buttons :global(.btn-sec) {
+		.preview-footer-actions :global(.btn-pri),
+		.preview-footer-actions :global(.btn-sec) {
 			width: 100%;
 			height: 40px;
 		}

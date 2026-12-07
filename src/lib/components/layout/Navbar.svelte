@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { logoutSession } from '$lib/api';
+	import Icon from '$lib/components/brand/Icon.svelte';
 	import Logo from '$lib/components/brand/Logo.svelte';
 	import MobileBottomNav from '$lib/components/layout/MobileBottomNav.svelte';
 	import OutboxPopover from '$lib/components/layout/OutboxPopover.svelte';
@@ -136,7 +137,7 @@
 				aria-label="Matchup Lattice"
 				on:click={closeMenu}
 			>
-				<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+				<Icon name="table-cells" className="nav-icon" />
 				<span class="nav-label">Matchups</span>
 			</a>
 			<a
@@ -148,7 +149,7 @@
 				aria-label="Events & Tournaments"
 				on:click={closeMenu}
 			>
-				<i class="fa-solid fa-trophy" aria-hidden="true"></i>
+				<Icon name="trophy" className="nav-icon" />
 				<span class="nav-label">Events</span>
 			</a>
 			<a
@@ -160,7 +161,7 @@
 				aria-label="Decks"
 				on:click={closeMenu}
 			>
-				<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+				<Icon name="layer-group" className="nav-icon" />
 				<span class="nav-label">Decks</span>
 			</a>
 			<a
@@ -172,7 +173,7 @@
 				aria-label="Metagame"
 				on:click={closeMenu}
 			>
-				<i class="fa-solid fa-chart-bar" aria-hidden="true"></i>
+				<Icon name="chart-bar" className="nav-icon" />
 				<span class="nav-label">Metagame</span>
 			</a>
 			<a
@@ -184,7 +185,7 @@
 				aria-label="About"
 				on:click={closeMenu}
 			>
-				<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+				<Icon name="circle-info" className="nav-icon" />
 				<span class="nav-label">About</span>
 			</a>
 
@@ -203,15 +204,15 @@
 							: `${$outboxStore.length} queued matches pending sync`}
 					>
 						{#if !$onlineStore}
-							<i class="fa-solid fa-wifi" aria-hidden="true"></i>
+							<Icon name="wifi" />
 							<span>
 								{$outboxStore.length > 0 ? `Offline · ${$outboxStore.length}` : 'Offline'}
 							</span>
 						{:else if $syncingOutboxStore}
-							<i class="fa-solid fa-rotate fa-spin" aria-hidden="true"></i>
+							<Icon name="rotate" spin={true} />
 							<span>Syncing {$outboxStore.length}…</span>
 						{:else}
-							<i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+							<Icon name="cloud-arrow-up" />
 							<span>{$outboxStore.length} Queued</span>
 						{/if}
 					</button>
@@ -229,7 +230,7 @@
 					title="Log Match"
 					aria-label="Log Match"
 				>
-					<i class="fa-solid fa-plus" aria-hidden="true"></i>
+					<Icon name="plus" />
 					<span class="nav-label">Log Match</span>
 				</button>
 
@@ -252,11 +253,11 @@
 				<a
 					href="/demo"
 					class="login-button demo-nav-btn"
-					title="Try Demo"
-					aria-label="Try Demo"
+					title="Open Demo"
+					aria-label="Open Demo"
 					on:click={closeMenu}
 				>
-					<span class="demo-try-prefix">Try</span>
+					<span class="demo-try-prefix">Open</span>
 					<span>Demo</span>
 				</a>
 				<a href="/login" class="login-button" on:click={closeMenu}>Login</a>
@@ -390,8 +391,8 @@
 		white-space: nowrap;
 	}
 
-	.nav-link i {
-		font-size: 0.8rem;
+	.nav-link :global(.nav-icon) {
+		font-size: 0.9rem;
 		opacity: 0.82;
 	}
 
@@ -408,7 +409,7 @@
 		font-weight: 600;
 	}
 
-	.nav-link.active i {
+	.nav-link.active :global(.nav-icon) {
 		opacity: 1;
 	}
 
