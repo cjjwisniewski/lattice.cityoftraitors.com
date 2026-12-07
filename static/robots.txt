@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /account
+Disallow: /admin
+Disallow: /decks
+Disallow: /events
+Disallow: /log
+Disallow: /login
+
+Sitemap: https://lattice.cityoftraitors.com/sitemap.xml

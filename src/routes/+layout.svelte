@@ -52,6 +52,12 @@
 	let bannerData: BannerData | null = null;
 	$: pathname = $page.url.pathname;
 	$: showChrome = !pathname.startsWith('/login');
+	const NOINDEX_PREFIXES = ['/login', '/account', '/admin', '/log', '/decks', '/events'];
+	$: isNoindexRoute = NOINDEX_PREFIXES.some(
+		(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+	);
+	$: canonicalPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+	$: canonicalUrl = `https://lattice.cityoftraitors.com${canonicalPath}`;
 
 	onMount(() => {
 		initTheme();
@@ -150,6 +156,16 @@
 		};
 	});
 </script>
+
+<svelte:head>
+	{#if $page.error}
+		<meta name="robots" content="noindex" />
+	{:else if isNoindexRoute}
+		<meta name="robots" content="noindex, nofollow" />
+	{:else}
+		<link rel="canonical" href={canonicalUrl} />
+	{/if}
+</svelte:head>
 
 <div class="app-shell" class:has-chrome={showChrome}>
 	{#if showChrome && bannerData && !($demoModeStore && !$isAuthenticatedStore)}
