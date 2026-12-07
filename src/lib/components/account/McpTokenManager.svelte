@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { API_BASE_URL, createApiToken, fetchApiTokens, revokeApiToken } from '$lib/api';
+	import McpSetupGuide from '$lib/components/account/McpSetupGuide.svelte';
 	import { pushToast } from '$lib/stores/app';
 	import type { ApiTokenItem } from '$lib/types/lattice';
 
 	export let tokenCount = 0;
-
-	type ClientTab = 'gemini' | 'claude' | 'cursor';
 
 	const mcpEndpointUrl = `${API_BASE_URL}/mcp`;
 
@@ -19,111 +18,9 @@
 	let confirmRevokeId: string | null = null;
 	let copiedUrl = false;
 	let copiedConfig = false;
-	let activeClient: ClientTab = 'gemini';
 
 	$: tokenCount = tokens.length;
-
-	const MCP_TOOLS = [
-		{
-			name: 'get_metagame_snapshot',
-			params: 'format, timeframe?',
-			description:
-				'Retrieve scraped MTGTop8 metagame shares, macro-archetype breakdowns, and staple card inclusion rates.'
-		},
-		{
-			name: 'get_performance_matrix',
-			params:
-				'format, scope?, smoothed?, last_n_matches?, event_name?, tournament_id?, major_event_id?',
-			description:
-				'Compute matchup win rates, Field-Weighted Performance (P_field), Field Coverage %, and Pilot Execution Deltas.'
-		},
-		{
-			name: 'list_tournaments',
-			params: 'format?, status?',
-			description:
-				'List your active and completed tournaments with computed W-L-D records and shared Major Events.'
-		},
-		{
-			name: 'log_match_result',
-			params:
-				'format, pilot_deck, opponent_deck, games_won, games_lost, draws?, on_play_g1?, observed_opponent_cards?, decklist_version?, event_type?, event_name?, tournament_id?, round_number?, notes?, client_id?',
-			description:
-				'Log a competitive MTG match result with canonical archetype/card resolution and idempotent dual-table indexing.'
-		},
-		{
-			name: 'diagnose_matchup',
-			params: 'format, pilot_deck, opponent_deck, min_sample?, tournament_id?, major_event_id?',
-			description:
-				'Retrieve chronological match history, play/draw splits, decklist inclusion deltas, and opponent tech vulnerability.'
-		},
-		{
-			name: 'analyze_card_impact',
-			params: 'format, pilot_deck?, opponent_deck?, card_name?, min_sample?',
-			description:
-				'Evaluate win-rate deltas across pilot decklist revisions (Package Delta guarded) and observed opponent tech cards.'
-		}
-	];
-
 	$: activeTokenPlaceholder = newlyMintedToken || '<YOUR_LATTICE_TOKEN>';
-
-	$: configHeaderLabel =
-		activeClient === 'gemini'
-			? 'Gemini CLI / Antigravity (~/.gemini/settings.json)'
-			: activeClient === 'claude'
-				? 'Claude Desktop (claude_desktop_config.json)'
-				: 'Cursor / OpenCode (.cursor/mcp.json)';
-
-	$: activeConfigSnippet = (() => {
-		if (activeClient === 'gemini') {
-			return JSON.stringify(
-				{
-					mcpServers: {
-						lattice: {
-							httpUrl: mcpEndpointUrl,
-							headers: {
-								Authorization: `Bearer ${activeTokenPlaceholder}`
-							}
-						}
-					}
-				},
-				null,
-				2
-			);
-		}
-		if (activeClient === 'claude') {
-			return JSON.stringify(
-				{
-					mcpServers: {
-						lattice: {
-							command: 'npx',
-							args: [
-								'mcp-remote',
-								mcpEndpointUrl,
-								'--header',
-								`Authorization: Bearer ${activeTokenPlaceholder}`
-							]
-						}
-					}
-				},
-				null,
-				2
-			);
-		}
-		return JSON.stringify(
-			{
-				mcpServers: {
-					lattice: {
-						url: mcpEndpointUrl,
-						headers: {
-							Authorization: `Bearer ${activeTokenPlaceholder}`
-						}
-					}
-				}
-			},
-			null,
-			2
-		);
-	})();
 
 	async function loadTokens(): Promise<void> {
 		loading = true;
@@ -186,8 +83,8 @@
 		}
 	}
 
-	async function handleCopyConfig(): Promise<void> {
-		if (await copyText(activeConfigSnippet, 'MCP config JSON')) {
+	async function handleCopyConfig(snippet: string): Promise<void> {
+		if (await copyText(snippet, 'MCP config JSON')) {
 			copiedConfig = true;
 			setTimeout(() => (copiedConfig = false), 2000);
 		}
@@ -305,72 +202,12 @@
 		</div>
 	{/if}
 
-	<div class="snippet-box">
-		<div class="client-tabs" role="tablist" aria-label="MCP client presets">
-			<button
-				type="button"
-				role="tab"
-				aria-selected={activeClient === 'gemini'}
-				class="client-tab"
-				class:active={activeClient === 'gemini'}
-				on:click={() => (activeClient = 'gemini')}
-			>
-				Gemini CLI / Antigravity
-			</button>
-			<button
-				type="button"
-				role="tab"
-				aria-selected={activeClient === 'claude'}
-				class="client-tab"
-				class:active={activeClient === 'claude'}
-				on:click={() => (activeClient = 'claude')}
-			>
-				Claude Desktop
-			</button>
-			<button
-				type="button"
-				role="tab"
-				aria-selected={activeClient === 'cursor'}
-				class="client-tab"
-				class:active={activeClient === 'cursor'}
-				on:click={() => (activeClient = 'cursor')}
-			>
-				Cursor / OpenCode
-			</button>
-		</div>
-
-		<div class="snippet-head">
-			<div class="snippet-lbl mono">{configHeaderLabel}</div>
-			<button type="button" class="btn-sm" on:click={handleCopyConfig}>
-				<i class={`fa-solid ${copiedConfig ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"></i>
-				{copiedConfig ? 'Copied' : 'Copy JSON'}
-			</button>
-		</div>
-		<pre class="mono">{activeConfigSnippet}</pre>
-		<p class="auth-note">
-			Auth header: <code class="mono">Authorization: Bearer &lt;token&gt;</code>. Clients that
-			require OAuth 2.1 dynamic registration without a Bearer header option (such as consumer web
-			connectors without a token field) require a client that accepts Bearer headers.
-		</p>
-	</div>
-
-	<div class="tools-section">
-		<div class="tools-head">
-			<h3>Exposed MCP Tools ({MCP_TOOLS.length})</h3>
-			<span class="tools-sub">Authenticated tools exposed over JSON-RPC 2.0</span>
-		</div>
-		<div class="tools-list">
-			{#each MCP_TOOLS as tool (tool.name)}
-				<div class="tool-card">
-					<div class="tool-top">
-						<code class="tool-name mono">{tool.name}</code>
-						<span class="tool-params mono">({tool.params})</span>
-					</div>
-					<p class="tool-desc">{tool.description}</p>
-				</div>
-			{/each}
-		</div>
-	</div>
+	<McpSetupGuide
+		{mcpEndpointUrl}
+		{activeTokenPlaceholder}
+		{copiedConfig}
+		onCopyConfig={handleCopyConfig}
+	/>
 </section>
 
 <style>
@@ -597,146 +434,6 @@
 		cursor: pointer;
 	}
 
-	.client-tabs {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		margin-bottom: 0.25rem;
-	}
-
-	.client-tab {
-		height: 30px;
-		padding: 0 0.7rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-secondary);
-		font-size: 0.78rem;
-		font-weight: 500;
-		cursor: pointer;
-	}
-
-	.client-tab:hover {
-		color: var(--color-text-primary);
-		background: var(--color-bg-hover);
-	}
-
-	.client-tab.active {
-		border-color: var(--color-primary);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		font-weight: 600;
-	}
-
-	.auth-note {
-		margin: 0.2rem 0 0;
-		font-size: 0.78rem;
-		color: var(--color-text-muted);
-		line-height: 1.45;
-	}
-
-	.tools-section {
-		display: flex;
-		flex-direction: column;
-		gap: 0.65rem;
-		padding-top: 0.45rem;
-		border-top: 1px solid var(--color-border-light);
-	}
-
-	.tools-head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.5rem;
-		flex-wrap: wrap;
-	}
-
-	.tools-head h3 {
-		margin: 0;
-		font-size: 0.94rem;
-	}
-
-	.tools-sub {
-		font-size: 0.78rem;
-		color: var(--color-text-muted);
-	}
-
-	.tools-list {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
-	.tool-card {
-		padding: 0.65rem 0.8rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-
-	.tool-top {
-		display: flex;
-		align-items: baseline;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-	}
-
-	.tool-name {
-		font-size: 0.82rem;
-		font-weight: 700;
-		color: var(--color-primary);
-	}
-
-	.tool-params {
-		font-size: 0.74rem;
-		color: var(--color-text-muted);
-		word-break: break-word;
-	}
-
-	.tool-desc {
-		margin: 0;
-		font-size: 0.82rem;
-		color: var(--color-text-secondary);
-		line-height: 1.45;
-	}
-
-	.snippet-box {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-		padding-top: 0.45rem;
-		border-top: 1px solid var(--color-border-light);
-		min-width: 0;
-		max-width: 100%;
-	}
-
-	.snippet-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-		flex-wrap: wrap;
-	}
-
-	.snippet-lbl {
-		font-size: 0.74rem;
-		color: var(--color-text-muted);
-		text-transform: uppercase;
-	}
-
-	.snippet-box pre {
-		margin: 0;
-		padding: 0.75rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		font-size: 0.74rem;
-		overflow-x: auto;
-	}
-
 	@media (max-width: 640px) {
 		.mcp-panel {
 			padding: 1rem;
@@ -759,7 +456,6 @@
 		.btn-pri {
 			width: 100%;
 		}
-		.client-tab,
 		.rev-btn {
 			min-height: 36px;
 		}

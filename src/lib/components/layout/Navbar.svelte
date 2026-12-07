@@ -3,8 +3,10 @@
 	import { page } from '$app/stores';
 	import { logoutSession } from '$lib/api';
 	import Logo from '$lib/components/brand/Logo.svelte';
+	import MobileBottomNav from '$lib/components/layout/MobileBottomNav.svelte';
 	import OutboxPopover from '$lib/components/layout/OutboxPopover.svelte';
 	import ThemeToggle from '$lib/components/layout/ThemeToggle.svelte';
+	import UserAccountMenu from '$lib/components/layout/UserAccountMenu.svelte';
 	import {
 		demoModeStore,
 		exitDemoMode,
@@ -231,80 +233,18 @@
 					<span class="nav-label">Log Match</span>
 				</button>
 
-				<div class="user-dropdown">
-					<button
-						type="button"
-						class="user-button"
-						on:click={toggleDropdown}
-						aria-expanded={dropdownOpen}
-						aria-haspopup="menu"
-					>
-						{#if $isAuthenticatedStore && safeAvatarUrl}
-							<img src={safeAvatarUrl} alt={navUsername} class="user-avatar" />
-						{:else}
-							<div class="user-avatar default-avatar">{initial}</div>
-						{/if}
-						<span class="user-name">{navUsername}</span>
-						<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-					</button>
-
-					{#if dropdownOpen}
-						<div class="dropdown-menu" role="menu" tabindex="-1">
-							{#if $isAuthenticatedStore}
-								<a href="/account" class="dropdown-item" role="menuitem" on:click={closeMenu}>
-									<i class="fa-solid fa-user" aria-hidden="true"></i>
-									Account
-								</a>
-								{#if $userStore?.is_admin}
-									<a href="/admin" class="dropdown-item" role="menuitem" on:click={closeMenu}>
-										<i class="fa-solid fa-shield" aria-hidden="true"></i>
-										Admin
-									</a>
-								{/if}
-								<a
-									href="/about"
-									class="dropdown-item mobile-only-item"
-									role="menuitem"
-									on:click={closeMenu}
-								>
-									<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-									About
-								</a>
-								<button type="button" class="dropdown-item" role="menuitem" on:click={handleLogout}>
-									<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-									Logout
-								</button>
-							{:else}
-								<a href="/login" class="dropdown-item" role="menuitem" on:click={closeMenu}>
-									<i class="fa-brands fa-discord" aria-hidden="true"></i>
-									Login
-								</a>
-								<a
-									href="/about"
-									class="dropdown-item mobile-only-item"
-									role="menuitem"
-									on:click={closeMenu}
-								>
-									<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-									About
-								</a>
-								<button
-									type="button"
-									class="dropdown-item"
-									role="menuitem"
-									on:click={handleExitDemo}
-								>
-									<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-									Exit Demo
-								</button>
-							{/if}
-							<div class="dropdown-divider"></div>
-							<div class="theme-toggle-container" role="presentation" on:click|stopPropagation>
-								<ThemeToggle />
-							</div>
-						</div>
-					{/if}
-				</div>
+				<UserAccountMenu
+					isAuthenticated={$isAuthenticatedStore}
+					isAdmin={Boolean($userStore?.is_admin)}
+					{safeAvatarUrl}
+					{navUsername}
+					{initial}
+					{dropdownOpen}
+					onToggle={toggleDropdown}
+					onClose={closeMenu}
+					onLogout={handleLogout}
+					onExitDemo={handleExitDemo}
+				/>
 			{:else}
 				<div class="public-theme-toggle">
 					<ThemeToggle />
@@ -325,66 +265,13 @@
 	</div>
 </nav>
 
-<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-	<a
-		href={inDemo ? '/demo' : '/'}
-		class="mob-tab"
-		class:active={inDemo ? pathname.startsWith('/demo') : pathname === '/'}
-		aria-current={(inDemo ? pathname.startsWith('/demo') : pathname === '/') ? 'page' : undefined}
-		on:click={closeMenu}
-	>
-		<i class="fa-solid fa-table-cells" aria-hidden="true"></i>
-		<span>{hasSessionOrDemo ? 'Matchups' : 'Home'}</span>
-	</a>
-	<a
-		href="/events"
-		class="mob-tab"
-		class:active={pathname.startsWith('/events')}
-		aria-current={pathname.startsWith('/events') ? 'page' : undefined}
-		on:click={closeMenu}
-	>
-		<i class="fa-solid fa-trophy" aria-hidden="true"></i>
-		<span>Events</span>
-	</a>
-	{#if hasSessionOrDemo}
-		<button type="button" class="mob-tab mob-log-tab" on:click={handleLogMatch}>
-			<i class="fa-solid fa-plus" aria-hidden="true"></i>
-			<span>Log</span>
-		</button>
-	{/if}
-	<a
-		href="/decks"
-		class="mob-tab"
-		class:active={pathname.startsWith('/decks')}
-		aria-current={pathname.startsWith('/decks') ? 'page' : undefined}
-		on:click={closeMenu}
-	>
-		<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-		<span>Decks</span>
-	</a>
-	<a
-		href="/meta"
-		class="mob-tab"
-		class:active={pathname.startsWith('/meta')}
-		aria-current={pathname.startsWith('/meta') ? 'page' : undefined}
-		on:click={closeMenu}
-	>
-		<i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
-		<span>Meta</span>
-	</a>
-	{#if !hasSessionOrDemo}
-		<a
-			href="/about"
-			class="mob-tab"
-			class:active={pathname.startsWith('/about')}
-			aria-current={pathname.startsWith('/about') ? 'page' : undefined}
-			on:click={closeMenu}
-		>
-			<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-			<span>About</span>
-		</a>
-	{/if}
-</nav>
+<MobileBottomNav
+	{pathname}
+	{inDemo}
+	{hasSessionOrDemo}
+	onCloseMenu={closeMenu}
+	onLogMatch={handleLogMatch}
+/>
 
 <style>
 	.navbar {
@@ -583,161 +470,6 @@
 		border-color: var(--color-primary-dark);
 	}
 
-	.user-dropdown {
-		position: relative;
-		display: inline-block;
-	}
-
-	.user-button {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		height: 36px;
-		padding: 0 0.65rem 0 0.3rem;
-		border: 1px solid transparent;
-		background: transparent;
-		cursor: pointer;
-		border-radius: var(--radius-sm);
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-
-	.user-button:hover,
-	.user-button[aria-expanded='true'] {
-		background: var(--color-bg-hover);
-		border-color: var(--color-border);
-	}
-
-	.user-button i.fa-chevron-down {
-		font-size: 0.68em;
-		margin-left: 0.15rem;
-		transition: transform var(--transition-fast);
-		color: var(--color-text-muted);
-	}
-
-	.user-button[aria-expanded='true'] i.fa-chevron-down {
-		transform: rotate(180deg);
-	}
-
-	.user-avatar {
-		width: 28px;
-		height: 28px;
-		border-radius: var(--radius-xs);
-		object-fit: cover;
-		border: 1px solid var(--color-border);
-	}
-
-	.default-avatar {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 28px;
-		height: 28px;
-		border-radius: var(--radius-xs);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		font-weight: 600;
-		font-size: 0.85rem;
-		border: 1px solid var(--color-primary-dark);
-	}
-
-	.user-name {
-		color: var(--color-text-primary);
-		font-size: 0.85rem;
-		font-weight: 600;
-		max-width: 140px;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.dropdown-menu {
-		position: absolute;
-		top: calc(100% + 0.45rem);
-		right: 0;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		box-shadow: var(--shadow-lg);
-		min-width: 185px;
-		padding: 0.4rem;
-		z-index: 1001;
-		transform-origin: top right;
-		animation: scaleIn 0.14s ease-out forwards;
-	}
-
-	@keyframes scaleIn {
-		from {
-			opacity: 0;
-			transform: scale(0.97);
-		}
-		to {
-			opacity: 1;
-			transform: scale(1);
-		}
-	}
-
-	.dropdown-menu::before {
-		content: '';
-		position: absolute;
-		top: -0.5rem;
-		left: 0;
-		right: 0;
-		height: 0.5rem;
-	}
-
-	.dropdown-divider {
-		height: 1px;
-		background-color: var(--color-border);
-		margin: 0.4rem 0;
-	}
-
-	.theme-toggle-container {
-		padding: 0 0.25rem;
-		margin-top: 0.2rem;
-		display: flex;
-		justify-content: center;
-	}
-
-	.dropdown-item {
-		display: flex;
-		align-items: center;
-		gap: 0.65rem;
-		width: 100%;
-		padding: 0.5rem 0.75rem;
-		border: none;
-		background: none;
-		cursor: pointer;
-		color: var(--color-text-secondary);
-		text-align: left;
-		text-decoration: none;
-		font-size: 0.85rem;
-		white-space: nowrap;
-		border-radius: var(--radius-xs);
-		transition:
-			background-color var(--transition-fast),
-			color var(--transition-fast);
-		font-weight: 500;
-	}
-
-	.dropdown-item i {
-		width: 1.15em;
-		text-align: center;
-		color: var(--color-text-muted);
-		transition: color var(--transition-fast);
-	}
-
-	.dropdown-item:hover {
-		background: var(--color-bg-hover);
-		color: var(--color-text-primary);
-		text-decoration: none;
-	}
-
-	.dropdown-item:hover i {
-		color: var(--color-primary);
-	}
-
 	.login-button {
 		display: inline-flex;
 		align-items: center;
@@ -779,14 +511,6 @@
 		color: var(--color-text-on-etherium);
 	}
 
-	.mobile-only-item {
-		display: none;
-	}
-
-	.mobile-bottom-nav {
-		display: none;
-	}
-
 	@media (max-width: 960px) {
 		.fmt-full {
 			display: none;
@@ -820,78 +544,13 @@
 
 		.nav-link,
 		.log-btn,
-		.user-name,
 		.nav-label {
 			display: none;
-		}
-
-		.mobile-only-item {
-			display: flex;
-		}
-
-		.user-button {
-			gap: 0.3rem;
-			padding: 0 0.42rem 0 0.25rem;
 		}
 
 		.login-button {
 			padding: 0 0.72rem;
 			font-size: 0.8rem;
-		}
-
-		.mobile-bottom-nav {
-			position: fixed;
-			bottom: 0;
-			left: 0;
-			right: 0;
-			z-index: 1000;
-			background: var(--color-bg-elevated);
-			border-top: 1px solid var(--color-border);
-			display: grid;
-			grid-template-columns: repeat(5, minmax(0, 1fr));
-			padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
-			gap: 0.15rem;
-		}
-
-		.mob-tab {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			justify-content: center;
-			gap: 0.2rem;
-			min-height: 50px;
-			padding: 0.3rem 0.2rem;
-			border: 1px solid transparent;
-			border-radius: var(--radius-sm);
-			background: transparent;
-			color: var(--color-text-secondary);
-			font-size: 0.69rem;
-			font-weight: 500;
-			text-decoration: none;
-			cursor: pointer;
-			line-height: 1.1;
-		}
-
-		.mob-tab i {
-			font-size: 0.96rem;
-		}
-
-		.mob-tab:hover {
-			text-decoration: none;
-			color: var(--color-text-primary);
-		}
-
-		.mob-tab.active {
-			color: var(--color-primary);
-			background: var(--color-primary-alpha);
-			font-weight: 600;
-		}
-
-		.mob-log-tab {
-			color: var(--color-primary);
-			border-color: var(--color-primary-alpha);
-			background: var(--color-bg-secondary);
-			font-weight: 600;
 		}
 	}
 
