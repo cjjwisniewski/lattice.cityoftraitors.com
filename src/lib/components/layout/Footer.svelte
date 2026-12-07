@@ -74,6 +74,8 @@
 			<button type="button" class="footer-discord-btn" on:click={() => (showDiscordModal = true)}>
 				Join Discord
 			</button>
+			<span class="footer-sep" aria-hidden="true">&middot;</span>
+			<a href="/about" class="footer-link">About</a>
 		</div>
 		<div class="footer-right">
 			{#if !$isAuthenticatedStore}
@@ -85,7 +87,8 @@
 		</div>
 	</div>
 	<p class="footer-legal">
-		Lattice is unofficial Fan Content permitted under the
+		&copy; {new Date().getFullYear()} City of Traitors &middot; Lattice is unofficial Fan Content permitted
+		under the
 		<a
 			href="https://company.wizards.com/en/legal/fancontentpolicy"
 			target="_blank"
@@ -176,6 +179,7 @@
 	}
 
 	.footer-legal a,
+	.footer-link,
 	.footer-discord-btn {
 		background: none;
 		border: none;
@@ -192,6 +196,7 @@
 	}
 
 	.footer-legal a:hover,
+	.footer-link:hover,
 	.footer-discord-btn:hover {
 		color: var(--color-primary);
 		text-decoration-color: var(--color-primary);
@@ -223,14 +228,27 @@
 	}
 
 	@media (max-width: 600px) {
+		footer {
+			padding: 0.65rem 1rem;
+		}
+
 		.footer-inner {
 			justify-content: center;
 			text-align: center;
+			gap: 0.3rem 0.6rem;
 		}
 
 		.footer-left,
 		.footer-suite {
 			justify-content: center;
+			font-size: 0.72rem;
+		}
+
+		.footer-legal {
+			text-align: center;
+			font-size: 0.65rem;
+			line-height: 1.35;
+			margin-top: 0.35rem;
 		}
 	}
 

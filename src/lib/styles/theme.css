@@ -390,6 +390,30 @@ textarea {
 	color: var(--color-etherium);
 }
 
+/* Role Badges — Machined Esper Etherium tags (parity with Seeker .tier-badge) */
+.role-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.38rem;
+	padding: 0.22rem 0.6rem;
+	border-radius: var(--radius-xs);
+	background: var(--color-bg-secondary);
+	border: 1px solid var(--color-border);
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--color-text-secondary);
+	width: fit-content;
+}
+
+.role-badge.admin {
+	background: var(--color-etherium-bg);
+	border-color: var(--color-etherium-border);
+	color: var(--color-etherium);
+}
+
 /* Diverging heatmap classes */
 .heat-pos-strong {
 	background: var(--heat-pos-strong-bg);

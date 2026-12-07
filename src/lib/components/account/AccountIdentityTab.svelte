@@ -149,23 +149,6 @@
 		font-size: 0.86rem;
 		color: var(--color-text-primary);
 	}
-	.role-badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		padding: 0.22rem 0.6rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: var(--color-text-secondary);
-	}
-	.role-badge.admin {
-		background: var(--color-etherium-bg);
-		border-color: var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
 	.copy-id-btn {
 		display: inline-flex;
 		align-items: center;

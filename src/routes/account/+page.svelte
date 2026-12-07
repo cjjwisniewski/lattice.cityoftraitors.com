@@ -105,13 +105,6 @@
 					{/if}
 				</div>
 			</div>
-
-			<div class="profile-right">
-				<span class="discord-status-badge">
-					<Icon name="discord" />
-					Discord Connected
-				</span>
-			</div>
 		</div>
 
 		<div class="account-tabs" role="tablist" aria-label="Account sections">
@@ -223,12 +216,6 @@
 		flex-wrap: wrap;
 	}
 
-	.profile-right {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
 	.avatar-wrap {
 		position: relative;
 		width: 72px;
@@ -288,50 +275,11 @@
 		color: var(--color-text-secondary);
 	}
 
-	.role-badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		padding: 0.22rem 0.6rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: var(--color-text-secondary);
-	}
-
-	.role-badge.admin {
-		background: var(--color-etherium-bg);
-		border-color: var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
-
-	.discord-status-badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		padding: 0.42rem 0.78rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		color: var(--color-text-secondary);
-		border-radius: var(--radius-sm);
-		font-family: var(--font-mono);
-		font-size: 0.76rem;
-		font-weight: 600;
-		letter-spacing: 0.02em;
-	}
-
 	.account-tabs {
 		display: flex;
-		gap: 0.35rem;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.35rem;
 		border-bottom: 1px solid var(--color-border);
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-
-	.account-tabs::-webkit-scrollbar {
-		display: none;
 	}
 
 	.tab-btn {
@@ -409,9 +357,13 @@
 			font-size: 1.25rem;
 		}
 
+		.account-tabs {
+			gap: 0.15rem 0.25rem;
+		}
+
 		.tab-btn {
-			padding: 0.6rem 0.75rem;
-			font-size: 0.84rem;
+			padding: 0.55rem 0.65rem;
+			font-size: 0.82rem;
 		}
 	}
 </style>

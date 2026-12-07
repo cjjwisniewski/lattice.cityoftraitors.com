@@ -10,7 +10,6 @@
 		fetchTournaments
 	} from '$lib/api';
 	import LandingHero from '$lib/components/brand/LandingHero.svelte';
-	import DiscordInviteModal from '$lib/components/layout/DiscordInviteModal.svelte';
 	import KpiStrip from '$lib/components/matrix/KpiStrip.svelte';
 	import MatchupDrawer from '$lib/components/matrix/MatchupDrawer.svelte';
 	import MatrixMobileCards from '$lib/components/matrix/MatrixMobileCards.svelte';
@@ -55,7 +54,6 @@
 	let drawerLoading = false;
 	let diagnosis: MatchupDiagnosis | null = null;
 	let drawerMetaPct = 0;
-	let showDiscordModal = false;
 	let hydratedTournamentParam = false;
 	let previousFormat: typeof $formatStore | null = null;
 	let loadSeq = 0;
@@ -267,7 +265,7 @@
 	{#if !$authCheckedStore}
 		<div class="surface-card empty-card">Loading session…</div>
 	{:else if !$isAuthenticatedStore}
-		<LandingHero onOpenDiscord={() => (showDiscordModal = true)} />
+		<LandingHero />
 	{:else}
 		<header class="page-header">
 			<div>
@@ -342,8 +340,6 @@
 	}}
 	onDeleteMatch={handleDeleteMatch}
 />
-
-<DiscordInviteModal bind:open={showDiscordModal} />
 
 <style>
 	.page-wide {

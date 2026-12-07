@@ -234,20 +234,6 @@
 		font-size: 0.72rem;
 		color: var(--color-text-muted);
 	}
-	.role-badge {
-		display: inline-block;
-		padding: 0.14rem 0.5rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		font-size: 0.74rem;
-		font-weight: 600;
-	}
-	.role-badge.admin {
-		background: var(--color-etherium-bg);
-		border-color: var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
 	.muted-cell {
 		color: var(--color-text-secondary);
 		font-size: 0.78rem;

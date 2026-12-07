@@ -1,8 +1,6 @@
 <script lang="ts">
 	import Icon from '$lib/components/brand/Icon.svelte';
 
-	export let onOpenDiscord: () => void;
-
 	const previewOpponents = [
 		{ name: 'Stiflenought', share: '14.2%' },
 		{ name: 'Replenish', share: '11.8%' },
@@ -125,10 +123,6 @@
 					<Icon name="flask" />
 					<span>Open Demo</span>
 				</a>
-				<button type="button" class="btn-sec btn-sm" on:click={onOpenDiscord}>
-					<Icon name="discord" />
-					<span>Join Discord</span>
-				</button>
 			</div>
 		</div>
 	</div>
