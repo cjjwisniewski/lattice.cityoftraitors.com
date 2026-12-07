@@ -14,11 +14,11 @@ Lattice shares its foundational neutral surfaces, typography, machined geometry,
   | :--- | :--- | :--- |
   | **Neutral Surfaces (Light / Dark)** | Mineral Platinum (`#f3f5f8` / `#ffffff`) · Obsidian Steel (`#0b0f17` / `#171f2e`) | **Identical** |
   | **Typography** | Self-hosted `IBM Plex Sans` + `IBM Plex Mono` (`tabular-nums`) | **Identical** |
-  | **Backdrop Motif** | Dot-free `64px` diamond lattice SVG (`--lattice-bg`) | **Identical geometry**, tinted in Mycosynth Teal |
+  | **Backdrop Motif** | Dot-free `64px` diamond lattice SVG (`--lattice-bg`) | **Identical geometry**, tinted in Mycosynth Teal (shared `64px` through-line with `cityoftraitors.com`) |
   | **Primary Accent** | Esper Cobalt (`#1d4f91`) / Esper Azure (`#4d88e5`) | **Mycosynth Teal** (`#0f766e` light / `#2bb8ac` dark) |
   | **Sparse Metallic Accent** | Etched Etherium (`#9a7328` / `#d4a84f`) — Foil, Premium, Demo | **Etched Etherium** (`#9a7328` / `#d4a84f`) — Package Deltas (`Δ_inclusion`), Active List stamp, Demo |
-  | **Logo Mark** | Monochrome circular Esper reticle (`currentColor`) | **Monochrome 2×2 Matrix Diamond** (`currentColor`) |
-  | **Radii & Chrome** | `4px` / `6px` / `8px` · `58px` sticky nav · `34px` toolbar controls | **Identical** |
+  | **Logo Mark** | `{C}` colorless mana symbol inside a loupe (`Logo.svelte`) | **Monochrome 2×2 Matrix Diamond** (`currentColor`) |
+  | **Radii & Chrome** | `4px` / `6px` / `8px` · `58px` sticky nav · `34px` toolbar controls | **Identical** (`--radius-xs` `4px`, `--radius-sm` `6px`, `--radius-md`/`lg` `8px`) |
 - **No Template Clutter (Anti-Slop Rules)**:
   - **No** `background-clip: text` gradient headings.
   - **No** cargo-cult `backdrop-filter: blur(...)` glassmorphism over flat backgrounds. Every card, table plate, drawer, and navbar uses solid `1px`-bordered elevated surfaces.
@@ -106,7 +106,7 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 | `--color-error` | `#c92a2a` | `#f06565` | Unfavorable win rate, `-` decklist removals, nemesis drops, destructive actions |
 | `--lattice-bg` | Teal diamond SVG (`0.06` alpha) | Teal diamond SVG (`0.075` alpha) | Subtle `64px` dot-free diamond lattice backdrop |
 | `--nav-height` | `58px` | `58px` | Sticky navbar height |
-| `--radius-xs` / `sm` / `md` / `lg` | `4px` / `6px` / `8px` / `10px` | `4px` / `6px` / `8px` / `10px` | Shared machined corner scale |
+| `--radius-xs` / `sm` / `md` / `lg` | `4px` / `6px` / `8px` / `8px` | `4px` / `6px` / `8px` / `8px` | Shared Material-aligned machined corner scale |
 
 ### Telemetry & Heatmap Tokens
 
@@ -157,7 +157,7 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 	--radius-xs: 4px;
 	--radius-sm: 6px;
 	--radius-md: 8px;
-	--radius-lg: 10px;
+	--radius-lg: 8px;
 
 	/* Mycosynth Teal primary + sparse Etched Etherium accent */
 	--color-primary: #0f766e;
