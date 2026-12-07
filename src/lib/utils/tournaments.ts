@@ -7,6 +7,18 @@ import type {
 } from '$lib/types/lattice';
 import { matchOutcome } from '$lib/utils/metrics';
 
+export interface CreateTournamentPayload {
+	formMode: 'active' | 'completed';
+	name: string;
+	eventType: MatchRecord['event_type'];
+	majorEventId: string;
+	pilotArchetypeSlug: string;
+	pilotDecklistId: string;
+	location: string;
+	eventDate: string;
+	notes: string;
+}
+
 export function eventTypeLabel(t: MatchRecord['event_type']): string {
 	if (t === 'paper_major') return 'Paper Major';
 	if (t === 'paper_local') return 'Paper Local';

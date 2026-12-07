@@ -1,17 +1,6 @@
 <script lang="ts">
 	import type { MajorEventRecord, MatchRecord, PilotDecklist } from '$lib/types/lattice';
-
-	export interface CreateTournamentPayload {
-		formMode: 'active' | 'completed';
-		name: string;
-		eventType: MatchRecord['event_type'];
-		majorEventId: string;
-		pilotArchetypeSlug: string;
-		pilotDecklistId: string;
-		location: string;
-		eventDate: string;
-		notes: string;
-	}
+	import type { CreateTournamentPayload } from '$lib/utils/tournaments';
 
 	export let majorEvents: MajorEventRecord[];
 	export let decklists: PilotDecklist[];

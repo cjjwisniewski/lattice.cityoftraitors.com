@@ -7,7 +7,7 @@
 	export let navUsername: string;
 	export let initial: string;
 	export let dropdownOpen: boolean;
-	export let onToggle: () => void;
+	export let onToggle: (event: MouseEvent) => void;
 	export let onClose: () => void;
 	export let onLogout: () => void;
 	export let onExitDemo: () => void;

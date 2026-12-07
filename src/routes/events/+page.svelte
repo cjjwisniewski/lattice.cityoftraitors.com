@@ -12,9 +12,7 @@
 		updateTournament
 	} from '$lib/api';
 	import ActiveTournamentCard from '$lib/components/events/ActiveTournamentCard.svelte';
-	import CreateTournamentForm, {
-		type CreateTournamentPayload
-	} from '$lib/components/events/CreateTournamentForm.svelte';
+	import CreateTournamentForm from '$lib/components/events/CreateTournamentForm.svelte';
 	import TournamentCard from '$lib/components/events/TournamentCard.svelte';
 	import {
 		DEMO_DECKLISTS,
@@ -34,7 +32,7 @@
 		TournamentRecord
 	} from '$lib/types/lattice';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
-	import { recomputeDemoStats } from '$lib/utils/tournaments';
+	import { recomputeDemoStats, type CreateTournamentPayload } from '$lib/utils/tournaments';
 
 	let tournaments: TournamentRecord[] = [];
 	let majorEvents: MajorEventRecord[] = [];
