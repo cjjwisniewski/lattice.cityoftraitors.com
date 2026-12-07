@@ -132,7 +132,7 @@
 </script>
 
 <svelte:head>
-	<title>Interactive Demo | Lattice</title>
+	<title>Demo | Lattice</title>
 </svelte:head>
 
 <div class="page-wide">
