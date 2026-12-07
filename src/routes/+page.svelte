@@ -271,10 +271,10 @@
 	{:else}
 		<header class="page-header">
 			<div>
-				<h1>Matchup Lattice</h1>
+				<h1>Matchup Matrix</h1>
 				<p class="page-sub">
-					{formatLabel($formatStore)} field-weighted telemetry · Click any cell to inspect play/draw &
-					card splits
+					{formatLabel($formatStore)} field-weighted results · Click any cell to inspect play/draw
+					&amp; card splits
 				</p>
 			</div>
 		</header>

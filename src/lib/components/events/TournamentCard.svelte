@@ -56,6 +56,10 @@
 	$: wasEditing = editingDeck;
 
 	$: deckInfo = resolveTournamentDeckDisplay(tournament, assignedMatches, decklists, metaEntries);
+	$: opponentNameMap = new Map(archetypeOptions.map((a) => [a.slug, a.label]));
+	function opponentLabel(slug: string): string {
+		return opponentNameMap.get(slug) ?? slug;
+	}
 	$: editDecklistOptions = editDeckArchetypeSlug
 		? decklists.filter((d) => d.archetype_slug === editDeckArchetypeSlug)
 		: decklists;
@@ -93,25 +97,23 @@
 				<span class="status-pill mono" class:live={tournament.status === 'active'}>
 					{tournament.status === 'active' ? 'LIVE' : 'COMPLETED'}
 				</span>
-				<span class="type-pill mono">{eventTypeLabel(tournament.event_type)}</span>
-				{#if tournament.major_event_id}
-					<span class="crew-pill mono">
-						<i class="fa-solid fa-users" aria-hidden="true"></i>
-						Crew: {resolveMajorEventName(tournament.major_event_id, majorEvents)}
-					</span>
-				{/if}
 				{#if deckInfo}
 					<span class="deck-pill mono" class:versioned={deckInfo.isVersioned}>
 						<i class="fa-solid fa-layer-group" aria-hidden="true"></i>
 						{deckInfo.label}{deckInfo.inferred ? ' (from rounds)' : ''}
 					</span>
 				{/if}
-				{#if tournament.event_date}
-					<span class="date-pill mono">{tournament.event_date}</span>
+				{#if tournament.major_event_id}
+					<span class="crew-pill mono">
+						<i class="fa-solid fa-users" aria-hidden="true"></i>
+						Crew: {resolveMajorEventName(tournament.major_event_id, majorEvents)}
+					</span>
 				{/if}
-				{#if tournament.location}
-					<span class="loc-pill">{tournament.location}</span>
-				{/if}
+				<span class="trn-inline-meta mono">
+					{eventTypeLabel(tournament.event_type)}
+					{#if tournament.event_date} · {tournament.event_date}{/if}
+					{#if tournament.location} · {tournament.location}{/if}
+				</span>
 			</div>
 			<h3>{tournament.name}</h3>
 		</div>
@@ -256,7 +258,7 @@
 							<li>
 								<span class="mono">
 									{m.round_number ? `Rd ${m.round_number} · ` : ''}
-									{m.games_won}-{m.games_lost}{m.draws ? `-${m.draws}` : ''} vs {m.opponent_archetype_slug}
+									{m.games_won}-{m.games_lost}{m.draws ? `-${m.draws}` : ''} vs {opponentLabel(m.opponent_archetype_slug)}
 								</span>
 								<button
 									type="button"
@@ -282,7 +284,7 @@
 						{#each unassignedMatches.slice(0, 12) as m (m.match_id)}
 							<li>
 								<span class="mono">
-									{m.played_utc.slice(0, 10)} · {m.games_won}-{m.games_lost} vs {m.opponent_archetype_slug}
+									{m.played_utc.slice(0, 10)} · {m.games_won}-{m.games_lost} vs {opponentLabel(m.opponent_archetype_slug)}
 								</span>
 								<button
 									type="button"
@@ -334,8 +336,6 @@
 		border-color: var(--color-success-border);
 		color: var(--color-success);
 	}
-	.type-pill,
-	.date-pill,
 	.deck-pill {
 		display: inline-flex;
 		align-items: center;
@@ -345,11 +345,12 @@
 		border-radius: var(--radius-xs);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		color: var(--color-text-muted);
-	}
-	.deck-pill {
 		color: var(--color-text-primary);
 		font-weight: 600;
+	}
+	.trn-inline-meta {
+		font-size: 0.72rem;
+		color: var(--color-text-muted);
 	}
 	.deck-pill.versioned {
 		background: var(--color-etherium-bg);
@@ -367,10 +368,6 @@
 		background: var(--color-primary-alpha);
 		border: 1px solid var(--color-primary);
 		color: var(--color-primary);
-	}
-	.loc-pill {
-		font-size: 0.74rem;
-		color: var(--color-text-secondary);
 	}
 	.trn-head h3 {
 		margin: 0;

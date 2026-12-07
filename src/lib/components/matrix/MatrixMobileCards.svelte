@@ -48,7 +48,7 @@
 				<div>
 					<h3 class="arch-title">{row.canonical_name}</h3>
 					<div class="arch-meta mono">
-						P_field {formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary.record
+						P<sub>field</sub> {formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary.record
 							.losses} · {row.summary.field_coverage_pct.toFixed(0)}% cov
 					</div>
 				</div>
@@ -162,7 +162,9 @@
 	}
 	.heat-tile.low-sample {
 		border-style: dashed;
-		opacity: 0.8;
+	}
+	.heat-tile.low-sample .tile-sub {
+		opacity: 0.72;
 	}
 	.heat-tile.high-sample {
 		box-shadow: inset 0 -2px 0 currentColor;

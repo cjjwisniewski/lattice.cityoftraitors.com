@@ -95,11 +95,8 @@
 
 <section class="surface-card mcp-panel">
 	<div class="section-title-row">
-		<div class="section-title-icon">
-			<i class="fa-solid fa-key" aria-hidden="true"></i>
-		</div>
 		<div class="head">
-			<h2>MCP API Integration</h2>
+			<h2><i class="fa-solid fa-key title-icon" aria-hidden="true"></i> MCP API Integration</h2>
 			<p class="sub">
 				Connect Gemini CLI, Antigravity, Claude Desktop, Cursor, or OpenCode to your live Lattice
 				ledger via Model Context Protocol.
@@ -228,19 +225,6 @@
 		border-bottom: 1px solid var(--color-border);
 	}
 
-	.section-title-icon {
-		width: 32px;
-		height: 32px;
-		border-radius: var(--radius-sm);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 0.95rem;
-		flex-shrink: 0;
-	}
-
 	.head {
 		min-width: 0;
 	}
@@ -248,6 +232,14 @@
 	.head h2 {
 		margin: 0;
 		font-size: 1.08rem;
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+
+	.title-icon {
+		color: var(--color-primary);
+		font-size: 0.95rem;
 	}
 
 	.table-scroll {

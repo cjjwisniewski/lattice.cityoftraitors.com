@@ -39,8 +39,8 @@
 		<div class="login-logo">
 			<Logo size="4rem" />
 		</div>
-		<h1>Welcome to Lattice</h1>
-		<p class="subtitle">Competitive matchup telemetry for Premodern &amp; Legacy.</p>
+		<h1>Sign in to Lattice</h1>
+		<p class="subtitle">Matchup tracking &amp; decklist testing for Premodern &amp; Legacy.</p>
 
 		{#if errorMessage}
 			<div class="error" role="alert">
@@ -63,10 +63,10 @@
 
 		<button type="button" class="demo-button" on:click={startDemo}>
 			<i class="fa-solid fa-flask" aria-hidden="true"></i>
-			Try Interactive Demo (No Login Required)
+			Try Interactive Demo
 		</button>
 		<p class="demo-hint">
-			Explore a seeded Premodern &amp; Legacy lattice, inspect versioned 75-card decklists, and test
+			Explore a seeded Premodern &amp; Legacy matrix, inspect versioned 75-card decklists, and test
 			quick match logging locally.
 		</p>
 		<a href="/" class="back-link">← Back to Lattice</a>
@@ -82,7 +82,6 @@
 		min-height: calc(100vh - 4rem);
 		padding: 2rem;
 		background: transparent;
-		animation: fadeIn 0.35s ease-out;
 	}
 
 	.login-box {
@@ -107,9 +106,9 @@
 
 	.login-box h1 {
 		margin: 0;
-		font-size: 1.65rem;
+		font-size: 1.35rem;
 		font-weight: 700;
-		letter-spacing: -0.025em;
+		letter-spacing: -0.02em;
 		color: var(--color-text-primary);
 	}
 

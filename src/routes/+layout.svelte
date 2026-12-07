@@ -167,6 +167,8 @@
 	{/if}
 </svelte:head>
 
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
 <div class="app-shell" class:has-chrome={showChrome}>
 	{#if showChrome && bannerData && !($demoModeStore && !$isAuthenticatedStore)}
 		<Banner {bannerData} />
@@ -178,7 +180,7 @@
 		{/if}
 	{/if}
 
-	<main class="app-main">
+	<main id="main-content" tabindex="-1" class="app-main">
 		<slot />
 	</main>
 
@@ -206,7 +208,6 @@
 	.app-main {
 		flex: 1;
 		background: transparent;
-		animation: fadeIn 0.35s ease-out;
 	}
 	.toast-stack {
 		position: fixed;

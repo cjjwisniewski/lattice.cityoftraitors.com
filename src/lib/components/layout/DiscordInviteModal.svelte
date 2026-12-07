@@ -32,12 +32,11 @@
 	>
 		<div class="modal-content">
 			<div class="modal-header">
-				<div class="modal-icon">
-					<i class="fa-brands fa-discord" aria-hidden="true"></i>
-				</div>
 				<div class="title-wrap">
-					<span class="invite-tag mono">Temporary Invite</span>
-					<h2 id="discord-modal-title">Join the City of Traitors</h2>
+					<h2 id="discord-modal-title">
+						<i class="fa-brands fa-discord" aria-hidden="true"></i>
+						<span>Join the City of Traitors Discord</span>
+					</h2>
 				</div>
 				<button type="button" class="close-btn" on:click={close} aria-label="Close modal">
 					<i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -46,25 +45,10 @@
 
 			<div class="modal-body">
 				<p>
-					Join the <strong>City of Traitors</strong> Discord server to discuss Premodern and Legacy matchups,
-					share lists, and get Lattice updates. Once inside, select a role in onboarding to keep your
-					membership.
+					This is a <strong>temporary invite</strong> to the City of Traitors Discord server. Join to
+					discuss Premodern and Legacy matchups, share lists, and set up MCP tools — once inside,
+					pick a role in onboarding so your membership sticks.
 				</p>
-
-				<div class="invite-details">
-					<div class="detail-item">
-						<i class="fa-solid fa-users" aria-hidden="true"></i>
-						<span>Active Premodern &amp; Legacy testing channels</span>
-					</div>
-					<div class="detail-item">
-						<i class="fa-solid fa-robot" aria-hidden="true"></i>
-						<span>MCP client setup &amp; Lattice workflow help</span>
-					</div>
-					<div class="detail-item">
-						<i class="fa-solid fa-comments" aria-hidden="true"></i>
-						<span>Feature requests, feedback &amp; community tournaments</span>
-					</div>
-				</div>
 			</div>
 
 			<div class="modal-actions">
@@ -88,18 +72,17 @@
 	.modal-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(2, 6, 23, 0.72);
+		background: var(--color-backdrop);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		z-index: 2000;
+		z-index: 1100;
 		padding: 1rem;
 	}
 
 	.modal-content {
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
-		border-top: 2px solid var(--color-primary);
 		border-radius: var(--radius-md);
 		max-width: 450px;
 		width: 100%;
@@ -124,38 +107,17 @@
 		min-width: 0;
 	}
 
-	.invite-tag {
-		display: inline-block;
-		width: fit-content;
-		font-size: 0.65rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		padding: 0.08rem 0.4rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
-
-	.modal-icon {
-		width: 36px;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		background: var(--color-discord);
-		color: var(--color-text-on-discord);
+	.modal-header h2 {
 		display: flex;
 		align-items: center;
-		justify-content: center;
-		font-size: 1.15rem;
-		flex-shrink: 0;
-	}
-
-	.modal-header h2 {
+		gap: 0.55rem;
 		font-size: 1.05rem;
 		font-weight: 600;
 		margin: 0;
-		flex: 1;
+	}
+
+	.modal-header h2 i {
+		color: var(--color-discord);
 	}
 
 	.close-btn {
@@ -186,36 +148,11 @@
 		color: var(--color-text-secondary);
 		font-size: 0.9rem;
 		line-height: 1.55;
-		margin: 0 0 1rem;
+		margin: 0;
 	}
 
 	.modal-body strong {
 		color: var(--color-text-primary);
-	}
-
-	.invite-details {
-		display: flex;
-		flex-direction: column;
-		gap: 0.65rem;
-		background: var(--color-bg-secondary);
-		padding: 0.9rem 1rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-	}
-
-	.detail-item {
-		display: flex;
-		align-items: center;
-		gap: 0.65rem;
-		font-size: 0.85rem;
-		color: var(--color-text-secondary);
-	}
-
-	.detail-item i {
-		color: var(--color-primary);
-		width: 16px;
-		text-align: center;
-		flex-shrink: 0;
 	}
 
 	.modal-actions {
@@ -254,15 +191,12 @@
 		background: var(--color-discord);
 		color: var(--color-text-on-discord);
 		text-decoration: none;
-		transition:
-			background-color var(--transition-fast),
-			transform var(--transition-fast);
+		transition: background-color var(--transition-fast);
 	}
 
 	.btn-discord:hover {
 		background: var(--color-discord-hover);
 		text-decoration: none;
-		transform: translateY(-1px);
 	}
 
 	@media (max-width: 640px) {

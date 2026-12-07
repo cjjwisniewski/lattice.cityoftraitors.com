@@ -50,7 +50,7 @@
 		aria-current={pathname.startsWith('/meta') ? 'page' : undefined}
 		on:click={onCloseMenu}
 	>
-		<i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+		<i class="fa-solid fa-chart-bar" aria-hidden="true"></i>
 		<span>Meta</span>
 	</a>
 	{#if !hasSessionOrDemo}

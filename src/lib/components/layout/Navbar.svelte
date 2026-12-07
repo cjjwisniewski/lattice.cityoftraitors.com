@@ -172,7 +172,7 @@
 				aria-label="Metagame"
 				on:click={closeMenu}
 			>
-				<i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+				<i class="fa-solid fa-chart-bar" aria-hidden="true"></i>
 				<span class="nav-label">Metagame</span>
 			</a>
 			<a

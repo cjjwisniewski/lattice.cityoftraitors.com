@@ -70,11 +70,11 @@
 
 <section class="surface-card card">
 	<div class="section-title-row">
-		<div class="section-title-icon">
-			<i class="fa-solid fa-file-lines" aria-hidden="true"></i>
-		</div>
 		<div class="card-title-text">
-			<h2>Tournament Report Markdown Exporter</h2>
+			<h2>
+				<i class="fa-solid fa-file-lines title-icon" aria-hidden="true"></i>
+				Tournament Report Markdown Exporter
+			</h2>
 			<p class="sub">
 				Generate a City of Traitors-ready Markdown table from your {formatLabel($formatStore)} data.
 			</p>
@@ -132,24 +132,19 @@
 		padding-bottom: 0.75rem;
 		border-bottom: 1px solid var(--color-border);
 	}
-	.section-title-icon {
-		width: 32px;
-		height: 32px;
-		border-radius: var(--radius-sm);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 0.95rem;
-		flex-shrink: 0;
-	}
 	.card-title-text {
 		min-width: 0;
 	}
 	h2 {
 		margin: 0;
 		font-size: 1.08rem;
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+	.title-icon {
+		color: var(--color-primary);
+		font-size: 0.95rem;
 	}
 	.sub {
 		margin: 0.2rem 0 0;

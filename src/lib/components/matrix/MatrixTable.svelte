@@ -53,7 +53,7 @@
 				<tr>
 					<th class="col-pilot corner" scope="col">
 						<span>Pilot Archetype</span>
-						<span class="corner-sub mono">P_field · W-L</span>
+						<span class="corner-sub mono">P<sub>field</sub> · W-L</span>
 					</th>
 					{#each matrix.columns as col (col.archetype_slug)}
 						<th class="col-opp" scope="col">
@@ -88,7 +88,7 @@
 									{/if}
 								</div>
 								<div class="pilot-stats mono">
-									P_field {formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary
+									P<sub>field</sub> {formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary
 										.record.losses}
 								</div>
 							</button>
@@ -293,7 +293,9 @@
 	.heat-cell.low-sample {
 		outline: 1px dashed var(--color-border-hover);
 		outline-offset: -3px;
-		opacity: 0.78;
+	}
+	.heat-cell.low-sample .cell-rec {
+		opacity: 0.72;
 	}
 	.heat-cell:focus-visible {
 		outline: 2px solid var(--color-primary);

@@ -9,10 +9,10 @@
 	export let focusLabel = 'All Pilot Decks';
 </script>
 
-<section class="kpi-strip" aria-label="Telemetry key metrics">
+<section class="kpi-strip" aria-label="Performance key metrics">
 	<article class="kpi-card surface-card">
 		<div class="kpi-head">
-			<span class="kpi-label">P_field (Field-Weighted)</span>
+			<span class="kpi-label">Field-Weighted (<span class="kpi-sym mono">P<sub>field</sub></span>)</span>
 			{#if smoothed}
 				<span class="k-tag mono">k=4</span>
 			{/if}
@@ -94,6 +94,10 @@
 		color: var(--color-text-secondary);
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
+	}
+	.kpi-sym {
+		text-transform: none;
+		letter-spacing: 0;
 	}
 	.k-tag {
 		font-size: 0.68rem;

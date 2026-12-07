@@ -77,7 +77,7 @@
 
 		<div class="drawer-body">
 			{#if loading}
-				<p class="muted">Loading matchup telemetry…</p>
+				<p class="muted">Loading matchup breakdown…</p>
 			{:else if diagnosis}
 				<div class="summary-grid">
 					<div class="sum-box">
@@ -96,7 +96,13 @@
 					</div>
 					<div class="sum-box">
 						<span class="sum-lbl">Pilot Delta</span>
-						<span class="sum-val mono">{formatPct(diagnosis.summary.delta_pilot, true)}</span>
+						<span
+							class="sum-val mono"
+							class:pos={(diagnosis.summary.delta_pilot ?? 0) > 0}
+							class:neg={(diagnosis.summary.delta_pilot ?? 0) < 0}
+						>
+							{formatPct(diagnosis.summary.delta_pilot, true)}
+						</span>
 					</div>
 				</div>
 
@@ -145,7 +151,7 @@
 				</section>
 
 				<section class="drawer-sec">
-					<h3 class="sec-title">Decklist & Package Deltas (Δ_inclusion)</h3>
+					<h3 class="sec-title">Decklist &amp; Package Deltas</h3>
 					{#if diagnosis.inclusion_deltas.length === 0}
 						<p class="muted">No decklist version cohorts meeting the sample threshold yet.</p>
 					{:else}
@@ -157,7 +163,11 @@
 											<span class="pkg-tag mono">PACKAGE</span>
 										{/if}
 										<span class="pkg-label">{item.label}</span>
-										<span class="pkg-delta mono">
+										<span
+											class="pkg-delta mono"
+											class:pos={(item.delta_inclusion ?? 0) > 0}
+											class:neg={(item.delta_inclusion ?? 0) < 0}
+										>
 											{formatPct(item.delta_inclusion, true)}
 										</span>
 									</div>
@@ -174,7 +184,7 @@
 				</section>
 
 				<section class="drawer-sec">
-					<h3 class="sec-title">Observed Opponent Tech (Δ_nemesis)</h3>
+					<h3 class="sec-title">Observed Opponent Tech</h3>
 					{#if diagnosis.nemesis_deltas.length === 0}
 						<p class="muted">Tag opponent key cards during logging to surface nemesis swings.</p>
 					{:else}
@@ -263,7 +273,7 @@
 	.drawer-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(7, 10, 16, 0.55);
+		background: var(--color-backdrop);
 		z-index: 1090;
 	}
 	.drawer {
@@ -317,6 +327,10 @@
 		gap: 0.3rem;
 		cursor: pointer;
 	}
+	.log-pairing-btn:hover {
+		background: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
+	}
 	.close-btn {
 		height: 30px;
 		width: 30px;
@@ -325,6 +339,11 @@
 		background: var(--color-bg-secondary);
 		color: var(--color-text-secondary);
 		cursor: pointer;
+	}
+	.close-btn:hover {
+		background: var(--color-bg-hover);
+		border-color: var(--color-border-hover);
+		color: var(--color-text-primary);
 	}
 	.drawer-body {
 		padding: 1rem;
@@ -354,6 +373,14 @@
 	.sum-val {
 		font-size: 0.9rem;
 		font-weight: 600;
+	}
+	.sum-val.pos,
+	.pkg-delta.pos {
+		color: var(--color-success);
+	}
+	.sum-val.neg,
+	.pkg-delta.neg {
+		color: var(--color-error);
 	}
 	.sec-title {
 		margin: 0 0 0.5rem;

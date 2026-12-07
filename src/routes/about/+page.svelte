@@ -6,36 +6,42 @@
 	const metrics = [
 		{
 			name: 'Field-Weighted Performance (P_field)',
+			displayHtml: 'Field-Weighted Performance (P<sub>field</sub>)',
 			icon: 'fa-chart-line',
 			description:
 				'Weighted average of your archetype matchup win rates scaled by each opponent archetype’s current MTGTop8 metagame share.'
 		},
 		{
 			name: 'Field Coverage %',
+			displayHtml: 'Field Coverage %',
 			icon: 'fa-chart-pie',
 			description:
 				'Percentage of the active format metagame represented across opponents you have actually played against.'
 		},
 		{
-			name: 'Execution Spread (P_field − Raw Win %)',
+			name: 'Execution Spread',
+			displayHtml: 'Execution Spread (P<sub>field</sub> &minus; Raw Win %)',
 			icon: 'fa-scale-balanced',
 			description:
 				'Shows whether your raw record outperforms or trails your expected field-weighted win rate based on pairing strength.'
 		},
 		{
-			name: 'Pilot Delta (Δ_pilot)',
+			name: 'Pilot Delta',
+			displayHtml: 'Pilot Delta (&Delta;<sub>pilot</sub>)',
 			icon: 'fa-gauge-high',
 			description:
 				'Compares your personal matchup win rate against anonymized City of Traitors community performance in the same pairing.'
 		},
 		{
 			name: 'Bayesian Smoothing (k = 4)',
+			displayHtml: 'Bayesian Smoothing (k = 4)',
 			icon: 'fa-sliders',
 			description:
 				'Optional conjugate prior toward 50% so small samples (1–0 or 0–1) do not swing win-rate estimates disproportionately.'
 		},
 		{
 			name: 'Package Delta & Nemesis Delta',
+			displayHtml: 'Package Delta &amp; Nemesis Delta',
 			icon: 'fa-code-compare',
 			description:
 				'Measures card-level win-rate deltas across 75-card decklist revisions (grouping simultaneous swaps to prevent confounding) and flags opponent hate cards correlated with losses.'
@@ -78,10 +84,10 @@
 	<div class="about-content">
 		<h1>About Lattice</h1>
 		<p class="about-lead">
-			Lattice is a competitive Magic: The Gathering matchup telemetry platform built for Premodern
-			and Legacy pilots. Log rounds offline at tournaments, track 75-card decklist revisions with
-			automatic Package Diffs, compare your results against MTGTop8 field shares, and connect
-			Gemini, Claude, or Cursor directly via Model Context Protocol (MCP).
+			Lattice is a match and testing tracker for Premodern and Legacy pilots. Log rounds offline
+			at tournaments, compare 75-card decklist revisions with automatic Package Diffs, weigh your
+			results against MTGTop8 field shares, and connect Gemini, Claude, or Cursor via Model Context
+			Protocol (MCP).
 		</p>
 
 		<div class="contact-card">
@@ -106,7 +112,7 @@
 			{/if}
 		</div>
 
-		<h2>Telemetry Metrics</h2>
+		<h2>How Metrics Work</h2>
 		<p>How Lattice turns raw match logs and MTGTop8 snapshots into actionable matchup signals.</p>
 
 		<div class="cards-grid">
@@ -114,7 +120,7 @@
 				<article class="info-card">
 					<div class="card-title">
 						<i class={`fa-solid ${m.icon}`} aria-hidden="true"></i>
-						<h3>{m.name}</h3>
+						<h3>{@html m.displayHtml}</h3>
 					</div>
 					<p>{m.description}</p>
 				</article>
@@ -183,7 +189,6 @@
 		max-width: 900px;
 		margin: 0 auto;
 		padding: 1.75rem 1.25rem;
-		animation: fadeIn 0.35s ease-out;
 	}
 
 	.about-content {
@@ -192,15 +197,14 @@
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
 		border: 1px solid var(--color-border);
-		border-top: 2px solid var(--color-primary);
 	}
 
 	.about-content h1 {
 		text-align: left;
 		margin: 0 0 0.75rem;
-		font-size: 1.6rem;
+		font-size: 1.35rem;
 		font-weight: 700;
-		letter-spacing: -0.025em;
+		letter-spacing: -0.02em;
 		color: var(--color-text-primary);
 	}
 
@@ -313,26 +317,26 @@
 
 	.cards-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-		gap: 0.75rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.9rem 1.5rem;
 		margin-top: 1rem;
 	}
 
 	.three-col {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-		gap: 0.75rem;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.9rem 1.5rem;
 		margin-top: 1rem;
 	}
 
 	.info-card {
-		padding: 0.95rem 1rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
+		padding: 0.25rem 0 0.75rem;
+		background: transparent;
+		border: none;
+		border-bottom: 1px solid var(--color-border-light);
 		display: flex;
 		flex-direction: column;
-		gap: 0.4rem;
+		gap: 0.35rem;
 	}
 
 	.card-title {
@@ -360,21 +364,21 @@
 	}
 
 	.commands-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-		gap: 0.65rem;
-		margin-top: 1rem;
+		display: flex;
+		flex-direction: column;
+		margin-top: 0.75rem;
+		border-top: 1px solid var(--color-border-light);
 	}
 
 	.command-card {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.35rem;
-		padding: 0.8rem 0.9rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
+		display: grid;
+		grid-template-columns: 210px 1fr;
+		align-items: baseline;
+		gap: 0.35rem 1rem;
+		padding: 0.65rem 0;
+		background: transparent;
+		border: none;
+		border-bottom: 1px solid var(--color-border-light);
 	}
 
 	.command-name {
@@ -382,16 +386,21 @@
 		font-size: 0.8rem;
 		font-weight: 600;
 		color: var(--color-primary);
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-xs);
-		padding: 0.12rem 0.42rem;
+		padding: 0;
 	}
 
 	.command-desc {
-		font-size: 0.82rem;
+		font-size: 0.84rem;
 		color: var(--color-text-secondary);
 		line-height: 1.45;
+	}
+
+	@media (max-width: 720px) {
+		.cards-grid,
+		.three-col,
+		.command-card {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	@media (max-width: 600px) {

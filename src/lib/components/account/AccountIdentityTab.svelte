@@ -12,29 +12,26 @@
 <div class="tab-panel">
 	<section class="surface-card settings-card">
 		<div class="section-title-row">
-			<div class="section-title-icon">
-				<i class="fa-solid fa-id-card" aria-hidden="true"></i>
-			</div>
 			<div class="card-head">
-				<h2>Account Information</h2>
+				<h2><i class="fa-solid fa-id-card title-icon" aria-hidden="true"></i> Account Information</h2>
 				<p class="card-sub">Identity and role details synced from Discord OAuth.</p>
 			</div>
 		</div>
 
-		<div class="info-grid">
-			<div class="info-card">
-				<span class="info-label">Username</span>
-				<span class="info-value">{handleUsername || user.display_name}</span>
+		<dl class="info-ledger">
+			<div class="info-row">
+				<dt class="info-label">Username</dt>
+				<dd class="info-value">{handleUsername || user.display_name}</dd>
 			</div>
 
-			<div class="info-card">
-				<span class="info-label">Display Name</span>
-				<span class="info-value">{user.display_name}</span>
+			<div class="info-row">
+				<dt class="info-label">Display Name</dt>
+				<dd class="info-value">{user.display_name}</dd>
 			</div>
 
-			<div class="info-card">
-				<span class="info-label">Account Role</span>
-				<div class="info-value">
+			<div class="info-row">
+				<dt class="info-label">Account Role</dt>
+				<dd class="info-value">
 					<span class="role-badge" class:admin={user.is_admin}>
 						<i
 							class={`fa-solid ${user.is_admin ? 'fa-shield-halved' : 'fa-user'}`}
@@ -42,17 +39,24 @@
 						></i>
 						{user.is_admin ? 'Administrator' : 'Pilot'}
 					</span>
-				</div>
+				</dd>
 			</div>
 
-			<div class="info-card">
-				<span class="info-label">Default Format</span>
-				<span class="info-value">{formatLabel(user.default_format)}</span>
+			<div class="info-row">
+				<dt class="info-label">Default Format</dt>
+				<dd class="info-value">{formatLabel(user.default_format)}</dd>
 			</div>
 
-			<div class="info-card id-card">
-				<div class="id-header">
-					<span class="info-label">User ID</span>
+			<div class="info-row">
+				<dt class="info-label">User ID</dt>
+				<dd class="info-value id-row">
+					<span class="user-id-mono mono">
+						{#if userIdChunks.length > 0}
+							{userIdChunks.join(' ')}
+						{:else}
+							{user.user_id}
+						{/if}
+					</span>
 					<button
 						type="button"
 						class="copy-id-btn"
@@ -63,18 +67,9 @@
 						<i class={`fa-solid ${copiedUserId ? 'fa-check' : 'fa-copy'}`} aria-hidden="true"></i>
 						<span>{copiedUserId ? 'Copied' : 'Copy'}</span>
 					</button>
-				</div>
-				<div class="user-id-pill mono">
-					{#if userIdChunks.length > 0}
-						{#each userIdChunks as chunk}
-							<span class="id-chunk">{chunk}</span>
-						{/each}
-					{:else}
-						<span>{user.user_id}</span>
-					{/if}
-				</div>
+				</dd>
 			</div>
-		</div>
+		</dl>
 	</section>
 </div>
 
@@ -99,62 +94,62 @@
 		padding-bottom: 0.75rem;
 		border-bottom: 1px solid var(--color-border);
 	}
-	.section-title-icon {
-		width: 32px;
-		height: 32px;
-		border-radius: var(--radius-sm);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 0.95rem;
-		flex-shrink: 0;
-	}
 	.card-head h2 {
 		margin: 0;
 		font-size: 1.08rem;
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+	.title-icon {
+		color: var(--color-primary);
+		font-size: 0.95rem;
 	}
 	.card-sub {
 		margin: 0.2rem 0 0;
 		font-size: 0.84rem;
 		color: var(--color-text-secondary);
 	}
-	.info-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-		gap: 0.85rem;
-	}
-	.info-card {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: 0.85rem 1rem;
+	.info-ledger {
+		margin: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
 	}
-	.info-card.id-card {
-		grid-column: 1 / -1;
-	}
-	.id-header {
-		display: flex;
+	.info-row {
+		display: grid;
+		grid-template-columns: 160px 1fr;
 		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
+		gap: 0.5rem 1.25rem;
+		padding: 0.72rem 0;
+		border-bottom: 1px solid var(--color-border-light);
+	}
+	.info-row:last-child {
+		border-bottom: none;
+		padding-bottom: 0;
 	}
 	.info-label {
 		color: var(--color-text-secondary);
-		font-size: 0.74rem;
+		font-size: 0.76rem;
 		text-transform: uppercase;
 		font-weight: 600;
 		letter-spacing: 0.05em;
 	}
 	.info-value {
+		margin: 0;
 		color: var(--color-text-primary);
 		font-weight: 600;
-		font-size: 0.95rem;
+		font-size: 0.94rem;
 		word-break: break-word;
+	}
+	.id-row {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	.user-id-mono {
+		font-size: 0.86rem;
+		color: var(--color-text-primary);
 	}
 	.role-badge {
 		display: inline-flex;
@@ -172,25 +167,6 @@
 		background: var(--color-etherium-bg);
 		border-color: var(--color-etherium-border);
 		color: var(--color-etherium);
-	}
-	.user-id-pill {
-		display: inline-flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 0.4rem 0.5rem;
-		background: var(--color-bg-hover);
-		border: 1px solid var(--color-border);
-		padding: 0.35rem 0.75rem;
-		border-radius: var(--radius-sm);
-		font-size: 0.88rem;
-		font-weight: 600;
-		color: var(--color-text-primary);
-		width: fit-content;
-		max-width: 100%;
-		letter-spacing: 0.02em;
-	}
-	.id-chunk {
-		letter-spacing: 0.05em;
 	}
 	.copy-id-btn {
 		display: inline-flex;
@@ -213,6 +189,10 @@
 	@media (max-width: 640px) {
 		.settings-card {
 			padding: 1rem;
+		}
+		.info-row {
+			grid-template-columns: 1fr;
+			gap: 0.25rem;
 		}
 	}
 </style>

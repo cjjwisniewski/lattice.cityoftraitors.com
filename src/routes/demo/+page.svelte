@@ -137,7 +137,7 @@
 
 <div class="page-wide">
 	<header class="page-header">
-		<h1>Premodern Matchup Lattice</h1>
+		<h1>Premodern Matchup Matrix</h1>
 		<p class="page-sub">
 			Interactive sandbox preview · Click any cell to inspect play/draw splits, package deltas, and
 			nemesis cards
@@ -192,7 +192,7 @@
 	.page-wide {
 		max-width: 1540px;
 		margin: 0 auto;
-		padding: 1.25rem 1rem 0;
+		padding: 1.25rem 1rem 2rem;
 	}
 	.page-header {
 		margin-bottom: 0.85rem;
