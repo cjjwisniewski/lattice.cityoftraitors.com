@@ -1,0 +1,29 @@
+# Lattice
+
+> Premodern and Legacy Magic: The Gathering matchup matrix, field-weighted performance (`P_field`) engine, tournament log, and versioned 75-card decklist tracker.
+
+## Public Pages
+
+- [Home](https://lattice.cityoftraitors.com/): Overview of field-weighted matchup tracking, 75-card builds, and offline/MCP support.
+- [Metagame Snapshot](https://lattice.cityoftraitors.com/meta): MTGTop8 metagame shares, macro-archetype breakdowns, and staple inclusion rates.
+- [Interactive Demo](https://lattice.cityoftraitors.com/demo): Seeded Premodern matchup lattice with package deltas, play/draw splits, and local round logging.
+- [About](https://lattice.cityoftraitors.com/about): Methodology, `P_field` weighting, and City of Traitors Discord info.
+- [Sitemap](https://lattice.cityoftraitors.com/sitemap.xml): XML sitemap of public routes.
+
+## MCP Server Integration
+
+Lattice exposes an authenticated JSON-RPC 2.0 Model Context Protocol (MCP) endpoint for AI coding and chat clients:
+
+- **Endpoint**: `https://lattice.azure-api.net/mcp`
+- **Auth**: `Authorization: Bearer <token>` (tokens issued in `/account` under MCP Integration)
+- **Tools**:
+  - `get_metagame_snapshot(format, timeframe?)`
+  - `get_performance_matrix(format, scope?, smoothed?, last_n_matches?, event_name?, tournament_id?, major_event_id?)`
+  - `list_tournaments(format?, status?)`
+  - `log_match_result(format, pilot_deck, opponent_deck, games_won, games_lost, ...)`
+  - `diagnose_matchup(format, pilot_deck, opponent_deck, min_sample?, tournament_id?, major_event_id?)`
+  - `analyze_card_impact(format, pilot_deck?, opponent_deck?, card_name?, min_sample?)`
+
+## Private Routes
+
+Authenticated user routes (`/log`, `/decks`, `/events`, `/account`, `/admin`, `/login`) are disallowed in `robots.txt` and marked `noindex`.
