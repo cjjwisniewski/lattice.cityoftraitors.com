@@ -58,16 +58,15 @@
 
 	<div class="snippet-head">
 		<div class="snippet-lbl mono">{configHeaderLabel}</div>
-		<button type="button" class="btn-sm" on:click={() => onCopyConfig(activeConfigSnippet)}>
+		<button type="button" class="btn-sec sm" on:click={() => onCopyConfig(activeConfigSnippet)}>
 			<Icon name={copiedConfig ? 'check' : 'copy'} />
 			{copiedConfig ? 'Copied' : 'Copy JSON'}
 		</button>
 	</div>
 	<pre class="mono">{activeConfigSnippet}</pre>
 	<p class="auth-note">
-		Auth header: <code class="mono">Authorization: Bearer &lt;token&gt;</code>. Clients that require
-		OAuth 2.1 dynamic registration without a Bearer header option (such as consumer web connectors
-		without a token field) require a client that accepts Bearer headers.
+		Auth header: <code class="mono">Authorization: Bearer &lt;token&gt;</code>. Requires an MCP
+		client that supports Bearer headers (OAuth-only web connectors are not supported).
 	</p>
 </div>
 
@@ -112,7 +111,7 @@
 		background: var(--color-bg-hover);
 	}
 	.client-tab.active {
-		border-color: var(--color-primary);
+		border-color: var(--color-primary-border);
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 		font-weight: 600;
@@ -148,16 +147,16 @@
 	.tools-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		border-top: 1px solid var(--color-border-light);
 	}
 	.tool-card {
-		padding: 0.65rem 0.8rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
+		padding: 0.65rem 0;
+		background: transparent;
+		border: none;
+		border-bottom: 1px solid var(--color-border-light);
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: 0.2rem;
 	}
 	.tool-top {
 		display: flex;
@@ -210,20 +209,6 @@
 		background: var(--color-bg-secondary);
 		font-size: 0.74rem;
 		overflow-x: auto;
-	}
-	.btn-sm {
-		height: 30px;
-		padding: 0 0.65rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.78rem;
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		cursor: pointer;
 	}
 	@media (max-width: 640px) {
 		.client-tab {

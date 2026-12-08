@@ -85,11 +85,25 @@
 		font-weight: 600;
 	}
 	.close-btn {
-		background: transparent;
-		border: none;
-		color: var(--color-text-muted);
+		height: 30px;
+		width: 30px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
 		cursor: pointer;
-		padding: 0.2rem;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
+	}
+	.close-btn:hover {
+		background: var(--color-bg-hover);
+		border-color: var(--color-border-hover);
+		color: var(--color-text-primary);
 	}
 	.empty {
 		margin: 0.25rem 0;

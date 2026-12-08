@@ -112,7 +112,7 @@
 		</div>
 		<div class="endpoint-row">
 			<code class="endpoint-url mono">{mcpEndpointUrl}</code>
-			<button type="button" class="btn-sm copy-url-btn" on:click={handleCopyEndpoint}>
+			<button type="button" class="btn-sec sm copy-url-btn" on:click={handleCopyEndpoint}>
 				<Icon name={copiedUrl ? 'check' : 'copy'} />
 				{copiedUrl ? 'Copied' : 'Copy URL'}
 			</button>
@@ -137,7 +137,7 @@
 				<strong>New Token (shown once):</strong>
 				<button
 					type="button"
-					class="btn-sm"
+					class="btn-sec sm"
 					on:click={() => copyText(newlyMintedToken || '', 'MCP token')}
 				>
 					<Icon name="copy" />
@@ -174,19 +174,23 @@
 									<span class="rev-confirm">
 										<button
 											type="button"
-											class="rev-btn"
+											class="btn-danger sm"
 											on:click={() => handleRevoke(tok.token_id)}
 										>
 											Confirm?
 										</button>
-										<button type="button" class="btn-sm" on:click={() => (confirmRevokeId = null)}>
+										<button
+											type="button"
+											class="btn-sec sm"
+											on:click={() => (confirmRevokeId = null)}
+										>
 											Cancel
 										</button>
 									</span>
 								{:else}
 									<button
 										type="button"
-										class="rev-btn"
+										class="btn-danger sm"
 										on:click={() => (confirmRevokeId = tok.token_id)}
 									>
 										Revoke
@@ -282,7 +286,7 @@
 		font-size: 0.72rem;
 		color: var(--color-primary);
 		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary-alpha);
+		border: 1px solid var(--color-primary-border);
 		padding: 0.1rem 0.42rem;
 		border-radius: var(--radius-xs);
 	}
@@ -343,27 +347,6 @@
 		font-size: 0.78rem;
 	}
 
-	.btn-sm {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.35rem;
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-elevated);
-		color: var(--color-text-primary);
-		border-radius: var(--radius-xs);
-		padding: 0.25rem 0.58rem;
-		font-size: 0.76rem;
-		font-weight: 500;
-		cursor: pointer;
-		white-space: nowrap;
-	}
-
-	.btn-sm:hover {
-		background: var(--color-bg-hover);
-		border-color: var(--color-border-hover);
-	}
-
 	.muted {
 		margin: 0;
 		font-size: 0.84rem;
@@ -400,17 +383,6 @@
 		gap: 0.35rem;
 	}
 
-	.rev-btn {
-		border: 1px solid var(--color-error-border);
-		background: var(--color-error-bg);
-		color: var(--color-error);
-		border-radius: var(--radius-xs);
-		padding: 0.22rem 0.55rem;
-		font-size: 0.76rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
 	@media (max-width: 640px) {
 		.mcp-panel {
 			padding: 1rem;
@@ -433,7 +405,7 @@
 		.create-row :global(.btn-pri) {
 			width: 100%;
 		}
-		.rev-btn {
+		.act-col button {
 			min-height: 36px;
 		}
 	}

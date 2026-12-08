@@ -339,7 +339,7 @@
 	}
 
 	.fmt-btn {
-		border: none;
+		border: 1px solid transparent;
 		background: transparent;
 		color: var(--color-text-secondary);
 		font-size: 0.76rem;
@@ -349,6 +349,7 @@
 		cursor: pointer;
 		transition:
 			background-color var(--transition-fast),
+			border-color var(--transition-fast),
 			color var(--transition-fast);
 	}
 
@@ -357,8 +358,9 @@
 	}
 
 	.fmt-btn.active {
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
+		color: var(--color-primary);
 	}
 
 	.fmt-short {
@@ -405,7 +407,7 @@
 	.nav-link.active {
 		color: var(--color-primary);
 		background: var(--color-primary-alpha);
-		border-color: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
 		font-weight: 600;
 	}
 
@@ -441,7 +443,7 @@
 	}
 
 	.outbox-badge.syncing {
-		border-color: var(--color-primary);
+		border-color: var(--color-primary-border);
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 	}
@@ -454,21 +456,23 @@
 		height: 34px;
 		padding: 0 0.85rem;
 		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
+		border: 1px solid var(--color-primary-border);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
 		font-size: 0.84rem;
 		font-weight: 600;
 		cursor: pointer;
 		white-space: nowrap;
 		transition:
 			background-color var(--transition-fast),
-			border-color var(--transition-fast);
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 
 	.log-btn:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 
 	.login-button {
@@ -478,9 +482,9 @@
 		gap: 0.3em;
 		height: 34px;
 		padding: 0 0.9rem;
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		border: 1px solid var(--color-primary);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		border-radius: var(--radius-sm);
 		text-decoration: none;
 		font-size: 0.84rem;
@@ -495,8 +499,9 @@
 	}
 
 	.login-button:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 		text-decoration: none;
 	}
 

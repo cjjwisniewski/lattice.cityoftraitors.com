@@ -94,7 +94,7 @@
 		border-bottom: 1px solid var(--color-border-light);
 	}
 	.pref-select {
-		height: 38px;
+		height: 36px;
 		min-width: 150px;
 		padding: 0 0.7rem;
 		border-radius: var(--radius-sm);
@@ -131,7 +131,7 @@
 			flex-direction: column;
 			align-items: flex-start;
 			gap: 0.75rem;
-			padding: 0.85rem;
+			padding: 0.75rem 0;
 		}
 		.pref-select {
 			width: 100%;

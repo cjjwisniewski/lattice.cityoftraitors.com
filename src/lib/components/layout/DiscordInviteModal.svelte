@@ -32,7 +32,7 @@
 		use:focusTrap
 	>
 		<div class="modal-card">
-			<button type="button" class="modal-close" on:click={close} aria-label="Close dialog">
+			<button type="button" class="close-btn" on:click={close} aria-label="Close dialog">
 				<Icon name="xmark" />
 			</button>
 
@@ -86,19 +86,19 @@
 		text-align: left;
 	}
 
-	.modal-close {
+	.close-btn {
 		position: absolute;
 		top: 0.85rem;
 		right: 0.85rem;
-		width: 34px;
-		height: 34px;
+		width: 30px;
+		height: 30px;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		background: transparent;
-		border: 1px solid transparent;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		color: var(--color-text-muted);
+		color: var(--color-text-secondary);
 		cursor: pointer;
 		transition:
 			background-color var(--transition-fast),
@@ -106,9 +106,9 @@
 			color var(--transition-fast);
 	}
 
-	.modal-close:hover {
+	.close-btn:hover {
 		background: var(--color-bg-hover);
-		border-color: var(--color-border);
+		border-color: var(--color-border-hover);
 		color: var(--color-text-primary);
 	}
 
@@ -142,6 +142,11 @@
 	@media (max-width: 640px) {
 		.modal-card {
 			padding: 1.35rem;
+		}
+
+		.close-btn {
+			width: 36px;
+			height: 36px;
 		}
 
 		.modal-actions {

@@ -19,7 +19,7 @@
 	<div class="rail-head">
 		<span class="rail-title">Pilot Decks</span>
 		{#if !readOnly}
-			<button type="button" class="import-btn" on:click={onOpenImport}>
+			<button type="button" class="btn-pri sm" on:click={onOpenImport}>
 				<Icon name="plus" />
 				<span>Import 75</span>
 			</button>
@@ -70,20 +70,6 @@
 	.rail-title {
 		font-size: 0.9rem;
 		font-weight: 700;
-	}
-	.import-btn {
-		height: 30px;
-		padding: 0 0.65rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-		font-size: 0.78rem;
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		cursor: pointer;
 	}
 	.rail-empty {
 		margin: 0;

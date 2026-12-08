@@ -125,7 +125,7 @@
 
 		.mob-log-tab {
 			color: var(--color-primary);
-			border-color: var(--color-primary-alpha);
+			border-color: var(--color-primary-border);
 			background: var(--color-bg-secondary);
 			font-weight: 600;
 		}

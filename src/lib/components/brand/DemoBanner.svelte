@@ -66,7 +66,7 @@
 					<Icon name="rotate" />
 					<span>
 						{#if resetSuccess}
-							Reset!
+							Reset
 						{:else if confirmReset}
 							Confirm?
 						{:else}
@@ -181,14 +181,15 @@
 	}
 
 	.demo-btn-primary {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
+		color: var(--color-primary);
 	}
 
 	.demo-btn-primary:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 		text-decoration: none;
 	}
 

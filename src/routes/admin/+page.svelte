@@ -209,8 +209,9 @@
 	async function handleSync(formats: FormatId[]): Promise<void> {
 		syncing = true;
 		try {
-			const res = await triggerAdminMetaSync(formats);
-			pushToast(`Meta sync queued/completed (${JSON.stringify(res).slice(0, 80)})`, 'success');
+			await triggerAdminMetaSync(formats);
+			const fmtLabels = formats.map((f) => f.charAt(0).toUpperCase() + f.slice(1)).join(' & ');
+			pushToast(`Metagame sync completed for ${fmtLabels}.`, 'success');
 			await Promise.all([loadArchetypesData($formatStore), loadOverviewData()]);
 		} catch (e) {
 			pushToast(e instanceof Error ? e.message : 'Meta sync failed', 'error');
@@ -597,7 +598,7 @@
 		border: 1px solid var(--color-border);
 		padding: 0 0.85rem;
 		height: 36px;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		font-weight: 600;
 		color: var(--color-text-primary);
@@ -611,7 +612,7 @@
 		color: var(--color-success);
 		padding: 0 0.85rem;
 		height: 36px;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		font-size: 0.825rem;
 		font-weight: 600;
 	}
@@ -639,7 +640,7 @@
 		border: 1px solid var(--color-border);
 		padding: 0 0.85rem;
 		height: 36px;
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		font-weight: 500;
 	}
 	.card-counter strong {
@@ -656,7 +657,7 @@
 		justify-content: center;
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		color: var(--color-text-secondary);
 		cursor: pointer;
 		font-size: 0.9rem;
@@ -729,7 +730,7 @@
 	}
 	.tab-btn.active .tab-badge {
 		background: var(--color-primary-alpha);
-		border-color: var(--color-primary-alpha);
+		border-color: var(--color-primary-border);
 		color: var(--color-primary);
 	}
 	.tab-badge.alert {

@@ -352,7 +352,7 @@
 		padding: 0.1rem 0.45rem;
 		border-radius: var(--radius-xs);
 		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		color: var(--color-primary);
 		text-decoration: none;
 		font-weight: 600;

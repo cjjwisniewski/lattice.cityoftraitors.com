@@ -177,7 +177,7 @@
 		letter-spacing: 0.04em;
 	}
 	.select-inp {
-		height: 38px;
+		height: 36px;
 		width: 100%;
 		padding: 0 0.65rem;
 		border-radius: var(--radius-sm);

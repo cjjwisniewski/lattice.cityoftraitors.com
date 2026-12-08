@@ -192,7 +192,7 @@
 			{#if creating}
 				Saving…
 			{:else if formMode === 'active'}
-				Start Live Session (Auto-attaches Rounds)
+				Start Live Tournament
 			{:else}
 				Save Historical Event
 			{/if}

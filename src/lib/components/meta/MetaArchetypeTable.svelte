@@ -159,11 +159,11 @@
 		height: 100%;
 		background: var(--color-primary);
 	}
-	.staples-plate {
-		padding: 0.65rem;
+	.expand-row td {
 		background: var(--color-bg-secondary);
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border-light);
+	}
+	.staples-plate {
+		padding: 0.15rem 0;
 	}
 	.staples-grid {
 		display: grid;

@@ -94,7 +94,7 @@
 								<td>
 									<button
 										type="button"
-										class="btn-sec sm"
+										class="btn-danger sm"
 										disabled={deletingMajorId === me.major_event_id}
 										on:click={() => onDelete(me)}
 										title="Delete tag (keeps pilot events and matches intact)"

@@ -138,7 +138,7 @@
 	<div class="trn-actions">
 		<a
 			href="{inDemo ? '/demo' : '/'}?tournament={encodeURIComponent(tournament.tournament_id)}"
-			class="btn-sm"
+			class="btn-sec sm"
 		>
 			<Icon name="table-cells" />
 			<span>View Lattice</span>
@@ -148,36 +148,42 @@
 				href="{inDemo ? '/demo' : '/'}?major_event={encodeURIComponent(
 					tournament.major_event_id
 				)}&scope=community"
-				class="btn-sm"
+				class="btn-sec sm"
 			>
 				<Icon name="users" />
 				<span>Crew Lattice</span>
 			</a>
 		{/if}
-		<button type="button" class="btn-sm" on:click={() => onCopyMarkdown(tournament)}>
+		<button type="button" class="btn-sec sm" on:click={() => onCopyMarkdown(tournament)}>
 			<Icon name={copied ? 'check' : 'copy'} />
 			<span>{copied ? 'Copied' : 'Copy Markdown'}</span>
 		</button>
-		<button type="button" class="btn-sm" on:click={() => onToggleDeckEditor(tournament)}>
+		<button type="button" class="btn-sec sm" on:click={() => onToggleDeckEditor(tournament)}>
 			<Icon name="layer-group" />
 			<span>{deckInfo ? 'Edit Deck' : 'Set Deck'}</span>
 		</button>
-		<button type="button" class="btn-sm" on:click={() => onToggleAssign(tournament.tournament_id)}>
+		<button
+			type="button"
+			class="btn-sec sm"
+			on:click={() => onToggleAssign(tournament.tournament_id)}
+		>
 			<Icon name="link" />
 			<span>Assign Matches ({assignedMatches.length})</span>
 		</button>
-		<button type="button" class="btn-sm" on:click={() => onToggleStatus(tournament)}>
+		<button type="button" class="btn-sec sm" on:click={() => onToggleStatus(tournament)}>
 			{tournament.status === 'active' ? 'Complete' : 'Reopen'}
 		</button>
 		{#if confirmingDelete}
-			<button type="button" class="btn-sm danger" on:click={() => onConfirmDelete(tournament)}>
+			<button type="button" class="btn-danger sm" on:click={() => onConfirmDelete(tournament)}>
 				Confirm Delete
 			</button>
-			<button type="button" class="btn-sm" on:click={() => onRequestDelete(null)}> Cancel </button>
+			<button type="button" class="btn-sec sm" on:click={() => onRequestDelete(null)}>
+				Cancel
+			</button>
 		{:else}
 			<button
 				type="button"
-				class="btn-sm danger"
+				class="btn-danger sm"
 				on:click={() => onRequestDelete(tournament.tournament_id)}
 				title="Delete event (logged matches are preserved)"
 				aria-label="Delete event"
@@ -229,12 +235,12 @@
 				</label>
 			{/if}
 			<div class="deck-edit-actions">
-				<button type="button" class="btn-sm" on:click={() => onToggleDeckEditor(tournament)}>
+				<button type="button" class="btn-sec sm" on:click={() => onToggleDeckEditor(tournament)}>
 					Cancel
 				</button>
 				<button
 					type="button"
-					class="btn-sm primary"
+					class="btn-pri sm"
 					disabled={savingDeck}
 					on:click={() =>
 						onSaveDeck(tournament, {
@@ -373,7 +379,7 @@
 		padding: 0.12rem 0.42rem;
 		border-radius: var(--radius-xs);
 		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		color: var(--color-primary);
 	}
 	.trn-head h3 {
@@ -502,32 +508,6 @@
 		font-size: 0.78rem;
 		color: var(--color-text-muted);
 	}
-	.btn-sm {
-		border-radius: var(--radius-sm);
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		cursor: pointer;
-		text-decoration: none;
-		height: 30px;
-		padding: 0 0.6rem;
-		font-size: 0.76rem;
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-	}
-	.btn-sm.primary {
-		border-color: var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.btn-sm.danger {
-		border-color: var(--color-error-border);
-		background: var(--color-error-bg);
-		color: var(--color-error);
-	}
 	@media (max-width: 960px) {
 		.assign-panel,
 		.row-2 {
@@ -544,7 +524,8 @@
 			align-items: baseline;
 			gap: 0.5rem;
 		}
-		.btn-sm {
+		.trn-actions a,
+		.trn-actions button {
 			min-height: 34px;
 		}
 		.inp {

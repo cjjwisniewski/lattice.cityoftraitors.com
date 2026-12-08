@@ -158,7 +158,7 @@
 		padding: 0.12rem 0.42rem;
 		border-radius: var(--radius-xs);
 		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		color: var(--color-primary);
 	}
 	.loc-pill {

@@ -563,13 +563,13 @@
 		cursor: pointer;
 	}
 	.score-btn.active.win {
-		background: var(--heat-pos-mild-bg);
-		border-color: var(--color-success);
+		background: var(--color-success-bg);
+		border-color: var(--color-success-border);
 		color: var(--color-success);
 	}
 	.score-btn.active.loss {
-		background: var(--heat-neg-mild-bg);
-		border-color: var(--color-error);
+		background: var(--color-error-bg);
+		border-color: var(--color-error-border);
 		color: var(--color-error);
 	}
 	.score-btn.active.draw {

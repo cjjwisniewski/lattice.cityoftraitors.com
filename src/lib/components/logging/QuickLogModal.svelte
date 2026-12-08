@@ -110,10 +110,23 @@
 	.close-btn {
 		height: 30px;
 		width: 30px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
+		color: var(--color-text-secondary);
 		cursor: pointer;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
+	}
+	.close-btn:hover {
+		background: var(--color-bg-hover);
+		border-color: var(--color-border-hover);
+		color: var(--color-text-primary);
 	}
 	.modal-body {
 		padding: 1rem;

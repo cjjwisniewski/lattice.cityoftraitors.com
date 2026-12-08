@@ -105,7 +105,7 @@
 		font-size: 0.68rem;
 		padding: 0.08rem 0.35rem;
 		border-radius: var(--radius-xs);
-		border: 1px solid var(--color-primary);
+		border: 1px solid var(--color-primary-border);
 		background: var(--color-primary-alpha);
 		color: var(--color-primary);
 	}

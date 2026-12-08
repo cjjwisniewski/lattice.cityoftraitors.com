@@ -330,25 +330,26 @@
 	.queue-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-		gap: 0.85rem;
+		gap: 0.25rem 1.25rem;
+		border-top: 1px solid var(--color-border-light);
 	}
 
 	.queue-card {
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		padding: 0.95rem 1rem;
+		background: transparent;
+		border: none;
+		border-bottom: 1px solid var(--color-border-light);
+		padding: 0.85rem 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: 0.3rem;
 	}
 
 	.queue-card.warn-card {
-		border-color: var(--color-warning-border);
+		border-bottom-color: var(--color-warning-border);
 	}
 
 	.queue-card.alert-card {
-		border-color: var(--color-error-border);
+		border-bottom-color: var(--color-error-border);
 	}
 
 	.queue-head {

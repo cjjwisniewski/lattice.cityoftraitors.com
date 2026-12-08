@@ -197,7 +197,7 @@
 	}
 	.tb-btn.active {
 		background: var(--color-primary-alpha);
-		border-color: var(--color-primary);
+		border-color: var(--color-primary-border);
 		color: var(--color-primary);
 		font-weight: 600;
 	}

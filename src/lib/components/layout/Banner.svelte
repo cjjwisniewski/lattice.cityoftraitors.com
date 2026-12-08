@@ -119,18 +119,21 @@
 	}
 
 	.banner-info {
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
+		background: var(--color-primary-alpha);
+		border-bottom-color: var(--color-primary-border);
+		color: var(--color-primary);
 	}
 
 	.banner-warning {
-		background: var(--color-warning);
-		color: var(--color-text-on-warning);
+		background: var(--color-warning-bg);
+		border-bottom-color: var(--color-warning-border);
+		color: var(--color-warning);
 	}
 
 	.banner-error {
-		background: var(--color-error);
-		color: var(--color-text-on-error);
+		background: var(--color-error-bg);
+		border-bottom-color: var(--color-error-border);
+		color: var(--color-error);
 	}
 
 	@media (max-width: 768px) {
