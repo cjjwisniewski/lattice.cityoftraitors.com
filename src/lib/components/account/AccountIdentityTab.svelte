@@ -15,7 +15,7 @@
 		<div class="section-title-row">
 			<div class="card-head">
 				<h2><Icon name="id-card" className="title-icon" /> Account Information</h2>
-				<p class="card-sub">Identity and role details synced from Discord OAuth.</p>
+				<p class="card-sub">Identity details synced from Discord OAuth.</p>
 			</div>
 		</div>
 
@@ -28,16 +28,6 @@
 			<div class="info-row">
 				<dt class="info-label">Display Name</dt>
 				<dd class="info-value">{user.display_name}</dd>
-			</div>
-
-			<div class="info-row">
-				<dt class="info-label">Account Role</dt>
-				<dd class="info-value">
-					<span class="role-badge" class:admin={user.is_admin}>
-						<Icon name={user.is_admin ? 'shield-halved' : 'user'} />
-						{user.is_admin ? 'Administrator' : 'Pilot'}
-					</span>
-				</dd>
 			</div>
 
 			<div class="info-row">

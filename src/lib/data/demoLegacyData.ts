@@ -222,7 +222,7 @@ export const DEMO_METAGAME_LEGACY: MetagameSnapshot = {
 					sample_size: 26
 				},
 				{
-					card: 'Thespian\'s Stage',
+					card: "Thespian's Stage",
 					inclusion_pct: 100,
 					avg_copies: 4,
 					main_avg: 4,
@@ -279,8 +279,7 @@ function makeCell(
 	const rawWr = total > 0 ? Number((wins / total).toFixed(4)) : null;
 	const smoothedWr = total > 0 ? Number(bayesianWinRate(wins, total).toFixed(4)) : null;
 	const commWr = commTotal > 0 ? Number((commWins / commTotal).toFixed(4)) : null;
-	const deltaPilot =
-		rawWr !== null && commWr !== null ? Number((rawWr - commWr).toFixed(4)) : null;
+	const deltaPilot = rawWr !== null && commWr !== null ? Number((rawWr - commWr).toFixed(4)) : null;
 	return {
 		wins,
 		losses,
@@ -680,7 +679,8 @@ export function buildLegacyDemoDiagnosis(pilotSlug: string, oppSlug: string): Ma
 		cell?.raw_wr && gameWinRate > 0 ? Number((cell.raw_wr / gameWinRate).toFixed(2)) : null;
 
 	const history = DEMO_MATCHES_LEGACY.filter(
-		(m) => m.pilot_archetype_slug === row.pilot_archetype_slug && m.opponent_archetype_slug === oppSlug
+		(m) =>
+			m.pilot_archetype_slug === row.pilot_archetype_slug && m.opponent_archetype_slug === oppSlug
 	);
 
 	return {

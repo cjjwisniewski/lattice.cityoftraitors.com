@@ -14,11 +14,12 @@
 	} from '$lib/api';
 	import AdminArchetypesTab from '$lib/components/admin/AdminArchetypesTab.svelte';
 	import AdminBannerTab from '$lib/components/admin/AdminBannerTab.svelte';
+	import AdminHealthTab from '$lib/components/admin/AdminHealthTab.svelte';
 	import AdminMajorEventsTab from '$lib/components/admin/AdminMajorEventsTab.svelte';
 	import AdminOverviewTab from '$lib/components/admin/AdminOverviewTab.svelte';
 	import AdminUsersTab from '$lib/components/admin/AdminUsersTab.svelte';
 	import Icon from '$lib/components/brand/Icon.svelte';
-	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
+	import { formatStore, pushToast } from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore, userStore } from '$lib/stores/auth';
 	import type {
 		AdminOverviewResponse,
@@ -29,12 +30,23 @@
 		UnmappedArchetype
 	} from '$lib/types/lattice';
 
-	type AdminTab = 'overview' | 'users' | 'archetypes' | 'major_events' | 'banner';
+	type AdminTab = 'overview' | 'health' | 'users' | 'archetypes' | 'major_events' | 'banner';
+
+	const ADMIN_TABS: AdminTab[] = [
+		'overview',
+		'health',
+		'users',
+		'archetypes',
+		'major_events',
+		'banner'
+	];
+	const ADMIN_TAB_STORAGE_KEY = 'lattice_admin_tab';
 
 	let activeTab: AdminTab = 'overview';
 	let loading = false;
 	let loadedOnce = false;
 	let lastLoadedFormat: FormatId | null = null;
+	let lastCheckedUtc: string | null = null;
 	let archSeq = 0;
 	let meSeq = 0;
 	let overviewSeq = 0;
@@ -77,6 +89,7 @@
 		const data = await fetchAdminOverview();
 		if (seq !== overviewSeq) return;
 		overview = data;
+		lastCheckedUtc = new Date().toISOString();
 	}
 
 	async function loadArchetypesData(fmt: FormatId): Promise<void> {
@@ -253,7 +266,47 @@
 		});
 	}
 
+	$: poisonDepth = overview?.stats.poison_depth ?? 0;
+	$: unmappedPending = overview?.stats.unmapped_pending ?? 0;
+	$: isSystemDegraded = poisonDepth > 0;
+
+	function setActiveTab(tab: AdminTab): void {
+		activeTab = tab;
+		if (typeof localStorage !== 'undefined') {
+			try {
+				localStorage.setItem(ADMIN_TAB_STORAGE_KEY, tab);
+			} catch {
+				// Ignore storage errors
+			}
+		}
+	}
+
+	function handleAdminTabKeydown(event: KeyboardEvent): void {
+		const idx = ADMIN_TABS.indexOf(activeTab);
+		if (idx === -1) return;
+		let nextIdx = idx;
+		if (event.key === 'ArrowRight') nextIdx = (idx + 1) % ADMIN_TABS.length;
+		else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + ADMIN_TABS.length) % ADMIN_TABS.length;
+		else if (event.key === 'Home') nextIdx = 0;
+		else if (event.key === 'End') nextIdx = ADMIN_TABS.length - 1;
+		else return;
+		event.preventDefault();
+		const nextTab = ADMIN_TABS[nextIdx];
+		setActiveTab(nextTab);
+		document.getElementById(`admin-tab-${nextTab}`)?.focus();
+	}
+
 	onMount(() => {
+		if (typeof localStorage !== 'undefined') {
+			try {
+				const saved = localStorage.getItem(ADMIN_TAB_STORAGE_KEY) as AdminTab | null;
+				if (saved && ADMIN_TABS.includes(saved)) {
+					activeTab = saved;
+				}
+			} catch {
+				// Ignore storage errors
+			}
+		}
 		if (canAccessAdmin && !loadedOnce) {
 			loadedOnce = true;
 			loadAllAdminData($formatStore);
@@ -266,27 +319,6 @@
 </svelte:head>
 
 <div class="page-wide">
-	<header class="page-header">
-		<div class="header-copy">
-			<h1>Admin Console</h1>
-			<p class="page-sub">
-				System stats, pilot directory, MTGTop8 canonical taxonomy ({formatLabel($formatStore)}), and
-				site announcements
-			</p>
-		</div>
-		{#if canAccessAdmin}
-			<button
-				type="button"
-				class="btn-sec"
-				disabled={loading}
-				on:click={() => loadAllAdminData($formatStore)}
-			>
-				<Icon name="rotate" spin={loading} />
-				Refresh
-			</button>
-		{/if}
-	</header>
-
 	{#if !$authCheckedStore}
 		<div class="surface-card gate-card">
 			<p>Loading admin console…</p>
@@ -305,112 +337,212 @@
 			<a href="/" class="btn-sec">Return to Lattice</a>
 		</div>
 	{:else}
-		<div class="admin-tabs" role="tablist" aria-label="Admin sections">
+		<div class="workspace-toolbar">
+			<div class="toolbar-left">
+				<h1 class="admin-badge">
+					<Icon name="shield-halved" />
+					<span>Admin Console</span>
+				</h1>
+				{#if $userStore}
+					<span class="user-pill" title="Logged in as {$userStore.display_name}">
+						<Icon name="user" />
+						<span>{$userStore.display_name}</span>
+					</span>
+				{/if}
+			</div>
+
+			<div class="toolbar-right">
+				{#if overview}
+					<div
+						class="status-indicator-pill"
+						class:degraded={isSystemDegraded}
+						title="System Status: {isSystemDegraded ? 'Degraded' : 'Healthy'}"
+					>
+						<span class="status-dot" class:degraded={isSystemDegraded}></span>
+						<span>{isSystemDegraded ? 'System Degraded' : 'System Healthy'}</span>
+					</div>
+					<div class="card-counter" title="Total registered pilots">
+						<Icon name="users" />
+						<span><strong>{overview.stats.total_users}</strong> pilots</span>
+					</div>
+				{/if}
+				<button
+					type="button"
+					class="toolbar-icon-btn"
+					disabled={loading}
+					on:click={() => loadAllAdminData($formatStore)}
+					title="Refresh All Admin Data"
+					aria-label="Refresh All Admin Data"
+				>
+					<Icon name="rotate" spin={loading} />
+				</button>
+			</div>
+		</div>
+
+		<div
+			class="admin-tabs"
+			role="tablist"
+			tabindex="-1"
+			aria-label="Admin Console Sections"
+			on:keydown={handleAdminTabKeydown}
+		>
 			<button
+				id="admin-tab-overview"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'overview'}
+				aria-controls="admin-panel-overview"
+				tabindex={activeTab === 'overview' ? 0 : -1}
 				class="tab-btn"
 				class:active={activeTab === 'overview'}
-				on:click={() => (activeTab = 'overview')}
+				on:click={() => setActiveTab('overview')}
 			>
 				<Icon name="chart-line" />
-				Overview
+				<span>Overview</span>
 			</button>
 			<button
+				id="admin-tab-health"
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'health'}
+				aria-controls="admin-panel-health"
+				tabindex={activeTab === 'health' ? 0 : -1}
+				class="tab-btn"
+				class:active={activeTab === 'health'}
+				on:click={() => setActiveTab('health')}
+			>
+				<Icon name="activity" />
+				<span>System Health</span>
+				{#if poisonDepth > 0}
+					<span class="tab-badge alert mono">{poisonDepth}</span>
+				{:else if unmappedPending > 0}
+					<span class="tab-badge warn">!</span>
+				{/if}
+			</button>
+			<button
+				id="admin-tab-users"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'users'}
+				aria-controls="admin-panel-users"
+				tabindex={activeTab === 'users' ? 0 : -1}
 				class="tab-btn"
 				class:active={activeTab === 'users'}
-				on:click={() => (activeTab = 'users')}
+				on:click={() => setActiveTab('users')}
 			>
 				<Icon name="users" />
-				Users
+				<span>Users</span>
 				{#if overview}
 					<span class="tab-badge mono">{overview.stats.total_users}</span>
 				{/if}
 			</button>
 			<button
+				id="admin-tab-archetypes"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'archetypes'}
+				aria-controls="admin-panel-archetypes"
+				tabindex={activeTab === 'archetypes' ? 0 : -1}
 				class="tab-btn"
 				class:active={activeTab === 'archetypes'}
-				on:click={() => (activeTab = 'archetypes')}
+				on:click={() => setActiveTab('archetypes')}
 			>
 				<Icon name="sitemap" />
-				Archetypes
+				<span>Archetypes</span>
 				{#if unmapped.length > 0}
 					<span class="tab-badge warn mono">{unmapped.length}</span>
 				{/if}
 			</button>
 			<button
+				id="admin-tab-major_events"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'major_events'}
+				aria-controls="admin-panel-major_events"
+				tabindex={activeTab === 'major_events' ? 0 : -1}
 				class="tab-btn"
 				class:active={activeTab === 'major_events'}
-				on:click={() => (activeTab = 'major_events')}
+				on:click={() => setActiveTab('major_events')}
 			>
 				<Icon name="trophy" />
-				Major Events
+				<span>Major Events</span>
 				{#if majorEvents.length > 0}
 					<span class="tab-badge mono">{majorEvents.length}</span>
 				{/if}
 			</button>
 			<button
+				id="admin-tab-banner"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'banner'}
+				aria-controls="admin-panel-banner"
+				tabindex={activeTab === 'banner' ? 0 : -1}
 				class="tab-btn"
 				class:active={activeTab === 'banner'}
-				on:click={() => (activeTab = 'banner')}
+				on:click={() => setActiveTab('banner')}
 			>
 				<Icon name="bullhorn" />
-				Banner
+				<span>Banner</span>
 				{#if bannerEnabled}
-					<span class="tab-badge ok">ON</span>
+					<span class="tab-live-dot" title="Banner is currently live"></span>
 				{/if}
 			</button>
 		</div>
 
-		{#if activeTab === 'overview'}
-			<AdminOverviewTab {overview} {loading} {syncing} {formatUtc} onSync={handleSync} />
-		{:else if activeTab === 'users'}
-			<AdminUsersTab users={overview?.users ?? []} {formatUtc} />
-		{:else if activeTab === 'archetypes'}
-			<AdminArchetypesTab
-				currentFormat={$formatStore}
-				{unmapped}
-				{canonical}
-				bind:targetSelection
-				onRefresh={refreshArchetypes}
-				onMap={handleMap}
-			/>
-		{:else if activeTab === 'major_events'}
-			<AdminMajorEventsTab
-				currentFormat={$formatStore}
-				{majorEvents}
-				bind:meName
-				bind:meDate
-				bind:meLocation
-				bind:meNotes
-				{savingMajorEvent}
-				{deletingMajorId}
-				onCreate={handleCreateMajorEvent}
-				onDelete={handleDeleteMajorEvent}
-			/>
-		{:else if activeTab === 'banner'}
-			<AdminBannerTab
-				bind:bannerMessage
-				bind:bannerType
-				bind:bannerEnabled
-				{savingBanner}
-				onSave={handleSaveBanner}
-				onClear={handleClearBanner}
-			/>
-		{/if}
+		<div
+			class="admin-content"
+			role="tabpanel"
+			id="admin-panel-{activeTab}"
+			aria-labelledby="admin-tab-{activeTab}"
+		>
+			{#if activeTab === 'overview'}
+				<AdminOverviewTab {overview} {loading} {syncing} {formatUtc} onSync={handleSync} />
+			{:else if activeTab === 'health'}
+				<AdminHealthTab
+					{overview}
+					{loading}
+					{syncing}
+					{lastCheckedUtc}
+					{formatUtc}
+					onRefresh={() => loadAllAdminData($formatStore)}
+					onSync={handleSync}
+					onOpenArchetypes={() => setActiveTab('archetypes')}
+				/>
+			{:else if activeTab === 'users'}
+				<AdminUsersTab users={overview?.users ?? []} {formatUtc} />
+			{:else if activeTab === 'archetypes'}
+				<AdminArchetypesTab
+					currentFormat={$formatStore}
+					{unmapped}
+					{canonical}
+					bind:targetSelection
+					onRefresh={refreshArchetypes}
+					onMap={handleMap}
+				/>
+			{:else if activeTab === 'major_events'}
+				<AdminMajorEventsTab
+					currentFormat={$formatStore}
+					{majorEvents}
+					bind:meName
+					bind:meDate
+					bind:meLocation
+					bind:meNotes
+					{savingMajorEvent}
+					{deletingMajorId}
+					onCreate={handleCreateMajorEvent}
+					onDelete={handleDeleteMajorEvent}
+				/>
+			{:else if activeTab === 'banner'}
+				<AdminBannerTab
+					bind:bannerMessage
+					bind:bannerType
+					bind:bannerEnabled
+					{savingBanner}
+					onSave={handleSaveBanner}
+					onClear={handleClearBanner}
+				/>
+			{/if}
+		</div>
 	{/if}
 </div>
 
@@ -423,23 +555,121 @@
 		flex-direction: column;
 		gap: 1.15rem;
 	}
-	.page-header {
+	.workspace-toolbar {
+		padding: 0.7rem 1rem;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
 		display: flex;
-		align-items: flex-start;
 		justify-content: space-between;
+		align-items: center;
 		gap: 1rem;
 		flex-wrap: wrap;
 	}
-	.page-header h1 {
-		margin: 0;
-		font-size: 1.35rem;
-		font-weight: 700;
-		letter-spacing: -0.02em;
+	.toolbar-left,
+	.toolbar-right {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		flex-wrap: wrap;
 	}
-	.page-sub {
-		margin: 0.25rem 0 0;
-		font-size: 0.88rem;
+	.admin-badge {
+		margin: 0;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0 0.85rem;
+		height: 36px;
+		border-radius: var(--radius-sm);
+		background: var(--color-primary-alpha);
+		border: 1px solid var(--color-primary-border);
+		color: var(--color-primary);
+		font-size: 0.875rem;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+	}
+	.user-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		padding: 0 0.85rem;
+		height: 36px;
+		border-radius: var(--radius-md);
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--color-text-primary);
+	}
+	.status-indicator-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		background: var(--color-success-bg);
+		border: 1px solid var(--color-success-border);
+		color: var(--color-success);
+		padding: 0 0.85rem;
+		height: 36px;
+		border-radius: var(--radius-md);
+		font-size: 0.825rem;
+		font-weight: 600;
+	}
+	.status-indicator-pill.degraded {
+		color: var(--color-warning);
+		border-color: var(--color-warning-border);
+		background: var(--color-warning-bg);
+	}
+	.status-dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background-color: var(--color-success);
+	}
+	.status-dot.degraded {
+		background-color: var(--color-warning);
+	}
+	.card-counter {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-size: 0.825rem;
 		color: var(--color-text-secondary);
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		padding: 0 0.85rem;
+		height: 36px;
+		border-radius: var(--radius-md);
+		font-weight: 500;
+	}
+	.card-counter strong {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		color: var(--color-text-primary);
+		font-weight: 700;
+	}
+	.toolbar-icon-btn {
+		width: 36px;
+		height: 36px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		color: var(--color-text-secondary);
+		cursor: pointer;
+		font-size: 0.9rem;
+		transition: all var(--transition-fast);
+	}
+	.toolbar-icon-btn:hover:not(:disabled) {
+		border-color: var(--color-primary);
+		color: var(--color-primary);
+		background: var(--color-bg-hover);
+	}
+	.toolbar-icon-btn:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
 	}
 	.gate-card {
 		padding: 1.5rem;
@@ -455,6 +685,7 @@
 	.admin-tabs {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 0.25rem 0.35rem;
 		border-bottom: 1px solid var(--color-border);
 	}
@@ -484,21 +715,55 @@
 		font-weight: 600;
 	}
 	.tab-badge {
-		padding: 0.1rem 0.45rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 20px;
+		height: 19px;
+		padding: 0 0.45rem;
 		border-radius: var(--radius-xs);
 		background: var(--color-bg-secondary);
 		border: 1px solid var(--color-border);
 		font-size: 0.72rem;
+		font-weight: 600;
+	}
+	.tab-btn.active .tab-badge {
+		background: var(--color-primary-alpha);
+		border-color: var(--color-primary-alpha);
+		color: var(--color-primary);
+	}
+	.tab-badge.alert {
+		background: var(--color-error-bg);
+		border-color: var(--color-error-border);
+		color: var(--color-error);
 	}
 	.tab-badge.warn {
 		background: var(--color-warning-bg);
-		border-color: var(--color-warning);
+		border-color: var(--color-warning-border);
 		color: var(--color-warning);
 	}
-	.tab-badge.ok {
-		background: var(--color-success-bg);
-		border-color: var(--color-success-border);
-		color: var(--color-success);
+	.tab-live-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--color-success);
+	}
+	.admin-content {
+		display: flex;
+		flex-direction: column;
+		gap: 1.15rem;
+	}
+	@media (max-width: 768px) {
+		.workspace-toolbar {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0.85rem;
+		}
+		.toolbar-left,
+		.toolbar-right {
+			justify-content: space-between;
+			width: 100%;
+		}
 	}
 	@media (max-width: 640px) {
 		.page-wide {

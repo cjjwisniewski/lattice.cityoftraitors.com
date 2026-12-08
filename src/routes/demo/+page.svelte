@@ -84,8 +84,7 @@
 	$: focusLabel = focusedRow
 		? focusedRow.active_version_label || focusedRow.canonical_name
 		: 'All Pilot Decks';
-	$: activeTournament =
-		formatTournaments.find((t) => t.tournament_id === tournamentFilter) ?? null;
+	$: activeTournament = formatTournaments.find((t) => t.tournament_id === tournamentFilter) ?? null;
 	$: activeMajorEvent =
 		formatMajorEvents.find((m) => m.major_event_id === majorEventFilter) ?? null;
 
@@ -185,8 +184,8 @@
 	<header class="page-header">
 		<h1>{formatLabel($formatStore)} Matchup Matrix</h1>
 		<p class="page-sub">
-			Sample {formatLabel($formatStore)} data (local only) · Click any cell to inspect play/draw
-			splits, package deltas, and nemesis cards
+			Sample {formatLabel($formatStore)} data (local only) · Click any cell to inspect play/draw splits,
+			package deltas, and nemesis cards
 		</p>
 	</header>
 

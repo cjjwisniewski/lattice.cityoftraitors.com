@@ -7,11 +7,7 @@
 		fetchTournaments,
 		logSingleMatch
 	} from '$lib/api';
-	import {
-		DEMO_DECKLISTS,
-		DEMO_TOURNAMENTS,
-		getDemoMetagame
-	} from '$lib/data/demoData';
+	import { DEMO_DECKLISTS, DEMO_TOURNAMENTS, getDemoMetagame } from '$lib/data/demoData';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import OfflineCardAutocomplete from '$lib/components/logging/OfflineCardAutocomplete.svelte';
 	import { enqueueMatch } from '$lib/offline/outbox';
@@ -91,9 +87,7 @@
 					fetchDecklists(fmt).catch(() => ({ decklists: [] })),
 					fetchTournaments({ format: fmt }).catch(() => ({ tournaments: [] }))
 				]);
-				nextMeta = metaResp?.entries?.length
-					? metaResp.entries
-					: getDemoMetagame(fmt).entries;
+				nextMeta = metaResp?.entries?.length ? metaResp.entries : getDemoMetagame(fmt).entries;
 				nextDecklists = dlResp.decklists || [];
 				nextTournaments = trnResp.tournaments || [];
 			} catch {

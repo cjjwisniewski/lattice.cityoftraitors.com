@@ -39,9 +39,7 @@
 		try {
 			const meta = await fetchMetagame(fmt);
 			if (seq !== metaSeq) return;
-			metaEntries = meta.entries?.length
-				? meta.entries
-				: getDemoMetagame(fmt).entries;
+			metaEntries = meta.entries?.length ? meta.entries : getDemoMetagame(fmt).entries;
 		} catch {
 			if (seq !== metaSeq) return;
 			metaEntries = getDemoMetagame(fmt).entries;

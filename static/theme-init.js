@@ -10,8 +10,7 @@
 		}
 		if (!saved) {
 			saved =
-				window.localStorage.getItem('color-theme') ||
-				window.localStorage.getItem('lattice_theme');
+				window.localStorage.getItem('color-theme') || window.localStorage.getItem('lattice_theme');
 		}
 		var prefersDark =
 			window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;

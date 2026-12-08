@@ -1,5 +1,6 @@
 <script context="module" lang="ts">
 	export type IconName =
+		| 'activity'
 		| 'arrows-rotate'
 		| 'bullhorn'
 		| 'chart-bar'
@@ -65,7 +66,9 @@
 	class:spin
 	aria-hidden="true"
 >
-	{#if name === 'arrows-rotate'}
+	{#if name === 'activity'}
+		<path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+	{:else if name === 'arrows-rotate'}
 		<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
 		<path d="M3 3v5h5" />
 		<path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />

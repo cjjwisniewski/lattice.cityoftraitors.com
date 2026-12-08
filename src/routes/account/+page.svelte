@@ -95,10 +95,6 @@
 				<div class="profile-info">
 					<div class="username-wrapper">
 						<h1>{$userStore.display_name}</h1>
-						<span class="role-badge" class:admin={$userStore.is_admin}>
-							<Icon name={$userStore.is_admin ? 'shield-halved' : 'user'} />
-							{$userStore.is_admin ? 'Administrator' : 'Pilot'}
-						</span>
 					</div>
 					{#if handleUsername}
 						<span class="handle-text">@{handleUsername}</span>
