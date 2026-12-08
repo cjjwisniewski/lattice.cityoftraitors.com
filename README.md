@@ -169,7 +169,7 @@ docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp \
 
 ## CI/CD Deployment
 
-Pushes to `main` trigger [`.github/workflows/deploy.yml`](file:///home/cwisniewski/lattice/lattice.cityoftraitors.com/.github/workflows/deploy.yml):
+Pushes to `main` trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
 1. Runs `npm ci`, `npm run check`, `npm run test`, and `npm run build` (`VITE_API_BASE_URL=https://lattice.azure-api.net`).
 2. Authenticates to Azure via Entra ID OIDC federated credentials (`azure/login@v2`).
