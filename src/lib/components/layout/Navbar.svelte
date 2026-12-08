@@ -248,7 +248,7 @@
 				/>
 			{:else}
 				<div class="public-theme-toggle">
-					<ThemeToggle />
+					<ThemeToggle compactMobile={true} />
 				</div>
 				<a
 					href="/demo"
@@ -552,12 +552,6 @@
 		.login-button {
 			padding: 0 0.72rem;
 			font-size: 0.8rem;
-		}
-	}
-
-	@media (max-width: 520px) {
-		.public-theme-toggle {
-			display: none;
 		}
 	}
 

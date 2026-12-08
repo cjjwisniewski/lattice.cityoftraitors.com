@@ -5,8 +5,42 @@ import { flushOutbox, getQueuedMatches } from '$lib/offline/outbox';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
-const THEME_STORAGE_KEY = 'lattice_theme';
+const THEME_STORAGE_KEY = 'color-theme';
+const LEGACY_THEME_STORAGE_KEY = 'lattice_theme';
+const THEME_COOKIE_NAME = 'cot_theme';
 const DEMO_STORAGE_KEY = 'lattice_demo_mode';
+const DEMO_MATCHES_STORAGE_KEY = 'lattice_demo_matches';
+
+function readThemeCookie(): ThemeMode | null {
+	if (typeof document === 'undefined') return null;
+	try {
+		const match = document.cookie.match(new RegExp(`(?:^|; )${THEME_COOKIE_NAME}=([^;]*)`));
+		if (match) {
+			const val = decodeURIComponent(match[1]);
+			if (val === 'light' || val === 'dark' || val === 'system') {
+				return val;
+			}
+		}
+	} catch {
+		// ignore cookie errors
+	}
+	return null;
+}
+
+function writeThemeCookie(mode: ThemeMode): void {
+	if (typeof document === 'undefined' || typeof window === 'undefined') return;
+	try {
+		const host = window.location.hostname;
+		const domainAttr =
+			host === 'cityoftraitors.com' || host.endsWith('.cityoftraitors.com')
+				? '; Domain=.cityoftraitors.com'
+				: '';
+		const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+		document.cookie = `${THEME_COOKIE_NAME}=${encodeURIComponent(mode)}; Path=/; Max-Age=31536000; SameSite=Lax${domainAttr}${secureAttr}`;
+	} catch {
+		// ignore cookie errors
+	}
+}
 
 function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
 	if (mode === 'light' || mode === 'dark') return mode;
@@ -32,19 +66,27 @@ export function formatLabel(format: string | null | undefined): string {
 export const formatStore = writable<ActiveFormatId>('premodern');
 export const themeStore = writable<ThemeMode>('system');
 export const demoModeStore = writable<boolean>(false);
+export const demoMatchesStore = writable<QueuedMatch[]>([]);
 
 let themeListenerAttached = false;
 
 export function initTheme(): void {
 	if (typeof document === 'undefined') return;
 	let initial: ThemeMode = 'system';
-	try {
-		const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-		if (saved === 'light' || saved === 'dark' || saved === 'system') {
-			initial = saved;
+	const fromCookie = readThemeCookie();
+	if (fromCookie) {
+		initial = fromCookie;
+	} else {
+		try {
+			const saved =
+				window.localStorage.getItem(THEME_STORAGE_KEY) ??
+				window.localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+			if (saved === 'light' || saved === 'dark' || saved === 'system') {
+				initial = saved;
+			}
+		} catch {
+			// ignore storage errors
 		}
-	} catch {
-		// ignore storage errors
 	}
 	themeStore.set(initial);
 	applyThemeToDom(initial);
@@ -68,9 +110,15 @@ export function initTheme(): void {
 export function setTheme(mode: ThemeMode): void {
 	themeStore.set(mode);
 	applyThemeToDom(mode);
+	writeThemeCookie(mode);
 	if (typeof window !== 'undefined') {
 		try {
-			window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+			if (mode === 'system') {
+				window.localStorage.removeItem(THEME_STORAGE_KEY);
+			} else {
+				window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+			}
+			window.localStorage.removeItem(LEGACY_THEME_STORAGE_KEY);
 		} catch {
 			// non-sensitive UI theme preference
 		}
@@ -94,6 +142,42 @@ export function initDemoMode(): void {
 		demoModeStore.set(active);
 	} catch {
 		demoModeStore.set(false);
+	}
+	try {
+		const raw = window.localStorage.getItem(DEMO_MATCHES_STORAGE_KEY);
+		if (raw) {
+			const parsed = JSON.parse(raw);
+			if (Array.isArray(parsed)) {
+				demoMatchesStore.set(parsed);
+			}
+		}
+	} catch {
+		demoMatchesStore.set([]);
+	}
+}
+
+export function addDemoMatch(match: QueuedMatch): void {
+	demoMatchesStore.update((list) => {
+		const next = [match, ...list];
+		if (typeof window !== 'undefined') {
+			try {
+				window.localStorage.setItem(DEMO_MATCHES_STORAGE_KEY, JSON.stringify(next));
+			} catch {
+				// ignore storage errors
+			}
+		}
+		return next;
+	});
+}
+
+export function resetDemoMatches(): void {
+	demoMatchesStore.set([]);
+	if (typeof window !== 'undefined') {
+		try {
+			window.localStorage.removeItem(DEMO_MATCHES_STORAGE_KEY);
+		} catch {
+			// ignore storage errors
+		}
 	}
 }
 

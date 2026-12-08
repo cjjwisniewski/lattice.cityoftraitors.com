@@ -217,9 +217,9 @@
 	.about-content h1 {
 		text-align: left;
 		margin: 0 0 0.75rem;
-		font-size: 1.35rem;
+		font-size: 1.55rem;
 		font-weight: 700;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.025em;
 		color: var(--color-text-primary);
 	}
 

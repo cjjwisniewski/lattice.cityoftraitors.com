@@ -7,7 +7,11 @@
 		fetchTournaments,
 		logSingleMatch
 	} from '$lib/api';
-	import { DEMO_DECKLISTS, DEMO_METAGAME, DEMO_TOURNAMENTS } from '$lib/data/demoData';
+	import {
+		DEMO_DECKLISTS,
+		DEMO_TOURNAMENTS,
+		getDemoMetagame
+	} from '$lib/data/demoData';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import OfflineCardAutocomplete from '$lib/components/logging/OfflineCardAutocomplete.svelte';
 	import { enqueueMatch } from '$lib/offline/outbox';
@@ -77,7 +81,7 @@
 		let nextDecklists: PilotDecklist[] = [];
 		let nextTournaments: TournamentRecord[] = [];
 		if (isDemo) {
-			nextMeta = fmt === 'premodern' ? DEMO_METAGAME.entries : [];
+			nextMeta = getDemoMetagame(fmt).entries;
 			nextDecklists = DEMO_DECKLISTS.filter((d) => d.format_id === fmt);
 			nextTournaments = DEMO_TOURNAMENTS.filter((t) => t.format_id === fmt);
 		} else {
@@ -89,13 +93,11 @@
 				]);
 				nextMeta = metaResp?.entries?.length
 					? metaResp.entries
-					: fmt === 'premodern'
-						? DEMO_METAGAME.entries
-						: [];
+					: getDemoMetagame(fmt).entries;
 				nextDecklists = dlResp.decklists || [];
 				nextTournaments = trnResp.tournaments || [];
 			} catch {
-				nextMeta = fmt === 'premodern' ? DEMO_METAGAME.entries : [];
+				nextMeta = getDemoMetagame(fmt).entries;
 			}
 		}
 		if (seq !== contextSeq) return;

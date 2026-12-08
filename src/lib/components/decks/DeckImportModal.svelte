@@ -4,7 +4,7 @@
 	import { createDecklist, fetchMetagame, fetchMoxfieldDeck } from '$lib/api';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import PackageDiffPlate from '$lib/components/decks/PackageDiffPlate.svelte';
-	import { DEMO_METAGAME } from '$lib/data/demoData';
+	import { getDemoMetagame } from '$lib/data/demoData';
 	import { getCachedCardDictionary } from '$lib/offline/cardIndex';
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import type { CompactCard, MetagameEntry, PilotDecklist } from '$lib/types/lattice';
@@ -41,12 +41,10 @@
 			if (seq !== metaSeq) return;
 			metaEntries = meta.entries?.length
 				? meta.entries
-				: fmt === 'premodern'
-					? DEMO_METAGAME.entries
-					: [];
+				: getDemoMetagame(fmt).entries;
 		} catch {
 			if (seq !== metaSeq) return;
-			metaEntries = fmt === 'premodern' ? DEMO_METAGAME.entries : [];
+			metaEntries = getDemoMetagame(fmt).entries;
 		}
 		if (metaEntries.length > 0 && !metaEntries.some((m) => m.archetype_slug === archetypeSlug)) {
 			archetypeSlug = metaEntries[0].archetype_slug;

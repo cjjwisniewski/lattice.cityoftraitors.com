@@ -106,9 +106,9 @@
 
 	.login-box h1 {
 		margin: 0;
-		font-size: 1.35rem;
+		font-size: 1.55rem;
 		font-weight: 700;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.025em;
 		color: var(--color-text-primary);
 	}
 

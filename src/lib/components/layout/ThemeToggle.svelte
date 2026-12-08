@@ -2,14 +2,30 @@
 	import Icon, { type IconName } from '$lib/components/brand/Icon.svelte';
 	import { setTheme, themeStore, type ThemeMode } from '$lib/stores/app';
 
+	export let compactMobile = false;
+
 	const themes: { value: ThemeMode; label: string; icon: IconName }[] = [
 		{ value: 'light', label: 'Light', icon: 'sun' },
 		{ value: 'dark', label: 'Dark', icon: 'moon' },
 		{ value: 'system', label: 'System', icon: 'desktop' }
 	];
+
+	function cycleTheme(): void {
+		const order: ThemeMode[] = ['light', 'dark', 'system'];
+		const nextIndex = (order.indexOf($themeStore) + 1) % order.length;
+		setTheme(order[nextIndex]);
+	}
+
+	$: activeIcon =
+		$themeStore === 'light' ? 'sun' : $themeStore === 'dark' ? 'moon' : ('desktop' as IconName);
 </script>
 
-<div class="theme-toggle" role="radiogroup" aria-label="Color theme selector">
+<div
+	class="theme-toggle"
+	class:compact-mobile={compactMobile}
+	role="radiogroup"
+	aria-label="Color theme selector"
+>
 	{#each themes as { value, label, icon } (value)}
 		<button
 			type="button"
@@ -25,6 +41,18 @@
 		</button>
 	{/each}
 </div>
+
+{#if compactMobile}
+	<button
+		type="button"
+		class="theme-cycle"
+		on:click={cycleTheme}
+		aria-label={`Color theme: ${$themeStore}. Switch theme`}
+		title={`Theme: ${$themeStore} (click to switch)`}
+	>
+		<Icon name={activeIcon} />
+	</button>
+{/if}
 
 <style>
 	.theme-toggle {
@@ -67,5 +95,41 @@
 		color: var(--color-text-primary);
 		border-color: var(--color-border-hover);
 		box-shadow: var(--shadow-sm);
+	}
+
+	.theme-cycle {
+		display: none;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		padding: 0;
+		background-color: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		color: var(--color-text-muted);
+		font-size: 0.85rem;
+		cursor: pointer;
+		flex-shrink: 0;
+		transition:
+			background-color 0.2s ease,
+			border-color 0.2s ease,
+			color 0.2s ease;
+	}
+
+	.theme-cycle:hover {
+		background-color: var(--color-bg-hover);
+		color: var(--color-text-primary);
+		border-color: var(--color-border-hover);
+	}
+
+	@media (max-width: 640px) {
+		.theme-toggle.compact-mobile {
+			display: none;
+		}
+
+		.theme-cycle {
+			display: inline-flex;
+		}
 	}
 </style>

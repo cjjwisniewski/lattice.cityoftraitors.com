@@ -2,7 +2,7 @@
 	import { fetchMetagame } from '$lib/api';
 	import MacroDistributionBar from '$lib/components/meta/MacroDistributionBar.svelte';
 	import MetaArchetypeTable from '$lib/components/meta/MetaArchetypeTable.svelte';
-	import { DEMO_METAGAME } from '$lib/data/demoData';
+	import { getDemoMetagame } from '$lib/data/demoData';
 	import { formatLabel, formatStore } from '$lib/stores/app';
 	import type { MacroArchetype, MetagameSnapshot } from '$lib/types/lattice';
 
@@ -20,10 +20,10 @@
 		try {
 			const res = await fetchMetagame(fmt, timeframe);
 			if (seq !== loadSeq) return;
-			snapshot = res.entries.length > 0 ? res : fmt === 'premodern' ? DEMO_METAGAME : res;
+			snapshot = res.entries.length > 0 ? res : getDemoMetagame(fmt);
 		} catch {
 			if (seq !== loadSeq) return;
-			snapshot = fmt === 'premodern' ? DEMO_METAGAME : null;
+			snapshot = getDemoMetagame(fmt);
 		} finally {
 			if (seq === loadSeq) {
 				loading = false;

@@ -1,52 +1,261 @@
 <script lang="ts">
 	import Icon from '$lib/components/brand/Icon.svelte';
+	import { formatLabel, formatStore } from '$lib/stores/app';
+	import type { ActiveFormatId } from '$lib/types/lattice';
 
-	const previewOpponents = [
-		{ name: 'Stiflenought', share: '14.2%' },
-		{ name: 'Replenish', share: '11.8%' },
-		{ name: 'Sligh', share: '9.6%' },
-		{ name: 'The Rock', share: '8.4%' }
-	];
+	interface PreviewCell {
+		wr: string;
+		rec: string;
+		cls: string;
+		split: string;
+		delta: string;
+	}
 
-	const previewRows = [
-		{
-			pilot: 'UW Landstill',
-			pField: '58.4%',
-			cells: [
-				{ wr: '64.3%', rec: '9-5', cls: 'heat-pos-strong' },
-				{ wr: '41.7%', rec: '5-7', cls: 'heat-neg-mild' },
-				{ wr: '60.0%', rec: '6-4', cls: 'heat-pos-strong' },
-				{ wr: '54.5%', rec: '6-5', cls: 'heat-even' }
+	interface PreviewRow {
+		pilot: string;
+		pField: string;
+		cells: PreviewCell[];
+	}
+
+	interface PreviewDataset {
+		opponents: Array<{ name: string; share: string }>;
+		rows: PreviewRow[];
+	}
+
+	const previewByFormat: Record<ActiveFormatId, PreviewDataset> = {
+		premodern: {
+			opponents: [
+				{ name: 'Stiflenought', share: '14.2%' },
+				{ name: 'Replenish', share: '11.8%' },
+				{ name: 'Sligh', share: '9.6%' },
+				{ name: 'The Rock', share: '8.4%' }
+			],
+			rows: [
+				{
+					pilot: 'UW Landstill',
+					pField: '58.4%',
+					cells: [
+						{
+							wr: '64.3%',
+							rec: '9-5',
+							cls: 'heat-pos-strong',
+							split: 'Play 5-2 · Draw 4-3',
+							delta: '+2 Humility +14.2% Δ'
+						},
+						{
+							wr: '41.7%',
+							rec: '5-7',
+							cls: 'heat-neg-mild',
+							split: 'Play 4-3 · Draw 1-4',
+							delta: '+2 Seal of Cleansing +26.7% Δ'
+						},
+						{
+							wr: '60.0%',
+							rec: '6-4',
+							cls: 'heat-pos-strong',
+							split: 'Play 3-2 · Draw 3-2',
+							delta: '+2 Warmth +18.0% Δ'
+						},
+						{
+							wr: '54.5%',
+							rec: '6-5',
+							cls: 'heat-even',
+							split: 'Play 4-2 · Draw 2-3',
+							delta: 'Nemesis: Pernicious Deed -19.4%'
+						}
+					]
+				},
+				{
+					pilot: 'Replenish',
+					pField: '53.1%',
+					cells: [
+						{
+							wr: '36.4%',
+							rec: '4-7',
+							cls: 'heat-neg-strong',
+							split: 'Play 3-3 · Draw 1-4',
+							delta: 'Nemesis: Stifle -22.1%'
+						},
+						{
+							wr: '50.0%',
+							rec: '4-4',
+							cls: 'heat-even',
+							split: 'Play 3-1 · Draw 1-3',
+							delta: '+2 Annul +12.5% Δ'
+						},
+						{
+							wr: '71.4%',
+							rec: '10-4',
+							cls: 'heat-pos-strong',
+							split: 'Play 6-1 · Draw 4-3',
+							delta: '+4 Parallax Wave +19.2% Δ'
+						},
+						{
+							wr: '57.1%',
+							rec: '8-6',
+							cls: 'heat-pos-mild',
+							split: 'Play 5-2 · Draw 3-4',
+							delta: '+2 City of Solitude +15.0% Δ'
+						}
+					]
+				},
+				{
+					pilot: 'Stiflenought',
+					pField: '55.8%',
+					cells: [
+						{
+							wr: '40.0%',
+							rec: '4-6',
+							cls: 'heat-neg-mild',
+							split: 'Play 3-2 · Draw 1-4',
+							delta: 'Mirror: +2 Blue Elemental Blast'
+						},
+						{
+							wr: '66.7%',
+							rec: '8-4',
+							cls: 'heat-pos-strong',
+							split: 'Play 5-1 · Draw 3-3',
+							delta: '+3 Annul +21.0% Δ'
+						},
+						{
+							wr: '52.9%',
+							rec: '9-8',
+							cls: 'heat-even',
+							split: 'Play 6-3 · Draw 3-5',
+							delta: '+3 Hydroblast +11.8% Δ'
+						},
+						{
+							wr: '58.3%',
+							rec: '7-5',
+							cls: 'heat-pos-mild',
+							split: 'Play 4-2 · Draw 3-3',
+							delta: 'Nemesis: Cabal Therapy -14.6%'
+						}
+					]
+				}
 			]
 		},
-		{
-			pilot: 'Replenish',
-			pField: '53.1%',
-			cells: [
-				{ wr: '36.4%', rec: '4-7', cls: 'heat-neg-strong' },
-				{ wr: '50.0%', rec: '4-4', cls: 'heat-even' },
-				{ wr: '71.4%', rec: '10-4', cls: 'heat-pos-strong' },
-				{ wr: '57.1%', rec: '8-6', cls: 'heat-pos-mild' }
-			]
-		},
-		{
-			pilot: 'Stiflenought',
-			pField: '55.8%',
-			cells: [
-				{ wr: '40.0%', rec: '4-6', cls: 'heat-neg-mild' },
-				{ wr: '66.7%', rec: '8-4', cls: 'heat-pos-strong' },
-				{ wr: '52.9%', rec: '9-8', cls: 'heat-even' },
-				{ wr: '58.3%', rec: '7-5', cls: 'heat-pos-mild' }
+		legacy: {
+			opponents: [
+				{ name: 'UB Reanimator', share: '14.8%' },
+				{ name: 'Red Stompy', share: '11.4%' },
+				{ name: 'Eldrazi Aggro', share: '9.7%' },
+				{ name: 'RUG Delver', share: '8.5%' }
+			],
+			rows: [
+				{
+					pilot: 'Red Stompy',
+					pField: '56.2%',
+					cells: [
+						{
+							wr: '45.5%',
+							rec: '5-6',
+							cls: 'heat-even',
+							split: 'Play 3-2 · Draw 2-4',
+							delta: '+2 Faerie Macabre +24.5% Δ'
+						},
+						{
+							wr: '57.1%',
+							rec: '4-3',
+							cls: 'heat-pos-mild',
+							split: 'Play 3-1 · Draw 1-2',
+							delta: 'On Play +35.0% Δ'
+						},
+						{
+							wr: '66.7%',
+							rec: '6-3',
+							cls: 'heat-pos-strong',
+							split: 'Play 4-1 · Draw 2-2',
+							delta: '+2 Magus of the Moon +18.3% Δ'
+						},
+						{
+							wr: '75.0%',
+							rec: '6-2',
+							cls: 'heat-pos-strong',
+							split: 'Play 3-1 · Draw 3-1',
+							delta: '+4 Chalice of the Void +22.0% Δ'
+						}
+					]
+				},
+				{
+					pilot: 'UB Reanimator',
+					pField: '58.8%',
+					cells: [
+						{
+							wr: '50.0%',
+							rec: '5-5',
+							cls: 'heat-even',
+							split: 'Play 3-2 · Draw 2-3',
+							delta: '+2 Surgical Extraction +11.2% Δ'
+						},
+						{
+							wr: '63.6%',
+							rec: '7-4',
+							cls: 'heat-pos-strong',
+							split: 'Play 4-2 · Draw 3-2',
+							delta: '+2 Brazen Borrower +14.8% Δ'
+						},
+						{
+							wr: '62.5%',
+							rec: '5-3',
+							cls: 'heat-pos-strong',
+							split: 'Play 3-1 · Draw 2-2',
+							delta: 'Nemesis: Leyline of the Void -21.0%'
+						},
+						{
+							wr: '55.6%',
+							rec: '5-4',
+							cls: 'heat-pos-mild',
+							split: 'Play 3-2 · Draw 2-2',
+							delta: '+3 Barrowgoyf +16.7% Δ'
+						}
+					]
+				},
+				{
+					pilot: 'RUG Delver',
+					pField: '52.4%',
+					cells: [
+						{
+							wr: '44.4%',
+							rec: '4-5',
+							cls: 'heat-neg-mild',
+							split: 'Play 3-2 · Draw 1-3',
+							delta: 'Nemesis: Psychic Frog -18.5%'
+						},
+						{
+							wr: '37.5%',
+							rec: '3-5',
+							cls: 'heat-neg-strong',
+							split: 'Play 2-2 · Draw 1-3',
+							delta: 'Nemesis: Chalice of the Void -25.0%'
+						},
+						{
+							wr: '57.1%',
+							rec: '4-3',
+							cls: 'heat-pos-mild',
+							split: 'Play 3-1 · Draw 1-2',
+							delta: '+4 Wasteland +14.0% Δ'
+						},
+						{
+							wr: '50.0%',
+							rec: '4-4',
+							cls: 'heat-even',
+							split: 'Play 2-2 · Draw 2-2',
+							delta: '+2 Pyroblast +9.5% Δ'
+						}
+					]
+				}
 			]
 		}
-	];
+	};
 
 	let selectedRowIdx = 0;
 	let selectedColIdx = 1;
 
-	$: selectedRow = previewRows[selectedRowIdx];
-	$: selectedOpp = previewOpponents[selectedColIdx];
-	$: selectedCell = selectedRow.cells[selectedColIdx];
+	$: activeDataset = previewByFormat[$formatStore] ?? previewByFormat.premodern;
+	$: selectedRow = activeDataset.rows[selectedRowIdx] ?? activeDataset.rows[0];
+	$: selectedOpp = activeDataset.opponents[selectedColIdx] ?? activeDataset.opponents[0];
+	$: selectedCell = selectedRow.cells[selectedColIdx] ?? selectedRow.cells[0];
 
 	function selectCell(rowIdx: number, colIdx: number): void {
 		selectedRowIdx = rowIdx;
@@ -64,9 +273,12 @@
 		</p>
 	</div>
 
-	<div class="preview-shell surface-card" aria-label="Sample Premodern matchup matrix preview">
+	<div
+		class="preview-shell surface-card"
+		aria-label={`Sample ${formatLabel($formatStore)} matchup matrix preview`}
+	>
 		<div class="preview-bar">
-			<span class="preview-title">Premodern Matchup Matrix</span>
+			<span class="preview-title">{formatLabel($formatStore)} Matchup Matrix</span>
 			<span class="preview-meta mono">Click any cell · MTGTop8 Field-Weighted</span>
 		</div>
 		<div class="preview-scroll">
@@ -75,7 +287,7 @@
 					<tr>
 						<th class="col-pilot">Pilot Deck</th>
 						<th class="col-pfield mono">P<sub>field</sub></th>
-						{#each previewOpponents as opp (opp.name)}
+						{#each activeDataset.opponents as opp (opp.name)}
 							<th>
 								<span class="opp-name">{opp.name}</span>
 								<span class="opp-share mono">{opp.share}</span>
@@ -84,7 +296,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each previewRows as row, rowIdx (row.pilot)}
+					{#each activeDataset.rows as row, rowIdx (row.pilot)}
 						<tr>
 							<td class="col-pilot">{row.pilot}</td>
 							<td class="col-pfield mono">{row.pField}</td>
@@ -95,7 +307,7 @@
 										type="button"
 										class="cell-btn"
 										aria-pressed={isSelected}
-										aria-label={`${row.pilot} vs. ${previewOpponents[colIdx].name}: ${cell.rec} (${cell.wr})`}
+										aria-label={`${row.pilot} vs. ${activeDataset.opponents[colIdx].name}: ${cell.rec} (${cell.wr})`}
 										on:click={() => selectCell(rowIdx, colIdx)}
 									>
 										<span class="cell-wr mono">{cell.wr}</span>
@@ -114,9 +326,9 @@
 					{selectedRow.pilot} vs. {selectedOpp.name} &middot; {selectedCell.rec} ({selectedCell.wr})
 				</span>
 				<span class="readout-sep" aria-hidden="true">&middot;</span>
-				<a href="/demo" class="readout-link">
-					Play/Draw &amp; Package Deltas available in demo &rarr;
-				</a>
+				<span class="readout-split mono">{selectedCell.split}</span>
+				<span class="readout-sep" aria-hidden="true">&middot;</span>
+				<span class="readout-delta mono">{selectedCell.delta}</span>
 			</div>
 			<div class="preview-footer-actions">
 				<a href="/demo" class="btn-pri btn-sm">
@@ -130,21 +342,21 @@
 
 <style>
 	.home-container {
-		text-align: center;
-		padding: 2.25rem 1.25rem 3rem;
+		text-align: left;
+		padding: 2rem 1.25rem 3rem;
 		max-width: 920px;
 		margin: 0 auto;
 	}
 	.search-hero {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		gap: 0.6rem;
-		margin-bottom: 1.75rem;
+		align-items: flex-start;
+		gap: 0.5rem;
+		margin-bottom: 1.5rem;
 	}
 	.hero-title {
 		margin: 0;
-		font-size: clamp(1.65rem, 3.2vw, 2.2rem);
+		font-size: clamp(1.55rem, 3vw, 2.05rem);
 		font-weight: 700;
 		letter-spacing: -0.03em;
 		line-height: 1.15;
@@ -153,7 +365,7 @@
 	.hero-prompt {
 		margin: 0;
 		color: var(--color-text-secondary);
-		font-size: 0.96rem;
+		font-size: 0.94rem;
 		max-width: 620px;
 		line-height: 1.5;
 	}
@@ -280,7 +492,7 @@
 		flex-wrap: wrap;
 		gap: 0.25rem 0.45rem;
 		flex: 1 1 320px;
-		font-size: 0.78rem;
+		font-size: 0.77rem;
 		line-height: 1.45;
 		color: var(--color-text-secondary);
 	}
@@ -288,22 +500,26 @@
 		font-weight: 600;
 		color: var(--color-text-primary);
 	}
+	.readout-split {
+		color: var(--color-text-secondary);
+	}
+	.readout-delta {
+		color: var(--color-etherium);
+		font-weight: 500;
+	}
 	.readout-sep {
 		color: var(--color-text-muted);
-	}
-	.readout-link {
-		color: var(--color-primary);
-		font-weight: 500;
-		text-decoration: none;
-	}
-	.readout-link:hover {
-		text-decoration: underline;
 	}
 	.preview-footer-actions {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
 		flex-wrap: wrap;
+	}
+	@media (max-width: 768px) {
+		.home-container {
+			padding: 1.4rem 1rem 2.25rem;
+		}
 	}
 	@media (max-width: 640px) {
 		.preview-footer {

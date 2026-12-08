@@ -180,8 +180,6 @@ body {
 	padding: 0;
 	min-height: 100%;
 	background-color: var(--color-bg-primary);
-	background-image: var(--lattice-bg);
-	background-size: var(--lattice-size) var(--lattice-size);
 	color: var(--color-text-primary);
 	font-family: var(--font-family);
 	-webkit-font-smoothing: antialiased;
@@ -193,8 +191,30 @@ body {
 }
 
 body {
+	position: relative;
 	overflow-y: auto;
 	overflow-x: clip;
+}
+
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	background-image: var(--lattice-bg);
+	background-size: var(--lattice-size) var(--lattice-size);
+	mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, rgba(0, 0, 0, 0.9) 25%, transparent 95%);
+	-webkit-mask-image: radial-gradient(
+		ellipse 85% 75% at 50% 20%,
+		rgba(0, 0, 0, 0.9) 25%,
+		transparent 95%
+	);
+}
+
+.app-shell {
+	position: relative;
+	z-index: 1;
 }
 
 ::-webkit-scrollbar {

@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { isAuthenticatedStore } from '$lib/stores/auth';
 	import DiscordInviteModal from './DiscordInviteModal.svelte';
-	import ThemeToggle from './ThemeToggle.svelte';
 
 	let showDiscordModal = false;
 	const appVersion = (import.meta.env.VITE_APP_VERSION || '1.0.0').trim();
@@ -78,11 +76,6 @@
 			<a href="/about" class="footer-link">About</a>
 		</div>
 		<div class="footer-right">
-			{#if !$isAuthenticatedStore}
-				<div class="mobile-public-theme">
-					<ThemeToggle />
-				</div>
-			{/if}
 			<span class="version">v{appVersion}</span>
 		</div>
 	</div>
@@ -208,10 +201,6 @@
 		gap: 0.75rem;
 	}
 
-	.mobile-public-theme {
-		display: none;
-	}
-
 	.version {
 		font-family: var(--font-mono);
 		font-variant-numeric: tabular-nums;
@@ -249,12 +238,6 @@
 			font-size: 0.65rem;
 			line-height: 1.35;
 			margin-top: 0.35rem;
-		}
-	}
-
-	@media (max-width: 520px) {
-		.mobile-public-theme {
-			display: block;
 		}
 	}
 </style>

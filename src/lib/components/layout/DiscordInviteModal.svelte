@@ -31,38 +31,28 @@
 		aria-labelledby="discord-modal-title"
 		use:focusTrap
 	>
-		<div class="modal-content">
-			<div class="modal-header">
-				<div class="title-wrap">
-					<h2 id="discord-modal-title">
-						<Icon name="discord" className="discord-title-icon" />
-						<span>Join the City of Traitors Discord</span>
-					</h2>
-				</div>
-				<button type="button" class="close-btn" on:click={close} aria-label="Close modal">
-					<Icon name="xmark" />
-				</button>
-			</div>
+		<div class="modal-card">
+			<button type="button" class="modal-close" on:click={close} aria-label="Close dialog">
+				<Icon name="xmark" />
+			</button>
 
-			<div class="modal-body">
-				<p>
-					This is a <strong>temporary invite</strong> to the City of Traitors Discord server. Join to
-					discuss Premodern and Legacy matchups, share lists, and set up MCP tools — once inside, pick
-					a role in onboarding so your membership sticks.
-				</p>
-			</div>
+			<h2 id="discord-modal-title">Join the City of Traitors Discord</h2>
+			<p class="modal-body">
+				This link is a <strong>temporary invite</strong> to the City of Traitors Discord server.
+				Once you arrive, please <strong>select a role</strong> in the server so your membership sticks
+				permanently.
+			</p>
 
 			<div class="modal-actions">
-				<button type="button" class="btn-sec" on:click={close}> Cancel </button>
+				<button type="button" class="btn-sec" on:click={close}>Cancel</button>
 				<a
 					href={DISCORD_INVITE_URL}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="btn-discord"
+					class="btn-pri"
 					on:click={close}
 				>
-					<Icon name="discord" />
-					Join Server
+					Continue to Discord
 				</a>
 			</div>
 		</div>
@@ -81,75 +71,61 @@
 		padding: 1rem;
 	}
 
-	.modal-content {
+	.modal-card {
+		position: relative;
+		width: 100%;
+		max-width: 460px;
+		padding: 1.65rem;
 		background: var(--color-bg-elevated);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
-		max-width: 450px;
-		width: 100%;
 		box-shadow: var(--shadow-lg);
-		overflow: hidden;
-	}
-
-	.modal-header {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 1.1rem 1.35rem;
-		border-bottom: 1px solid var(--color-border);
-		position: relative;
-	}
-
-	.title-wrap {
-		flex: 1;
 		display: flex;
 		flex-direction: column;
-		gap: 0.18rem;
-		min-width: 0;
+		gap: 0.75rem;
+		text-align: left;
 	}
 
-	.modal-header h2 {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		font-size: 1.05rem;
-		font-weight: 600;
-		margin: 0;
-	}
-
-	.modal-header h2 :global(.discord-title-icon) {
-		color: var(--color-discord);
-	}
-
-	.close-btn {
-		background: none;
-		border: none;
-		color: var(--color-text-secondary);
-		cursor: pointer;
-		padding: 0.35rem;
-		border-radius: var(--radius-xs);
-		display: flex;
+	.modal-close {
+		position: absolute;
+		top: 0.85rem;
+		right: 0.85rem;
+		width: 34px;
+		height: 34px;
+		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		background: transparent;
+		border: 1px solid transparent;
+		border-radius: var(--radius-sm);
+		color: var(--color-text-muted);
+		cursor: pointer;
 		transition:
 			background-color var(--transition-fast),
+			border-color var(--transition-fast),
 			color var(--transition-fast);
 	}
 
-	.close-btn:hover {
+	.modal-close:hover {
 		background: var(--color-bg-hover);
+		border-color: var(--color-border);
+		color: var(--color-text-primary);
+	}
+
+	h2 {
+		margin: 0;
+		padding-right: 2rem;
+		font-size: 1.2rem;
+		font-weight: 600;
+		letter-spacing: -0.015em;
 		color: var(--color-text-primary);
 	}
 
 	.modal-body {
-		padding: 1.25rem 1.35rem;
-	}
-
-	.modal-body p {
-		color: var(--color-text-secondary);
-		font-size: 0.9rem;
-		line-height: 1.55;
 		margin: 0;
+		color: var(--color-text-secondary);
+		font-size: 0.92rem;
+		line-height: 1.6;
 	}
 
 	.modal-body strong {
@@ -160,41 +136,23 @@
 		display: flex;
 		justify-content: flex-end;
 		gap: 0.65rem;
-		padding: 0.9rem 1.35rem;
-		border-top: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-	}
-
-	.btn-discord {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		padding: 0.5rem 1.15rem;
-		border-radius: var(--radius-sm);
-		font-weight: 600;
-		font-size: 0.85rem;
-		background: var(--color-discord);
-		color: var(--color-text-on-discord);
-		text-decoration: none;
-		transition: background-color var(--transition-fast);
-	}
-
-	.btn-discord:hover {
-		background: var(--color-discord-hover);
-		text-decoration: none;
+		margin-top: 0.45rem;
 	}
 
 	@media (max-width: 640px) {
+		.modal-card {
+			padding: 1.35rem;
+		}
+
 		.modal-actions {
 			flex-direction: column-reverse;
 			align-items: stretch;
-			padding: 0.9rem 1rem;
 		}
+
 		.modal-actions :global(.btn-sec),
-		.btn-discord {
+		.modal-actions :global(.btn-pri) {
 			width: 100%;
 			min-height: 44px;
-			justify-content: center;
 		}
 	}
 </style>

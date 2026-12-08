@@ -11,19 +11,31 @@
 		DEMO_DECKLISTS,
 		DEMO_MAJOR_EVENTS,
 		DEMO_MATCHES,
-		DEMO_MATRIX,
 		DEMO_TOURNAMENTS,
 		buildDemoDiagnosis,
 		buildDemoMatrixForMajorEvent,
 		buildDemoMatrixForTournament
 	} from '$lib/data/demoData';
 	import { projectOptimisticMatrix } from '$lib/offline/outbox';
-	import { enterDemoMode, openQuickLogModal, pushToast } from '$lib/stores/app';
+	import {
+		addDemoMatch,
+		demoMatchesStore,
+		enterDemoMode,
+		formatLabel,
+		formatStore,
+		openQuickLogModal,
+		pushToast
+	} from '$lib/stores/app';
 	import { isAuthenticatedStore } from '$lib/stores/auth';
-	import type { MacroArchetype, MatchupDiagnosis, QueuedMatch, ViewMode } from '$lib/types/lattice';
+	import type {
+		ActiveFormatId,
+		MacroArchetype,
+		MatchupDiagnosis,
+		QueuedMatch,
+		ViewMode
+	} from '$lib/types/lattice';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
 
-	let localDemoMatches: QueuedMatch[] = [];
 	let viewMode: ViewMode = 'personal';
 	let macroFilter: 'all' | MacroArchetype = 'all';
 	let windowFilter: 'all_time' | 'last_30' | 'last_2_months' = 'all_time';
@@ -32,15 +44,31 @@
 	let smoothed = false;
 	let focusPilotSlug: string | null = null;
 	let exported = false;
+	let previousFormat: ActiveFormatId | null = null;
 
 	let drawerOpen = false;
 	let diagnosis: MatchupDiagnosis | null = null;
 	let drawerMetaPct = 0;
 
+	$: if (previousFormat !== null && $formatStore !== previousFormat) {
+		previousFormat = $formatStore;
+		tournamentFilter = '';
+		majorEventFilter = '';
+		focusPilotSlug = null;
+		drawerOpen = false;
+		diagnosis = null;
+	}
+
+	$: formatMatches = DEMO_MATCHES.filter((m) => m.format_id === $formatStore);
+	$: formatTournaments = DEMO_TOURNAMENTS.filter((t) => t.format_id === $formatStore);
+	$: formatMajorEvents = DEMO_MAJOR_EVENTS.filter((m) => m.format_id === $formatStore);
+	$: formatDecklists = DEMO_DECKLISTS.filter((d) => d.format_id === $formatStore);
+	$: formatLocalDemoMatches = $demoMatchesStore.filter((m) => m.format_id === $formatStore);
+
 	$: baseWithFlag = majorEventFilter
-		? buildDemoMatrixForMajorEvent(majorEventFilter, smoothed, viewMode)
-		: buildDemoMatrixForTournament(tournamentFilter || null, DEMO_MATCHES, smoothed);
-	$: projected = projectOptimisticMatrix(baseWithFlag, localDemoMatches, {
+		? buildDemoMatrixForMajorEvent(majorEventFilter, smoothed, viewMode, $formatStore)
+		: buildDemoMatrixForTournament(tournamentFilter || null, formatMatches, smoothed, $formatStore);
+	$: projected = projectOptimisticMatrix(baseWithFlag, formatLocalDemoMatches, {
 		tournamentId: tournamentFilter || null,
 		majorEventId: majorEventFilter || null
 	});
@@ -56,9 +84,10 @@
 	$: focusLabel = focusedRow
 		? focusedRow.active_version_label || focusedRow.canonical_name
 		: 'All Pilot Decks';
-	$: activeTournament = DEMO_TOURNAMENTS.find((t) => t.tournament_id === tournamentFilter) ?? null;
+	$: activeTournament =
+		formatTournaments.find((t) => t.tournament_id === tournamentFilter) ?? null;
 	$: activeMajorEvent =
-		DEMO_MAJOR_EVENTS.find((m) => m.major_event_id === majorEventFilter) ?? null;
+		formatMajorEvents.find((m) => m.major_event_id === majorEventFilter) ?? null;
 
 	function handleSelectCell(pilotSlug: string, oppSlug: string, total: number) {
 		if (total === 0) {
@@ -72,7 +101,7 @@
 		}
 		drawerMetaPct =
 			filteredMatrix.columns.find((c) => c.archetype_slug === oppSlug)?.meta_share_pct ?? 0;
-		const fullDiag = buildDemoDiagnosis(pilotSlug, oppSlug);
+		const fullDiag = buildDemoDiagnosis(pilotSlug, oppSlug, $formatStore);
 		diagnosis = tournamentFilter
 			? {
 					...fullDiag,
@@ -87,11 +116,12 @@
 			? `${activeMajorEvent.name} [Crew]`
 			: activeTournament
 				? activeTournament.name
-				: 'Demo Premodern Sample';
+				: `Demo ${formatLabel($formatStore)} Sample`;
+		const activeDl = formatDecklists.find((d) => d.is_active) ?? formatDecklists[0] ?? null;
 		const md = generateTournamentMarkdownReport(
 			filteredMatrix,
 			focusPilotSlug,
-			DEMO_DECKLISTS[0],
+			activeDl,
 			windowLabel
 		);
 		try {
@@ -103,17 +133,33 @@
 			pushToast('Clipboard unavailable in this browser context', 'warning');
 		}
 	}
+
 	onMount(() => {
+		previousFormat = $formatStore;
 		if (!$isAuthenticatedStore) {
 			enterDemoMode();
 		}
 		const urlTrn = $page.url.searchParams.get('tournament');
 		const urlMe = $page.url.searchParams.get('major_event');
 		const urlScope = $page.url.searchParams.get('scope');
-		if (urlMe && DEMO_MAJOR_EVENTS.some((m) => m.major_event_id === urlMe)) {
-			majorEventFilter = urlMe;
-		} else if (urlTrn && DEMO_TOURNAMENTS.some((t) => t.tournament_id === urlTrn)) {
-			tournamentFilter = urlTrn;
+		if (urlMe) {
+			const foundMe = DEMO_MAJOR_EVENTS.find((m) => m.major_event_id === urlMe);
+			if (foundMe) {
+				if (foundMe.format_id === 'legacy' || foundMe.format_id === 'premodern') {
+					formatStore.set(foundMe.format_id);
+					previousFormat = foundMe.format_id;
+				}
+				majorEventFilter = urlMe;
+			}
+		} else if (urlTrn) {
+			const foundTrn = DEMO_TOURNAMENTS.find((t) => t.tournament_id === urlTrn);
+			if (foundTrn) {
+				if (foundTrn.format_id === 'legacy' || foundTrn.format_id === 'premodern') {
+					formatStore.set(foundTrn.format_id);
+					previousFormat = foundTrn.format_id;
+				}
+				tournamentFilter = urlTrn;
+			}
 		}
 		if (urlScope === 'personal' || urlScope === 'community' || urlScope === 'delta') {
 			viewMode = urlScope;
@@ -123,7 +169,7 @@
 		const handleDemoSaved = (event: Event) => {
 			const custom = event as CustomEvent<{ match?: QueuedMatch; isDemo?: boolean }>;
 			if (custom.detail?.isDemo && custom.detail.match) {
-				localDemoMatches = [custom.detail.match, ...localDemoMatches];
+				addDemoMatch(custom.detail.match);
 			}
 		};
 		window.addEventListener('lattice:match-saved', handleDemoSaved);
@@ -137,14 +183,14 @@
 
 <div class="page-wide">
 	<header class="page-header">
-		<h1>Premodern Matchup Matrix</h1>
+		<h1>{formatLabel($formatStore)} Matchup Matrix</h1>
 		<p class="page-sub">
-			Sample Premodern data (local only) · Click any cell to inspect play/draw splits, package
-			deltas, and nemesis cards
+			Sample {formatLabel($formatStore)} data (local only) · Click any cell to inspect play/draw
+			splits, package deltas, and nemesis cards
 		</p>
 	</header>
 
-	<KpiStrip summary={activeKpis} format="premodern" {smoothed} {focusLabel} />
+	<KpiStrip summary={activeKpis} format={$formatStore} {smoothed} {focusLabel} />
 
 	<MatrixToolbar
 		bind:viewMode
@@ -152,8 +198,8 @@
 		bind:windowFilter
 		bind:tournamentFilter
 		bind:majorEventFilter
-		tournaments={DEMO_TOURNAMENTS}
-		majorEvents={DEMO_MAJOR_EVENTS}
+		tournaments={formatTournaments}
+		majorEvents={formatMajorEvents}
 		bind:smoothed
 		{exported}
 		onExportMarkdown={handleExportMarkdown}

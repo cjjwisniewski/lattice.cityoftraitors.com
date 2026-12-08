@@ -19,9 +19,9 @@
 		DEMO_DECKLISTS,
 		DEMO_MAJOR_EVENTS,
 		DEMO_MATCHES,
-		DEMO_METAGAME,
 		DEMO_TOURNAMENTS,
-		buildDemoMatrixForTournament
+		buildDemoMatrixForTournament,
+		getDemoMetagame
 	} from '$lib/data/demoData';
 	import { demoModeStore, formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
@@ -99,7 +99,7 @@
 				matches
 			);
 			decklists = DEMO_DECKLISTS.filter((d) => d.format_id === $formatStore);
-			metaEntries = $formatStore === 'premodern' ? DEMO_METAGAME.entries : [];
+			metaEntries = getDemoMetagame($formatStore).entries;
 			applyDefaultDeckSelection();
 			return;
 		}
@@ -119,9 +119,7 @@
 			decklists = dlRes.decklists || [];
 			metaEntries = metaRes?.entries?.length
 				? metaRes.entries
-				: $formatStore === 'premodern'
-					? DEMO_METAGAME.entries
-					: [];
+				: getDemoMetagame($formatStore).entries;
 			applyDefaultDeckSelection();
 		} catch (err) {
 			if (seq !== loadSeq) return;

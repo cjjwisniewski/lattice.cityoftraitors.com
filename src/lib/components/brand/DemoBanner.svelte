@@ -1,8 +1,38 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import Icon from '$lib/components/brand/Icon.svelte';
-	import { exitDemoMode } from '$lib/stores/app';
+	import { demoMatchesStore, exitDemoMode, resetDemoMatches } from '$lib/stores/app';
+
+	let confirmReset = false;
+	let resetSuccess = false;
+	let resetTimer: ReturnType<typeof setTimeout> | null = null;
+
+	onDestroy(() => {
+		if (resetTimer) {
+			clearTimeout(resetTimer);
+			resetTimer = null;
+		}
+	});
+
+	function handleResetClick(): void {
+		if (!confirmReset) {
+			confirmReset = true;
+			if (resetTimer) clearTimeout(resetTimer);
+			resetTimer = setTimeout(() => {
+				confirmReset = false;
+			}, 4000);
+			return;
+		}
+		confirmReset = false;
+		if (resetTimer) clearTimeout(resetTimer);
+		resetDemoMatches();
+		resetSuccess = true;
+		resetTimer = setTimeout(() => {
+			resetSuccess = false;
+		}, 3000);
+	}
 
 	function handleExitDemo(): void {
 		exitDemoMode();
@@ -26,6 +56,26 @@
 		</div>
 
 		<div class="demo-banner-actions">
+			{#if $demoMatchesStore.length > 0 || resetSuccess}
+				<button
+					type="button"
+					class="demo-btn"
+					class:confirm-active={confirmReset}
+					on:click={handleResetClick}
+				>
+					<Icon name="rotate" />
+					<span>
+						{#if resetSuccess}
+							Reset!
+						{:else if confirmReset}
+							Confirm?
+						{:else}
+							Reset
+						{/if}
+					</span>
+				</button>
+			{/if}
+
 			<a href="/login" class="demo-btn demo-btn-primary">
 				<Icon name="discord" />
 				<span>Login</span>
@@ -117,6 +167,17 @@
 		background: var(--color-bg-elevated);
 		color: var(--color-text-primary);
 		white-space: nowrap;
+	}
+
+	.demo-btn:hover {
+		border-color: var(--color-border-hover);
+		background: var(--color-bg-hover);
+	}
+
+	.demo-btn.confirm-active {
+		background: var(--color-warning-bg);
+		border-color: var(--color-warning-border);
+		color: var(--color-warning);
 	}
 
 	.demo-btn-primary {

@@ -1,4 +1,5 @@
 import type {
+	ActiveFormatId,
 	CompactCard,
 	MajorEventRecord,
 	MatchRecord,
@@ -9,6 +10,25 @@ import type {
 	TournamentRecord
 } from '$lib/types/lattice';
 import { bayesianWinRate, matchOutcome, sampleConfidenceTier } from '$lib/utils/metrics';
+import {
+	DEMO_DECKLISTS_LEGACY,
+	DEMO_MAJOR_EVENTS_LEGACY,
+	DEMO_MATCHES_LEGACY,
+	DEMO_MATRIX_LEGACY,
+	DEMO_METAGAME_LEGACY,
+	DEMO_TOURNAMENTS_LEGACY,
+	buildLegacyDemoDiagnosis
+} from './demoLegacyData';
+
+export { DEMO_MATRIX_LEGACY, DEMO_METAGAME_LEGACY };
+
+export function getDemoMetagame(format: ActiveFormatId | string): MetagameSnapshot {
+	return format === 'legacy' ? DEMO_METAGAME_LEGACY : DEMO_METAGAME;
+}
+
+export function getDemoMatrix(format: ActiveFormatId | string): MatrixResponse {
+	return format === 'legacy' ? DEMO_MATRIX_LEGACY : DEMO_MATRIX;
+}
 
 export const DEMO_METAGAME: MetagameSnapshot = {
 	format: 'premodern',
@@ -589,9 +609,10 @@ export const DEMO_DECKLISTS: PilotDecklist[] = [
 		},
 		package_diff: null,
 		sideboard_plans: {},
-		is_active: true,
+		is_active: false,
 		created_utc: '2026-11-18T12:00:00Z'
-	}
+	},
+	...DEMO_DECKLISTS_LEGACY
 ];
 
 export const DEMO_MAJOR_EVENTS: MajorEventRecord[] = [
@@ -602,7 +623,8 @@ export const DEMO_MAJOR_EVENTS: MajorEventRecord[] = [
 		event_date: '2026-11-29',
 		location: 'Boston, MA',
 		notes: 'Crew-wide LobsterCon 2026 Swiss rounds across Premodern archetypes.'
-	}
+	},
+	...DEMO_MAJOR_EVENTS_LEGACY
 ];
 
 export const DEMO_TOURNAMENTS: TournamentRecord[] = [
@@ -638,7 +660,8 @@ export const DEMO_TOURNAMENTS: TournamentRecord[] = [
 		started_utc: '2026-11-22T11:00:00Z',
 		ended_utc: '2026-11-22T18:30:00Z',
 		stats: { wins: 3, losses: 1, draws: 1, total_matches: 5, win_rate: 0.6 }
-	}
+	},
+	...DEMO_TOURNAMENTS_LEGACY
 ];
 
 export const DEMO_MATCHES: MatchRecord[] = [
@@ -885,7 +908,8 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		notes:
 			'Dust Bowl pinned Wasteland-light 19-land Sligh off second red source after Warmth landed.',
 		played_utc: '2026-11-24T19:00:00Z'
-	}
+	},
+	...DEMO_MATCHES_LEGACY
 ];
 
 export const DEMO_CARDS: CompactCard[] = [
@@ -1331,14 +1355,16 @@ function buildScenarioMap(pilotSlug: string): Record<string, MatchupScenario> {
 export function buildDemoMatrixForTournament(
 	tournamentId: string | null,
 	matches: MatchRecord[],
-	smoothed = false
+	smoothed = false,
+	format: ActiveFormatId | string = 'premodern'
 ): MatrixResponse {
+	const baseMatrix = getDemoMatrix(format);
 	if (!tournamentId) {
 		if (!smoothed) {
-			return { ...DEMO_MATRIX, smoothed: false };
+			return { ...baseMatrix, smoothed: false };
 		}
-		const colBySlug = new Map(DEMO_MATRIX.columns.map((c) => [c.archetype_slug, c]));
-		const nextRows = DEMO_MATRIX.rows.map((row) => {
+		const colBySlug = new Map(baseMatrix.columns.map((c) => [c.archetype_slug, c]));
+		const nextRows = baseMatrix.rows.map((row) => {
 			const nextCells: MatrixResponse['rows'][number]['cells'] = {};
 			let covered = 0;
 			let weighted = 0;
@@ -1381,9 +1407,9 @@ export function buildDemoMatrixForTournament(
 				cells: nextCells
 			};
 		});
-		const firstKpis = nextRows[0]?.summary ?? DEMO_MATRIX.kpis;
+		const firstKpis = nextRows[0]?.summary ?? baseMatrix.kpis;
 		return {
-			...DEMO_MATRIX,
+			...baseMatrix,
 			smoothed: true,
 			kpis: firstKpis,
 			rows: nextRows
@@ -1391,15 +1417,15 @@ export function buildDemoMatrixForTournament(
 	}
 
 	const filtered = matches.filter((m) => m.tournament_id === tournamentId);
-	const colBySlug = new Map(DEMO_MATRIX.columns.map((c) => [c.archetype_slug, c]));
-	const baseRow = DEMO_MATRIX.rows[0];
+	const colBySlug = new Map(baseMatrix.columns.map((c) => [c.archetype_slug, c]));
+	const baseRow = baseMatrix.rows[0];
 	const newCells: MatrixResponse['rows'][number]['cells'] = {};
 
 	let totalWins = 0;
 	let totalLosses = 0;
 	let totalDraws = 0;
 
-	for (const col of DEMO_MATRIX.columns) {
+	for (const col of baseMatrix.columns) {
 		const slug = col.archetype_slug;
 		const sub = filtered.filter((m) => m.opponent_archetype_slug === slug);
 		let wins = 0;
@@ -1453,7 +1479,7 @@ export function buildDemoMatrixForTournament(
 	const rawWinRate = grandTotal > 0 ? Number((totalWins / grandTotal).toFixed(4)) : null;
 	let coveredShare = 0;
 	let weightedSum = 0;
-	for (const col of DEMO_MATRIX.columns) {
+	for (const col of baseMatrix.columns) {
 		const cell = newCells[col.archetype_slug];
 		if (cell && cell.total > 0 && cell.display_wr !== null) {
 			const cMeta = colBySlug.get(col.archetype_slug)?.meta_share_pct ?? col.meta_share_pct;
@@ -1474,7 +1500,7 @@ export function buildDemoMatrixForTournament(
 	};
 
 	return {
-		...DEMO_MATRIX,
+		...baseMatrix,
 		smoothed,
 		kpis: summary,
 		rows: [
@@ -1490,10 +1516,51 @@ export function buildDemoMatrixForTournament(
 export function buildDemoMatrixForMajorEvent(
 	majorEventId: string,
 	smoothed = false,
-	scope: MatrixResponse['scope'] = 'community'
+	scope: MatrixResponse['scope'] = 'community',
+	format: ActiveFormatId | string = 'premodern'
 ): MatrixResponse {
 	const me =
-		DEMO_MAJOR_EVENTS.find((e) => e.major_event_id === majorEventId) ?? DEMO_MAJOR_EVENTS[0];
+		DEMO_MAJOR_EVENTS.find((e) => e.major_event_id === majorEventId) ??
+		DEMO_MAJOR_EVENTS.find((e) => e.format_id === format) ??
+		DEMO_MAJOR_EVENTS[0];
+	if (me.format_id === 'legacy' || format === 'legacy') {
+		const baseLegacy = buildDemoMatrixForTournament(
+			'demo-trn-ew-legacy',
+			DEMO_MATCHES_LEGACY,
+			smoothed,
+			'legacy'
+		);
+		const oppBreakdown = baseLegacy.columns
+			.map((col) => {
+				const count = baseLegacy.rows[0]?.cells[col.archetype_slug]?.total ?? 0;
+				return {
+					archetype_slug: col.archetype_slug,
+					canonical_name: col.canonical_name,
+					macro_archetype: col.macro_archetype,
+					count,
+					share_pct:
+						baseLegacy.kpis.total_matches > 0
+							? Number(((count / baseLegacy.kpis.total_matches) * 100).toFixed(1))
+							: 0
+				};
+			})
+			.filter((e) => e.count > 0)
+			.sort((a, b) => b.count - a.count);
+		return {
+			...baseLegacy,
+			scope,
+			major_event_id: me.major_event_id,
+			room_meta: {
+				major_event_id: me.major_event_id,
+				name: me.name,
+				event_date: me.event_date,
+				location: me.location,
+				total_matches: baseLegacy.kpis.total_matches,
+				unique_pilots: 3,
+				opponent_breakdown: oppBreakdown
+			}
+		};
+	}
 	const basePersonal = buildDemoMatrixForTournament('demo-trn-lobstercon', DEMO_MATCHES, smoothed);
 	const cols = DEMO_MATRIX.columns;
 
@@ -1697,7 +1764,14 @@ export function buildDemoMatrixForMajorEvent(
 	};
 }
 
-export function buildDemoDiagnosis(pilotSlug: string, oppSlug: string): MatchupDiagnosis {
+export function buildDemoDiagnosis(
+	pilotSlug: string,
+	oppSlug: string,
+	format: ActiveFormatId | string = 'premodern'
+): MatchupDiagnosis {
+	if (format === 'legacy') {
+		return buildLegacyDemoDiagnosis(pilotSlug, oppSlug);
+	}
 	const cell = DEMO_MATRIX.rows[0]?.cells[oppSlug];
 	const oppMeta = DEMO_METAGAME.entries.find((e) => e.archetype_slug === oppSlug);
 	const wins = cell?.wins ?? 0;

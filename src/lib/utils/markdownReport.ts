@@ -23,10 +23,10 @@ export function generateTournamentMarkdownReport(
 		'',
 		'| Metric | Value | Notes |',
 		'| :--- | :--- | :--- |',
-		`| **Field-Weighted Win % ($P_{\\text{field}}$)** | ${formatPct(summary.p_field)} | Weighted by MTGTop8 metagame share |`,
+		`| **Field-Weighted Win % (P_field)** | ${formatPct(summary.p_field)} | Weighted by MTGTop8 metagame share |`,
 		`| **Raw Match Win %** | ${formatPct(summary.raw_win_rate)} | ${summary.record.wins}-${summary.record.losses}-${summary.record.draws} (${summary.total_matches} matches) |`,
 		`| **Field Coverage** | ${summary.field_coverage_pct.toFixed(1)}% | ${summary.uncovered_field_pct.toFixed(1)}% untested |`,
-		`| **Execution Spread** | ${formatPct(summary.execution_spread, true)} | $P_{\\text{field}} - W_{\\text{raw}}$ |`,
+		`| **Execution Spread** | ${formatPct(summary.execution_spread, true)} | P_field − W_raw |`,
 		''
 	];
 
@@ -36,7 +36,7 @@ export function generateTournamentMarkdownReport(
 			lines.push(
 				'### Matchup Breakdown',
 				'',
-				'| Opponent | Meta % | Record | Win % | Pilot Delta ($\\Delta_{\\text{pilot}}$) |',
+				'| Opponent | Meta % | Record | Win % | Pilot Delta (Δ_pilot) |',
 				'| :--- | ---: | :---: | ---: | ---: |'
 			);
 			for (const col of playedCols) {
