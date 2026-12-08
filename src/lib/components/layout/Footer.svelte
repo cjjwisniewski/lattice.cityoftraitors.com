@@ -80,8 +80,13 @@
 		</div>
 	</div>
 	<p class="footer-legal">
-		&copy; {new Date().getFullYear()} City of Traitors &middot; Lattice is unofficial Fan Content permitted
-		under the
+		&copy; {new Date().getFullYear()} City of Traitors &middot;
+		<a href="https://cityoftraitors.com/privacy/" target="_blank" rel="noopener noreferrer"
+			>Privacy</a
+		>
+		&middot;
+		<a href="https://cityoftraitors.com/terms/" target="_blank" rel="noopener noreferrer">Terms</a>
+		&middot; Lattice is unofficial Fan Content permitted under the
 		<a
 			href="https://company.wizards.com/en/legal/fancontentpolicy"
 			target="_blank"
