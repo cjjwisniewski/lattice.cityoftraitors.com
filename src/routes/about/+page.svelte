@@ -203,12 +203,12 @@
 	.about-container {
 		max-width: 900px;
 		margin: 0 auto;
-		padding: 1.75rem 1.25rem;
+		padding: 1.75rem 1.25rem 3rem;
 	}
 
 	.about-content {
 		background-color: var(--color-bg-elevated);
-		padding: 2rem;
+		padding: 2rem 2.25rem;
 		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-sm);
 		border: 1px solid var(--color-border);
@@ -234,10 +234,12 @@
 		display: flex;
 		align-items: center;
 		gap: 0.95rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		padding: 0.95rem 1.15rem;
+		background: transparent;
+		border: none;
+		border-top: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-border);
+		border-radius: 0;
+		padding: 0.95rem 0;
 		margin: 1.4rem 0;
 	}
 
@@ -399,7 +401,7 @@
 
 		.contact-card {
 			flex-wrap: wrap;
-			padding: 0.9rem 1rem;
+			padding: 0.9rem 0;
 		}
 
 		.about-demo-cta {
