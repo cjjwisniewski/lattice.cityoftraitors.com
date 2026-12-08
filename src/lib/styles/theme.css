@@ -313,14 +313,15 @@ textarea {
 }
 
 .btn-pri {
-	background: var(--color-primary);
-	border: 1px solid var(--color-primary);
-	color: var(--color-text-on-primary);
+	background: var(--color-primary-alpha);
+	border: 1px solid var(--color-primary-border);
+	color: var(--color-primary);
 }
 
 .btn-pri:hover:not(:disabled) {
-	background: var(--color-primary-dark);
-	border-color: var(--color-primary-dark);
+	background: var(--color-primary);
+	border-color: var(--color-primary);
+	color: var(--color-text-on-primary);
 	text-decoration: none;
 }
 

@@ -318,19 +318,24 @@
 		height: 30px;
 		padding: 0 0.65rem;
 		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary);
-		background: var(--color-primary);
-		color: var(--color-text-on-primary);
+		border: 1px solid var(--color-primary-border);
+		background: var(--color-primary-alpha);
+		color: var(--color-primary);
 		font-size: 0.78rem;
 		font-weight: 600;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.3rem;
 		cursor: pointer;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
 	}
 	.log-pairing-btn:hover {
-		background: var(--color-primary-dark);
-		border-color: var(--color-primary-dark);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 	.close-btn {
 		height: 30px;
