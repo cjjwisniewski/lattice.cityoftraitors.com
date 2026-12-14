@@ -207,17 +207,22 @@
 		font-weight: 500;
 	}
 	.preview-info {
-		background: var(--color-primary-alpha);
+		background:
+			linear-gradient(0deg, var(--color-primary-alpha), var(--color-primary-alpha)),
+			var(--color-bg-elevated);
 		border-color: var(--color-primary-border);
 		color: var(--color-primary);
 	}
 	.preview-warning {
-		background: var(--color-warning-bg);
+		background:
+			linear-gradient(0deg, var(--color-warning-bg), var(--color-warning-bg)),
+			var(--color-bg-elevated);
 		border-color: var(--color-warning-border);
 		color: var(--color-warning);
 	}
 	.preview-error {
-		background: var(--color-error-bg);
+		background:
+			linear-gradient(0deg, var(--color-error-bg), var(--color-error-bg)), var(--color-bg-elevated);
 		border-color: var(--color-error-border);
 		color: var(--color-error);
 	}
