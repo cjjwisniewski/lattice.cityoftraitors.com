@@ -50,35 +50,46 @@
 	let hydratedTournamentParam = false;
 	let previousFormat: typeof $formatStore | null = null;
 	let loadSeq = 0;
+	let contextSeq = 0;
 	let diagSeq = 0;
+
+	async function loadFormatContext(fmt: typeof $formatStore) {
+		if (!$isAuthenticatedStore) return;
+		const seq = ++contextSeq;
+		try {
+			const [dls, trns] = await Promise.all([
+				fetchDecklists(fmt).catch(() => ({ decklists: [] })),
+				fetchTournaments({ format: fmt }).catch(() => ({
+					tournaments: [],
+					major_events: []
+				}))
+			]);
+			if (seq !== contextSeq) return;
+			decklists = dls.decklists || [];
+			tournaments = trns.tournaments || [];
+			majorEvents = trns.major_events || [];
+		} catch {
+			// Non-critical context error; matrix can still render
+		}
+	}
 
 	async function loadMatrix() {
 		if (!$isAuthenticatedStore) return;
 		const seq = ++loadSeq;
 		loading = true;
 		try {
-			const [mat, dls, trns] = await Promise.all([
-				fetchMatrix({
-					format: $formatStore,
-					scope: viewMode,
-					smoothed,
-					last_n_matches: windowFilter === 'last_30' ? 30 : null,
-					timeframe: windowFilter === 'last_2_months' ? 'last_2_months' : null,
-					tournament_id: tournamentFilter || null,
-					major_event_id: majorEventFilter || null,
-					macro: macroFilter
-				}),
-				fetchDecklists($formatStore).catch(() => ({ decklists: [] })),
-				fetchTournaments({ format: $formatStore }).catch(() => ({
-					tournaments: [],
-					major_events: []
-				}))
-			]);
+			const mat = await fetchMatrix({
+				format: $formatStore,
+				scope: viewMode,
+				smoothed,
+				last_n_matches: windowFilter === 'last_30' ? 30 : null,
+				timeframe: windowFilter === 'last_2_months' ? 'last_2_months' : null,
+				tournament_id: tournamentFilter || null,
+				major_event_id: majorEventFilter || null,
+				macro: macroFilter
+			});
 			if (seq !== loadSeq) return;
 			matrix = mat;
-			decklists = dls.decklists || [];
-			tournaments = trns.tournaments || [];
-			majorEvents = trns.major_events || [];
 		} catch (err) {
 			if (seq !== loadSeq) return;
 			pushToast(err instanceof Error ? err.message : 'Failed to load lattice', 'error');
@@ -106,7 +117,10 @@
 		}
 		previousFormat = $formatStore;
 		hydratedTournamentParam = true;
-		const onSaved = () => loadMatrix();
+		const onSaved = () => {
+			loadMatrix();
+			loadFormatContext($formatStore);
+		};
 		window.addEventListener('lattice:match-saved', onSaved);
 		return () => window.removeEventListener('lattice:match-saved', onSaved);
 	});
@@ -146,6 +160,10 @@
 			keepFocus: true,
 			noScroll: true
 		});
+	}
+
+	$: if (hydratedTournamentParam && $isAuthenticatedStore && $formatStore) {
+		loadFormatContext($formatStore);
 	}
 
 	$: if (

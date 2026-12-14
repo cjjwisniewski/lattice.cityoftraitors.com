@@ -64,17 +64,35 @@
 
 		const bootstrap = async () => {
 			const captured = captureHashToken();
-			restoreAuthSession();
-			setOutboxUserScope(readCachedUser()?.user_id ?? null);
-			await refreshOutbox();
+			const restoredToken = restoreAuthSession();
+			const cachedUser = readCachedUser();
+			setOutboxUserScope(cachedUser?.user_id ?? null);
+			if (
+				cachedUser &&
+				(cachedUser.default_format === 'premodern' || cachedUser.default_format === 'legacy')
+			) {
+				formatStore.set(cachedUser.default_format);
+			}
+			// Mark auth checked immediately using synchronous session restoration so pages
+			// don't block behind banner/userinfo/outbox network round-trips.
+			authCheckedStore.set(true);
 
-			try {
-				bannerData = await fetchBanner();
-			} catch {
-				bannerData = null;
+			if (captured?.redirectTo && captured.redirectTo !== window.location.pathname) {
+				void goto(captured.redirectTo, { replaceState: true });
 			}
 
-			if (getSessionToken()) {
+			const bannerTask = fetchBanner()
+				.then((b) => {
+					bannerData = b;
+				})
+				.catch(() => {
+					bannerData = null;
+				});
+
+			const outboxInitTask = refreshOutbox();
+
+			const profileTask = (async () => {
+				if (!restoredToken && !getSessionToken()) return;
 				try {
 					const profile = await fetchUserInfo();
 					setCachedUser(profile);
@@ -88,25 +106,23 @@
 						clearAuthSession();
 					}
 				}
-			}
-			authCheckedStore.set(true);
+			})();
 
-			if (captured?.redirectTo && captured.redirectTo !== window.location.pathname) {
-				await goto(captured.redirectTo, { replaceState: true });
-			}
-
-			// Warm offline card index in background
-			try {
-				const existing = await getCachedCardDictionary();
-				if (existing.length === 0) {
-					const dict = await fetchCardDictionary();
-					if (dict.cards?.length) {
-						await saveCachedCardDictionary(dict.cards, dict.updated_utc);
+			const cardDictTask = (async () => {
+				try {
+					const existing = await getCachedCardDictionary();
+					if (existing.length === 0) {
+						const dict = await fetchCardDictionary();
+						if (dict.cards?.length) {
+							await saveCachedCardDictionary(dict.cards, dict.updated_utc);
+						}
 					}
+				} catch {
+					// Ignore offline warmup error
 				}
-			} catch {
-				// Ignore offline warmup error
-			}
+			})();
+
+			await Promise.all([bannerTask, outboxInitTask, profileTask, cardDictTask]);
 		};
 
 		bootstrap();
