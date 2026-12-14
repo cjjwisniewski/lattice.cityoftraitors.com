@@ -3,7 +3,7 @@
 	import {
 		ApiError,
 		fetchDecklists,
-		fetchMetagame,
+		fetchMetagameWithFallback,
 		fetchTournaments,
 		logSingleMatch
 	} from '$lib/api';
@@ -20,6 +20,7 @@
 		QueuedMatch,
 		TournamentRecord
 	} from '$lib/types/lattice';
+	import { EVENT_TYPE_OPTIONS, resolveDecklistForArchetype } from '$lib/utils/tournaments';
 
 	export let initialPilotSlug = '';
 	export let initialOppSlug = '';
@@ -83,11 +84,11 @@
 		} else {
 			try {
 				const [metaResp, dlResp, trnResp] = await Promise.all([
-					fetchMetagame(fmt).catch(() => null),
+					fetchMetagameWithFallback(fmt),
 					fetchDecklists(fmt).catch(() => ({ decklists: [] })),
 					fetchTournaments({ format: fmt }).catch(() => ({ tournaments: [] }))
 				]);
-				nextMeta = metaResp?.entries?.length ? metaResp.entries : getDemoMetagame(fmt).entries;
+				nextMeta = metaResp.entries;
 				nextDecklists = dlResp.decklists || [];
 				nextTournaments = trnResp.tournaments || [];
 			} catch {
@@ -128,11 +129,7 @@
 	}
 
 	function handlePilotChange() {
-		const active =
-			decklists.find((d) => d.archetype_slug === pilotSlug && d.is_active) ??
-			decklists.find((d) => d.archetype_slug === pilotSlug) ??
-			null;
-		pilotDecklistId = active?.decklist_id ?? '';
+		pilotDecklistId = resolveDecklistForArchetype(pilotSlug, '', decklists);
 	}
 
 	function applyTournamentDeck(trnId: string) {
@@ -273,11 +270,11 @@
 
 <form class="quick-form" on:submit|preventDefault={() => submitMatch(false)}>
 	<div class="row-split">
-		<div class="field-group">
-			<label class="field-lbl" for="pilot-deck-select">Pilot Deck</label>
+		<div class="field">
+			<label class="field-label" for="pilot-deck-select">Pilot Deck</label>
 			<select
 				id="pilot-deck-select"
-				class="select-input"
+				class="select"
 				bind:value={pilotSlug}
 				on:change={handlePilotChange}
 			>
@@ -287,12 +284,12 @@
 			</select>
 		</div>
 
-		<div class="field-group">
-			<label class="field-lbl" for="tournament-select">Event &amp; Round (optional)</label>
+		<div class="field">
+			<label class="field-label" for="tournament-select">Event &amp; Round (optional)</label>
 			<div class="event-round-row">
 				<select
 					id="tournament-select"
-					class="select-input"
+					class="select"
 					bind:value={selectedTournamentId}
 					on:change={() => applyTournamentDeck(selectedTournamentId)}
 				>
@@ -307,7 +304,7 @@
 					type="number"
 					min="1"
 					max="20"
-					class="text-input round-inp mono"
+					class="input round-inp mono"
 					bind:value={roundNumberInput}
 					placeholder="Rd #"
 					aria-label="Round number"
@@ -316,12 +313,12 @@
 		</div>
 	</div>
 
-	<div class="field-group">
-		<label class="field-lbl" for="opp-search">Opponent Archetype</label>
+	<div class="field">
+		<label class="field-label" for="opp-search">Opponent Archetype</label>
 		<input
 			id="opp-search"
 			type="text"
-			class="text-input"
+			class="input"
 			bind:value={oppSearch}
 			placeholder="Search opponent or alias…"
 		/>
@@ -341,8 +338,8 @@
 	</div>
 
 	<div class="row-split">
-		<div class="field-group">
-			<span class="field-lbl">Result</span>
+		<div class="field">
+			<span class="field-label">Result</span>
 			<div class="score-bar" role="group" aria-label="Match score">
 				{#each scorePresets as sc}
 					<button
@@ -358,8 +355,8 @@
 			</div>
 		</div>
 
-		<div class="field-group">
-			<span class="field-lbl">Game 1 Seat</span>
+		<div class="field">
+			<span class="field-label">Game 1 Seat</span>
 			<div class="seat-bar" role="group" aria-label="Play or Draw">
 				<button
 					type="button"
@@ -383,8 +380,8 @@
 		</div>
 	</div>
 
-	<div class="field-group">
-		<span class="field-lbl">Observed Opponent Tech (optional)</span>
+	<div class="field">
+		<span class="field-label">Observed Opponent Tech (optional)</span>
 		{#if suggestedOppCards.length > 0}
 			<div class="chip-wrap">
 				{#each suggestedOppCards as card}
@@ -425,23 +422,21 @@
 	{#if showNotes}
 		<div class="notes-box">
 			<div class="row-split">
-				<select class="select-input" bind:value={eventType} aria-label="Event type">
-					<option value="testing">Testing</option>
-					<option value="league">MTGO League</option>
-					<option value="challenge">MTGO Challenge</option>
-					<option value="paper_local">Paper Local</option>
-					<option value="paper_major">Paper Major</option>
+				<select class="select" bind:value={eventType} aria-label="Event type">
+					{#each EVENT_TYPE_OPTIONS as opt (opt.value)}
+						<option value={opt.value}>{opt.label}</option>
+					{/each}
 				</select>
 				<input
 					type="text"
-					class="text-input"
+					class="input"
 					bind:value={eventName}
 					aria-label="Event name"
 					placeholder="Event name (e.g. LobsterCon)"
 				/>
 			</div>
 			<textarea
-				class="textarea-input"
+				class="textarea"
 				rows="2"
 				bind:value={notes}
 				aria-label="Sideboard plan and gameplay notes"
@@ -466,28 +461,6 @@
 		flex-direction: column;
 		gap: 0.9rem;
 	}
-	.field-group {
-		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-	}
-	.field-lbl {
-		font-size: 0.76rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--color-text-secondary);
-	}
-	.select-input,
-	.text-input {
-		height: 36px;
-		padding: 0 0.65rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.86rem;
-	}
 	.event-round-row {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 74px;
@@ -496,14 +469,6 @@
 	.round-inp {
 		text-align: center;
 		padding: 0 0.4rem;
-	}
-	.textarea-input {
-		padding: 0.5rem 0.65rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		font-size: 0.85rem;
-		resize: vertical;
 	}
 	.opp-grid {
 		display: grid;
@@ -630,13 +595,8 @@
 		.row-split {
 			grid-template-columns: 1fr;
 		}
-		.select-input,
-		.text-input,
-		.textarea-input {
-			font-size: 16px;
-		}
-		.select-input,
-		.text-input {
+		.quick-form :global(.select),
+		.quick-form :global(.input) {
 			min-height: 40px;
 		}
 		.tech-chip,

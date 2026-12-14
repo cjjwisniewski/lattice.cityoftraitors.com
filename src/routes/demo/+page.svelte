@@ -1,12 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
-	import KpiStrip from '$lib/components/matrix/KpiStrip.svelte';
-	import MatchupDrawer from '$lib/components/matrix/MatchupDrawer.svelte';
-	import MatrixMobileCards from '$lib/components/matrix/MatrixMobileCards.svelte';
-	import MatrixTable from '$lib/components/matrix/MatrixTable.svelte';
-	import MatrixToolbar from '$lib/components/matrix/MatrixToolbar.svelte';
-	import RoomMetaStrip from '$lib/components/matrix/RoomMetaStrip.svelte';
+	import MatrixWorkspace from '$lib/components/matrix/MatrixWorkspace.svelte';
 	import {
 		DEMO_DECKLISTS,
 		DEMO_MAJOR_EVENTS,
@@ -23,8 +18,7 @@
 		enterDemoMode,
 		formatLabel,
 		formatStore,
-		openQuickLogModal,
-		pushToast
+		openQuickLogModal
 	} from '$lib/stores/app';
 	import { isAuthenticatedStore } from '$lib/stores/auth';
 	import type {
@@ -34,7 +28,6 @@
 		QueuedMatch,
 		ViewMode
 	} from '$lib/types/lattice';
-	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
 
 	let viewMode: ViewMode = 'personal';
 	let macroFilter: 'all' | MacroArchetype = 'all';
@@ -43,7 +36,6 @@
 	let majorEventFilter = '';
 	let smoothed = false;
 	let focusPilotSlug: string | null = null;
-	let exported = false;
 	let previousFormat: ActiveFormatId | null = null;
 
 	let drawerOpen = false;
@@ -79,14 +71,6 @@
 				? projected.columns
 				: projected.columns.filter((c) => c.macro_archetype === macroFilter)
 	};
-	$: focusedRow = filteredMatrix.rows.find((r) => r.pilot_archetype_slug === focusPilotSlug);
-	$: activeKpis = focusedRow ? focusedRow.summary : filteredMatrix.kpis;
-	$: focusLabel = focusedRow
-		? focusedRow.active_version_label || focusedRow.canonical_name
-		: 'All Pilot Decks';
-	$: activeTournament = formatTournaments.find((t) => t.tournament_id === tournamentFilter) ?? null;
-	$: activeMajorEvent =
-		formatMajorEvents.find((m) => m.major_event_id === majorEventFilter) ?? null;
 
 	function handleSelectCell(pilotSlug: string, oppSlug: string, total: number) {
 		if (total === 0) {
@@ -108,29 +92,6 @@
 				}
 			: fullDiag;
 		drawerOpen = true;
-	}
-
-	async function handleExportMarkdown() {
-		const windowLabel = activeMajorEvent
-			? `${activeMajorEvent.name} [Crew]`
-			: activeTournament
-				? activeTournament.name
-				: `Demo ${formatLabel($formatStore)} Sample`;
-		const activeDl = formatDecklists.find((d) => d.is_active) ?? formatDecklists[0] ?? null;
-		const md = generateTournamentMarkdownReport(
-			filteredMatrix,
-			focusPilotSlug,
-			activeDl,
-			windowLabel
-		);
-		try {
-			await navigator.clipboard.writeText(md);
-			exported = true;
-			pushToast('Markdown report copied to clipboard', 'success');
-			window.setTimeout(() => (exported = false), 2200);
-		} catch {
-			pushToast('Clipboard unavailable in this browser context', 'warning');
-		}
 	}
 
 	onMount(() => {
@@ -181,17 +142,13 @@
 </svelte:head>
 
 <div class="page-wide">
-	<header class="page-header">
-		<h1>{formatLabel($formatStore)} Matchup Matrix</h1>
-		<p class="page-sub">
-			Sample {formatLabel($formatStore)} data (local only) · Click any cell to inspect play/draw splits,
-			package deltas, and nemesis cards
-		</p>
-	</header>
-
-	<KpiStrip summary={activeKpis} format={$formatStore} {smoothed} {focusLabel} />
-
-	<MatrixToolbar
+	<MatrixWorkspace
+		title="{formatLabel($formatStore)} Matchup Matrix"
+		subtitle="Sample {formatLabel(
+			$formatStore
+		)} data (local only) · Click any cell to inspect play/draw splits, package deltas, and nemesis cards"
+		format={$formatStore}
+		matrix={filteredMatrix}
 		bind:viewMode
 		bind:macroFilter
 		bind:windowFilter
@@ -199,69 +156,14 @@
 		bind:majorEventFilter
 		tournaments={formatTournaments}
 		majorEvents={formatMajorEvents}
+		decklists={formatDecklists}
 		bind:smoothed
-		{exported}
-		onExportMarkdown={handleExportMarkdown}
+		bind:focusPilotSlug
+		defaultWindowLabel="Demo {formatLabel($formatStore)} Sample"
+		isDemo={true}
+		bind:drawerOpen
+		{diagnosis}
+		{drawerMetaPct}
+		onSelectCell={handleSelectCell}
 	/>
-
-	{#if filteredMatrix.room_meta}
-		<RoomMetaStrip roomMeta={filteredMatrix.room_meta} />
-	{/if}
-
-	<div class="desktop-matrix">
-		<MatrixTable
-			matrix={filteredMatrix}
-			{viewMode}
-			{focusPilotSlug}
-			onFocusPilot={(slug) => (focusPilotSlug = slug)}
-			onSelectCell={handleSelectCell}
-		/>
-	</div>
-	<div class="mobile-matrix">
-		<MatrixMobileCards matrix={filteredMatrix} {viewMode} onSelectCell={handleSelectCell} />
-	</div>
 </div>
-
-<MatchupDrawer
-	open={drawerOpen}
-	{diagnosis}
-	opponentMetaPct={drawerMetaPct}
-	onClose={() => (drawerOpen = false)}
-	onQuickLog={(pilotSlug, oppSlug) => {
-		drawerOpen = false;
-		openQuickLogModal({ pilotSlug, opponentSlug: oppSlug, isDemo: true });
-	}}
-/>
-
-<style>
-	.page-wide {
-		max-width: 1540px;
-		margin: 0 auto;
-		padding: 1.25rem 1rem 2rem;
-	}
-	.page-header {
-		margin-bottom: 0.85rem;
-	}
-	h1 {
-		margin: 0;
-		font-size: 1.35rem;
-		font-weight: 700;
-		letter-spacing: -0.02em;
-	}
-	.page-sub {
-		margin: 0.2rem 0 0;
-		font-size: 0.84rem;
-		color: var(--color-text-secondary);
-	}
-	.mobile-matrix {
-		display: none;
-	}
-	@media (max-width: 768px) {
-		.desktop-matrix {
-			display: none;
-		}
-		.mobile-matrix {
-			display: block;
-		}
-	}
-</style>

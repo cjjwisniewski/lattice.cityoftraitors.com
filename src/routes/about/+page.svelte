@@ -1,35 +1,8 @@
 <script lang="ts">
 	import { API_BASE_URL } from '$lib/api';
 	import Icon from '$lib/components/brand/Icon.svelte';
-	import { demoModeStore } from '$lib/stores/app';
-	import { isAuthenticatedStore } from '$lib/stores/auth';
-
-	const mcpTools = [
-		{
-			name: 'get_metagame_snapshot',
-			desc: 'MTGTop8 metagame shares, macro-archetype breakdowns, and staple card inclusion rates.'
-		},
-		{
-			name: 'get_performance_matrix',
-			desc: 'Personal, community, or delta matchup win rates with Field-Weighted Performance (P_field) and optional tournament filtering.'
-		},
-		{
-			name: 'list_tournaments',
-			desc: 'List active and completed tournament sessions with W-L-D records and dates.'
-		},
-		{
-			name: 'log_match_result',
-			desc: 'Log a match (optionally attached to a tournament/round) with canonical archetype/card resolution.'
-		},
-		{
-			name: 'diagnose_matchup',
-			desc: 'Chronological match log, play/draw splits, decklist inclusion deltas, and opponent tech.'
-		},
-		{
-			name: 'analyze_card_impact',
-			desc: 'Card-level impact across decklist revisions (Package Delta guarded) and observed opponent cards.'
-		}
-	];
+	import { MCP_TOOLS } from '$lib/data/mcpConfig';
+	import { isAuthenticatedStore, isDemoSessionStore } from '$lib/stores/auth';
 </script>
 
 <svelte:head>
@@ -37,7 +10,7 @@
 </svelte:head>
 
 <div class="about-container">
-	<div class="about-content">
+	<div class="surface-card about-content">
 		<h1>About Lattice</h1>
 		<p class="about-lead">
 			Lattice is a match and testing tracker for Premodern and Legacy pilots. Log rounds offline at
@@ -60,7 +33,7 @@
 					> on the City of Traitors Discord.
 				</span>
 			</div>
-			{#if !$isAuthenticatedStore && !$demoModeStore}
+			{#if !$isAuthenticatedStore && !$isDemoSessionStore}
 				<a href="/demo" class="btn-pri btn-sm about-demo-cta">
 					<Icon name="flask" />
 					<span>Open Demo</span>
@@ -189,10 +162,10 @@
 		</p>
 
 		<div class="commands-grid">
-			{#each mcpTools as t (t.name)}
+			{#each MCP_TOOLS as t (t.name)}
 				<div class="command-card">
 					<code class="command-name">{t.name}</code>
-					<span class="command-desc">{t.desc}</span>
+					<span class="command-desc">{t.description}</span>
 				</div>
 			{/each}
 		</div>
@@ -207,11 +180,7 @@
 	}
 
 	.about-content {
-		background-color: var(--color-bg-elevated);
 		padding: 2rem 2.25rem;
-		border-radius: var(--radius-md);
-		box-shadow: var(--shadow-sm);
-		border: 1px solid var(--color-border);
 	}
 
 	.about-content h1 {

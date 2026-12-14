@@ -8,7 +8,7 @@
 		PilotDecklist,
 		TournamentRecord
 	} from '$lib/types/lattice';
-	import { formatPct } from '$lib/utils/metrics';
+	import { formatPct, formatRecord } from '$lib/utils/metrics';
 	import {
 		eventTypeLabel,
 		resolveMajorEventName,
@@ -30,16 +30,16 @@
 <section class="surface-card active-banner">
 	<div class="active-info">
 		<div class="active-badges">
-			<span class="live-pill mono">LIVE EVENT</span>
-			<span class="type-pill mono">{eventTypeLabel(tournament.event_type)}</span>
+			<span class="badge badge-success">LIVE EVENT</span>
+			<span class="badge badge-neutral">{eventTypeLabel(tournament.event_type)}</span>
 			{#if tournament.major_event_id}
-				<span class="crew-pill mono">
+				<span class="badge badge-primary">
 					<Icon name="users" />
 					Crew: {resolveMajorEventName(tournament.major_event_id, majorEvents)}
 				</span>
 			{/if}
 			{#if deckInfo}
-				<span class="deck-pill mono" class:versioned={deckInfo.isVersioned}>
+				<span class="badge {deckInfo.isVersioned ? 'badge-etherium' : 'badge-neutral'}">
 					<Icon name="layer-group" />
 					{deckInfo.label}{deckInfo.inferred ? ' (from rounds)' : ''}
 				</span>
@@ -52,9 +52,11 @@
 		<div class="active-stats mono">
 			<span>
 				Record: <strong
-					>{tournament.stats.wins}-{tournament.stats.losses}{tournament.stats.draws
-						? `-${tournament.stats.draws}`
-						: ''}</strong
+					>{formatRecord(
+						tournament.stats.wins,
+						tournament.stats.losses,
+						tournament.stats.draws
+					)}</strong
 				>
 			</span>
 			<span>·</span>
@@ -118,48 +120,6 @@
 		gap: 0.4rem;
 		flex-wrap: wrap;
 		margin-bottom: 0.35rem;
-	}
-	.live-pill {
-		font-size: 0.68rem;
-		font-weight: 700;
-		padding: 0.12rem 0.45rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-success-bg);
-		border: 1px solid var(--color-success-border);
-		color: var(--color-success);
-	}
-	.type-pill,
-	.deck-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		font-size: 0.68rem;
-		padding: 0.12rem 0.42rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		color: var(--color-text-muted);
-	}
-	.deck-pill {
-		color: var(--color-text-primary);
-		font-weight: 600;
-	}
-	.deck-pill.versioned {
-		background: var(--color-etherium-bg);
-		border-color: var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
-	.crew-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		font-size: 0.68rem;
-		font-weight: 600;
-		padding: 0.12rem 0.42rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary-border);
-		color: var(--color-primary);
 	}
 	.loc-pill {
 		font-size: 0.74rem;

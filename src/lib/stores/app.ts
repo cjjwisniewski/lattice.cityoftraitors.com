@@ -1,4 +1,4 @@
-import { writable } from 'svelte/store';
+import { get, writable } from 'svelte/store';
 import { fetchTournaments } from '$lib/api';
 import type { ActiveFormatId, FormatId, QueuedMatch, TournamentRecord } from '$lib/types/lattice';
 import { flushOutbox, getQueuedMatches } from '$lib/offline/outbox';
@@ -95,12 +95,7 @@ export function initTheme(): void {
 		themeListenerAttached = true;
 		const mq = window.matchMedia('(prefers-color-scheme: dark)');
 		mq.addEventListener('change', () => {
-			let currentMode: ThemeMode = 'system';
-			const unsub = themeStore.subscribe((val) => {
-				currentMode = val;
-			});
-			unsub();
-			if (currentMode === 'system') {
+			if (get(themeStore) === 'system') {
 				applyThemeToDom('system');
 			}
 		});
@@ -126,12 +121,7 @@ export function setTheme(mode: ThemeMode): void {
 }
 
 export function toggleTheme(): void {
-	let currentMode: ThemeMode = 'system';
-	const unsub = themeStore.subscribe((val) => {
-		currentMode = val;
-	});
-	unsub();
-	const next: ThemeMode = resolveTheme(currentMode) === 'dark' ? 'light' : 'dark';
+	const next: ThemeMode = resolveTheme(get(themeStore)) === 'dark' ? 'light' : 'dark';
 	setTheme(next);
 }
 

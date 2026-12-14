@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { focusTrap } from '$lib/actions/focusTrap';
-	import { createDecklist, fetchMetagame, fetchMoxfieldDeck } from '$lib/api';
+	import { createDecklist, fetchMetagameWithFallback, fetchMoxfieldDeck } from '$lib/api';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import PackageDiffPlate from '$lib/components/decks/PackageDiffPlate.svelte';
-	import { getDemoMetagame } from '$lib/data/demoData';
+	import Modal from '$lib/components/ui/Modal.svelte';
 	import { getCachedCardDictionary } from '$lib/offline/cardIndex';
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import type { CompactCard, MetagameEntry, PilotDecklist } from '$lib/types/lattice';
-	import { computeLocalDiff, parsePlaintextDecklist } from '$lib/utils/decklist';
+	import { computeLocalDiff, countDeckCards, parsePlaintextDecklist } from '$lib/utils/decklist';
 	import { sanitizeMoxfieldUrl } from '$lib/utils/metrics';
 
 	export let open = false;
@@ -36,24 +35,13 @@
 	async function loadMetagameForFormat(fmt: typeof $formatStore) {
 		const seq = ++metaSeq;
 		loadedFormat = fmt;
-		try {
-			const meta = await fetchMetagame(fmt);
-			if (seq !== metaSeq) return;
-			metaEntries = meta.entries?.length ? meta.entries : getDemoMetagame(fmt).entries;
-		} catch {
-			if (seq !== metaSeq) return;
-			metaEntries = getDemoMetagame(fmt).entries;
-		}
+		const meta = await fetchMetagameWithFallback(fmt);
+		if (seq !== metaSeq) return;
+		metaEntries = meta.entries;
 		if (metaEntries.length > 0 && !metaEntries.some((m) => m.archetype_slug === archetypeSlug)) {
 			archetypeSlug = metaEntries[0].archetype_slug;
 		} else if (metaEntries.length === 0) {
 			archetypeSlug = '';
-		}
-	}
-
-	function handleKeydown(e: KeyboardEvent) {
-		if (open && e.key === 'Escape') {
-			onClose();
 		}
 	}
 
@@ -112,8 +100,8 @@
 			if (!versionLabel.trim() && res.deck_name) {
 				versionLabel = res.deck_name.slice(0, 64);
 			}
-			const mb = Object.values(res.maindeck).reduce((a, b) => a + b, 0);
-			const sb = Object.values(res.sideboard).reduce((a, b) => a + b, 0);
+			const mb = countDeckCards(res.maindeck);
+			const sb = countDeckCards(res.sideboard);
 			pushToast(`Imported "${res.deck_name}" (${mb} MB / ${sb} SB) from Moxfield`, 'success');
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : 'Moxfield import failed';
@@ -154,171 +142,110 @@
 	}
 </script>
 
-<svelte:window on:keydown={handleKeydown} />
-
-{#if open}
-	<div class="modal-backdrop" on:click={onClose} aria-hidden="true"></div>
-	<div
-		class="modal surface-card"
-		role="dialog"
-		aria-modal="true"
-		aria-label="Import 75-card decklist"
-		use:focusTrap
-	>
-		<div class="modal-head">
-			<h2>Import 75-Card Decklist ({formatLabel($formatStore)})</h2>
-			<button type="button" class="close-btn" on:click={onClose} aria-label="Close">
-				<Icon name="xmark" />
-			</button>
-		</div>
-
-		<form class="modal-body" on:submit|preventDefault={handleSubmit}>
-			<div class="mox-box">
-				<label class="field" for="moxfield-url-input">
-					<span class="lbl">Import from Moxfield (Public Deck URL or ID)</span>
-					<div class="mox-row">
-						<input
-							id="moxfield-url-input"
-							type="text"
-							class="inp"
-							bind:value={moxfieldInput}
-							placeholder="https://www.moxfield.com/decks/…"
-						/>
-						<button
-							type="button"
-							class="btn-sec"
-							disabled={!moxfieldInput.trim() || fetchingMoxfield}
-							on:click={handleFetchMoxfield}
-						>
-							<Icon name="cloud-arrow-down" />
-							<span>{fetchingMoxfield ? 'Fetching…' : 'Fetch'}</span>
-						</button>
-					</div>
-				</label>
-				{#if moxfieldHint}
-					<div class="mox-hint" role="status">
-						<span>{moxfieldHint}</span>
-						{#if normalizedMoxfieldHref}
-							<a
-								href={normalizedMoxfieldHref}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="mox-ext-link"
-							>
-								Open deck on Moxfield ↗
-							</a>
-						{/if}
-					</div>
-				{/if}
-			</div>
-			<div class="row-2">
-				<label class="field">
-					<span class="lbl">Archetype</span>
-					<select class="inp" bind:value={archetypeSlug}>
-						{#each metaEntries as m (m.archetype_slug)}
-							<option value={m.archetype_slug}>{m.canonical_name}</option>
-						{/each}
-					</select>
-				</label>
-				<label class="field">
-					<span class="lbl">Version Label</span>
+<Modal
+	{open}
+	title="Import 75-Card Decklist ({formatLabel($formatStore)})"
+	ariaLabel="Import 75-card decklist"
+	maxWidth="680px"
+	closeLabel="Close"
+	{onClose}
+>
+	<form class="import-form" on:submit|preventDefault={handleSubmit}>
+		<div class="mox-box">
+			<label class="field" for="moxfield-url-input">
+				<span class="field-label">Import from Moxfield (Public Deck URL or ID)</span>
+				<div class="mox-row">
 					<input
+						id="moxfield-url-input"
 						type="text"
-						class="inp"
-						bind:value={versionLabel}
-						placeholder="e.g. Landstill v1.5 (+2 Humility)"
-						required
+						class="input"
+						bind:value={moxfieldInput}
+						placeholder="https://www.moxfield.com/decks/…"
 					/>
-				</label>
-			</div>
-
-			<label class="field">
-				<span class="lbl">
-					Plaintext Decklist (MTGO / MTGTop8) ·
-					<span class="mono">{parsed.maindeckCount} MB / {parsed.sideboardCount} SB</span>
-				</span>
-				<textarea
-					class="txt"
-					rows="9"
-					bind:this={decklistTextarea}
-					bind:value={rawDecklist}
-					placeholder={'4 Swords to Plowshares\n4 Standstill\n…\n\nSideboard\n3 Hydroblast'}
-					required
-				></textarea>
+					<button
+						type="button"
+						class="btn-sec"
+						disabled={!moxfieldInput.trim() || fetchingMoxfield}
+						on:click={handleFetchMoxfield}
+					>
+						<Icon name="cloud-arrow-down" />
+						<span>{fetchingMoxfield ? 'Fetching…' : 'Fetch'}</span>
+					</button>
+				</div>
 			</label>
-
-			{#if parsed.unresolvedCards.length > 0}
-				<div class="warn-box mono">
-					Unrecognized cards: {parsed.unresolvedCards.join(', ')}
+			{#if moxfieldHint}
+				<div class="mox-hint" role="status">
+					<span>{moxfieldHint}</span>
+					{#if normalizedMoxfieldHref}
+						<a
+							href={normalizedMoxfieldHref}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="mox-ext-link"
+						>
+							Open deck on Moxfield ↗
+						</a>
+					{/if}
 				</div>
 			{/if}
+		</div>
+		<div class="row-2">
+			<label class="field">
+				<span class="field-label">Archetype</span>
+				<select class="select" bind:value={archetypeSlug}>
+					{#each metaEntries as m (m.archetype_slug)}
+						<option value={m.archetype_slug}>{m.canonical_name}</option>
+					{/each}
+				</select>
+			</label>
+			<label class="field">
+				<span class="field-label">Version Label</span>
+				<input
+					type="text"
+					class="input"
+					bind:value={versionLabel}
+					placeholder="e.g. Landstill v1.5 (+2 Humility)"
+					required
+				/>
+			</label>
+		</div>
 
-			{#if previewDiff}
-				<PackageDiffPlate diff={previewDiff} title="Live Diff vs {parentList?.version_label}" />
-			{/if}
+		<label class="field">
+			<span class="field-label">
+				Plaintext Decklist (MTGO / MTGTop8) ·
+				<span class="mono">{parsed.maindeckCount} MB / {parsed.sideboardCount} SB</span>
+			</span>
+			<textarea
+				class="textarea mono"
+				rows="9"
+				bind:this={decklistTextarea}
+				bind:value={rawDecklist}
+				placeholder={'4 Swords to Plowshares\n4 Standstill\n…\n\nSideboard\n3 Hydroblast'}
+				required
+			></textarea>
+		</label>
 
-			<div class="modal-actions">
-				<button type="button" class="btn-sec" on:click={onClose}>Cancel</button>
-				<button type="submit" class="btn-pri" disabled={saving}>
-					{saving ? 'Saving…' : 'Save Active Version'}
-				</button>
+		{#if parsed.unresolvedCards.length > 0}
+			<div class="warn-box mono">
+				Unrecognized cards: {parsed.unresolvedCards.join(', ')}
 			</div>
-		</form>
-	</div>
-{/if}
+		{/if}
+
+		{#if previewDiff}
+			<PackageDiffPlate diff={previewDiff} title="Live Diff vs {parentList?.version_label}" />
+		{/if}
+
+		<div class="modal-actions">
+			<button type="button" class="btn-sec" on:click={onClose}>Cancel</button>
+			<button type="submit" class="btn-pri" disabled={saving}>
+				{saving ? 'Saving…' : 'Save Active Version'}
+			</button>
+		</div>
+	</form>
+</Modal>
 
 <style>
-	.modal-backdrop {
-		position: fixed;
-		inset: 0;
-		background: var(--color-backdrop);
-		z-index: 1095;
-	}
-	.modal {
-		position: fixed;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		width: min(680px, calc(100vw - 2rem));
-		max-height: calc(100vh - 2rem);
-		overflow-y: auto;
-		z-index: 1100;
-		box-shadow: var(--shadow-lg);
-	}
-	.modal-head {
-		padding: 0.85rem 1rem;
-		border-bottom: 1px solid var(--color-border);
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-	.modal-head h2 {
-		margin: 0;
-		font-size: 1rem;
-	}
-	.close-btn {
-		height: 30px;
-		width: 30px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-secondary);
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-	.close-btn:hover {
-		background: var(--color-bg-hover);
-		border-color: var(--color-border-hover);
-		color: var(--color-text-primary);
-	}
-	.modal-body {
-		padding: 1rem;
+	.import-form {
 		display: flex;
 		flex-direction: column;
 		gap: 0.8rem;
@@ -334,7 +261,7 @@
 		gap: 0.5rem;
 		align-items: center;
 	}
-	.mox-row .inp {
+	.mox-row .input {
 		flex: 1;
 		background: var(--color-bg-elevated);
 	}
@@ -362,31 +289,6 @@
 		grid-template-columns: 1fr 1fr;
 		gap: 0.7rem;
 	}
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-	}
-	.lbl {
-		font-size: 0.76rem;
-		font-weight: 600;
-		color: var(--color-text-secondary);
-	}
-	.inp,
-	.txt {
-		padding: 0.45rem 0.65rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.85rem;
-	}
-	.inp {
-		height: 36px;
-	}
-	.txt {
-		font-family: var(--font-mono);
-	}
 	.warn-box {
 		padding: 0.5rem 0.65rem;
 		border-radius: var(--radius-xs);
@@ -401,43 +303,12 @@
 		gap: 0.5rem;
 	}
 	@media (max-width: 640px) {
-		.modal {
-			top: auto;
-			left: 0;
-			right: 0;
-			bottom: 0;
-			transform: none;
-			width: 100%;
-			max-height: 92dvh;
-			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-			border-left: none;
-			border-right: none;
-			border-bottom: none;
-		}
-		.modal-head {
-			position: sticky;
-			top: 0;
-			background: var(--color-bg-elevated);
-			z-index: 2;
-		}
-		.close-btn {
-			height: 36px;
-			width: 36px;
-		}
-		.modal-body {
-			padding: 0.9rem;
-			padding-bottom: calc(1rem + env(safe-area-inset-bottom));
-		}
 		.mox-row {
 			flex-direction: column;
 			align-items: stretch;
 		}
 		.row-2 {
 			grid-template-columns: 1fr;
-		}
-		.inp,
-		.txt {
-			font-size: 16px;
 		}
 		.modal-actions {
 			flex-direction: column-reverse;

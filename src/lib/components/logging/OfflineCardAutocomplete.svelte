@@ -87,7 +87,7 @@
 <div class="ac-wrap" bind:this={wrapEl}>
 	<input
 		type="text"
-		class="ac-input"
+		class="input"
 		role="combobox"
 		bind:value={query}
 		on:focus={() => (openMenu = true)}
@@ -123,15 +123,6 @@
 		position: relative;
 		z-index: 40;
 	}
-	.ac-input {
-		width: 100%;
-		height: 36px;
-		padding: 0 0.7rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		font-size: 0.85rem;
-	}
 	.ac-menu {
 		position: absolute;
 		top: calc(100% + 4px);
@@ -162,11 +153,6 @@
 	.ac-opt:hover,
 	.ac-opt.active {
 		background: var(--color-bg-hover);
-	}
-	@media (max-width: 768px) {
-		.ac-input {
-			font-size: 16px;
-		}
 	}
 	.ac-mana {
 		font-size: 0.72rem;

@@ -16,7 +16,7 @@
 </script>
 
 <div class="tab-panel">
-	<section class="surface-card panel-box">
+	<section class="surface-card panel-card">
 		<div class="panel-header">
 			<div>
 				<h2>Canonical Major Events ({formatLabel(currentFormat)})</h2>
@@ -29,30 +29,30 @@
 
 		<form class="me-form" on:submit|preventDefault={onCreate}>
 			<div class="me-row">
-				<label class="field-group">
-					<span class="ctrl-label">Event Name</span>
+				<label class="field">
+					<span class="field-label">Event Name</span>
 					<input
 						type="text"
-						class="me-inp"
+						class="input"
 						bind:value={meName}
 						placeholder="e.g. LobsterCon 2027"
 						required
 					/>
 				</label>
-				<label class="field-group">
-					<span class="ctrl-label">Date</span>
-					<input type="date" class="me-inp mono" bind:value={meDate} />
+				<label class="field">
+					<span class="field-label">Date</span>
+					<input type="date" class="input mono" bind:value={meDate} />
 				</label>
-				<label class="field-group">
-					<span class="ctrl-label">Location</span>
-					<input type="text" class="me-inp" bind:value={meLocation} placeholder="e.g. Boston, MA" />
+				<label class="field">
+					<span class="field-label">Location</span>
+					<input type="text" class="input" bind:value={meLocation} placeholder="e.g. Boston, MA" />
 				</label>
 			</div>
-			<label class="field-group">
-				<span class="ctrl-label">Notes (optional)</span>
+			<label class="field">
+				<span class="field-label">Notes (optional)</span>
 				<input
 					type="text"
-					class="me-inp"
+					class="input"
 					bind:value={meNotes}
 					placeholder="Format notes, venue, or round cap"
 				/>
@@ -66,13 +66,13 @@
 		</form>
 	</section>
 
-	<section class="surface-card panel-box">
+	<section class="surface-card panel-card">
 		<h2>Active {formatLabel(currentFormat)} Major Events ({majorEvents.length})</h2>
 		{#if majorEvents.length === 0}
 			<p class="muted">No Major Events defined for {formatLabel(currentFormat)} yet.</p>
 		{:else}
 			<div class="table-wrap">
-				<table>
+				<table class="data-table">
 					<thead>
 						<tr>
 							<th>Name</th>
@@ -112,28 +112,6 @@
 </div>
 
 <style>
-	.tab-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 1.1rem;
-	}
-	.panel-box {
-		padding: 1.15rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.9rem;
-	}
-	.panel-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.9rem;
-		flex-wrap: wrap;
-	}
-	.panel-box h2 {
-		margin: 0;
-		font-size: 1.05rem;
-	}
 	.muted {
 		margin: 0.15rem 0 0;
 		font-size: 0.84rem;
@@ -149,47 +127,6 @@
 		grid-template-columns: minmax(220px, 1.4fr) 160px minmax(160px, 1fr);
 		gap: 0.65rem;
 	}
-	.field-group {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-	}
-	.ctrl-label {
-		font-size: 0.82rem;
-		font-weight: 600;
-		color: var(--color-text-secondary);
-	}
-	.me-inp {
-		height: 36px;
-		padding: 0 0.7rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.85rem;
-	}
-	.table-wrap {
-		overflow-x: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.85rem;
-	}
-	th {
-		text-align: left;
-		padding: 0.55rem 0.6rem;
-		color: var(--color-text-muted);
-		font-size: 0.74rem;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		border-bottom: 1px solid var(--color-border);
-	}
-	td {
-		padding: 0.6rem;
-		border-bottom: 1px solid var(--color-border-light);
-		vertical-align: middle;
-	}
 	.row-name {
 		font-weight: 600;
 		color: var(--color-text-primary);
@@ -201,11 +138,6 @@
 	@media (max-width: 768px) {
 		.me-row {
 			grid-template-columns: 1fr;
-		}
-	}
-	@media (max-width: 640px) {
-		.me-inp {
-			font-size: 16px;
 		}
 	}
 </style>

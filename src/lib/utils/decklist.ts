@@ -3,6 +3,11 @@ import type { CompactCard, PackageDiff } from '$lib/types/lattice';
 const DECK_LINE_RE = /^(?:(sb|sideboard)\s*[:\-]?\s*)?(\d+)\s*x?\s+(.+?)\s*$/i;
 const SET_SUFFIX_RE = /\s+\([A-Z0-9]{2,6}\)\s*[A-Za-z0-9-]*(?:\s+\*[FE]\*)?\s*$/i;
 
+export function countDeckCards(cards: Record<string, number> | null | undefined): number {
+	if (!cards) return 0;
+	return Object.values(cards).reduce((a, b) => a + b, 0);
+}
+
 export function normalizeCardName(raw: string): string {
 	return raw
 		.normalize('NFKD')
@@ -84,12 +89,11 @@ export function parsePlaintextDecklist(
 		}
 	}
 
-	const sumMap = (m: Record<string, number>) => Object.values(m).reduce((a, b) => a + b, 0);
 	return {
 		maindeck,
 		sideboard,
-		maindeckCount: sumMap(maindeck),
-		sideboardCount: sumMap(sideboard),
+		maindeckCount: countDeckCards(maindeck),
+		sideboardCount: countDeckCards(sideboard),
 		unresolvedCards
 	};
 }

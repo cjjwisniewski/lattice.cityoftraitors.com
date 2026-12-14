@@ -9,7 +9,6 @@
 	import ThemeToggle from '$lib/components/layout/ThemeToggle.svelte';
 	import UserAccountMenu from '$lib/components/layout/UserAccountMenu.svelte';
 	import {
-		demoModeStore,
 		exitDemoMode,
 		formatStore,
 		onlineStore,
@@ -17,7 +16,7 @@
 		outboxStore,
 		syncingOutboxStore
 	} from '$lib/stores/app';
-	import { isAuthenticatedStore, userStore } from '$lib/stores/auth';
+	import { isAuthenticatedStore, isDemoSessionStore, userStore } from '$lib/stores/auth';
 	import type { ActiveFormatId } from '$lib/types/lattice';
 	import { sanitizeAvatarUrl } from '$lib/utils/metrics';
 
@@ -25,7 +24,7 @@
 	let outboxOpen = false;
 
 	$: pathname = $page.url.pathname;
-	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
+	$: inDemo = $isDemoSessionStore;
 	$: hasSessionOrDemo = $isAuthenticatedStore || inDemo;
 	$: navUsername = $isAuthenticatedStore
 		? $userStore?.username || $userStore?.display_name || 'Pilot'
@@ -225,7 +224,7 @@
 			{#if hasSessionOrDemo}
 				<button
 					type="button"
-					class="log-btn"
+					class="btn-pri btn-sm log-btn"
 					on:click={handleLogMatch}
 					title="Log Match"
 					aria-label="Log Match"
@@ -252,7 +251,7 @@
 				</div>
 				<a
 					href="/demo"
-					class="login-button demo-nav-btn"
+					class="btn-etherium btn-sm nav-auth-btn"
 					title="Open Demo"
 					aria-label="Open Demo"
 					on:click={closeMenu}
@@ -260,7 +259,7 @@
 					<span class="demo-try-prefix">Open</span>
 					<span>Demo</span>
 				</a>
-				<a href="/login" class="login-button" on:click={closeMenu}>Login</a>
+				<a href="/login" class="btn-pri btn-sm nav-auth-btn" on:click={closeMenu}>Login</a>
 			{/if}
 		</div>
 	</div>
@@ -295,7 +294,7 @@
 
 	.nav-content {
 		width: 100%;
-		max-width: 1540px;
+		max-width: var(--container-max);
 		margin: 0 auto;
 		display: flex;
 		justify-content: space-between;
@@ -448,73 +447,8 @@
 		color: var(--color-primary);
 	}
 
-	.log-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.38rem;
-		height: 34px;
-		padding: 0 0.85rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary-border);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		font-size: 0.84rem;
-		font-weight: 600;
-		cursor: pointer;
-		white-space: nowrap;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.log-btn:hover {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-
-	.login-button {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.3em;
-		height: 34px;
-		padding: 0 0.9rem;
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		border: 1px solid var(--color-primary-border);
-		border-radius: var(--radius-sm);
-		text-decoration: none;
-		font-size: 0.84rem;
-		font-weight: 600;
-		line-height: 1;
-		white-space: nowrap;
+	.nav-auth-btn {
 		flex-shrink: 0;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.login-button:hover {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-		text-decoration: none;
-	}
-
-	.demo-nav-btn {
-		background: var(--color-etherium-bg);
-		color: var(--color-etherium);
-		border-color: var(--color-etherium-border);
-	}
-
-	.demo-nav-btn:hover {
-		background: var(--color-etherium);
-		border-color: var(--color-etherium);
-		color: var(--color-text-on-etherium);
 	}
 
 	@media (max-width: 960px) {
@@ -554,7 +488,7 @@
 			display: none;
 		}
 
-		.login-button {
+		.nav-auth-btn {
 			padding: 0 0.72rem;
 			font-size: 0.8rem;
 		}
@@ -586,7 +520,7 @@
 			display: none;
 		}
 
-		.login-button {
+		.nav-auth-btn {
 			height: 32px;
 			padding: 0 0.62rem;
 			font-size: 0.78rem;

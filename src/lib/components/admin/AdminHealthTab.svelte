@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AdminMetaSyncCard from '$lib/components/admin/AdminMetaSyncCard.svelte';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import type { AdminOverviewResponse, FormatId } from '$lib/types/lattice';
 
@@ -60,7 +61,7 @@
 </script>
 
 <div class="tab-panel">
-	<section class="surface-card health-section">
+	<section class="surface-card panel-card">
 		<div class="section-title-row">
 			<span class="section-title-icon">
 				<Icon name="activity" />
@@ -160,72 +161,15 @@
 		{/if}
 	</section>
 
-	<section class="surface-card health-section">
-		<div class="panel-header">
-			<div>
-				<h2 class="sync-heading">MTGTop8 Metagame Sync</h2>
-				<p class="muted">
-					Last snapshot: <strong class="mono">{formatUtc(lastMetaSync)}</strong>
-					{#if isMetaSyncStale && overview}
-						<span class="stale-tag">Stale (&gt;7d)</span>
-					{/if}
-				</p>
-			</div>
-			<div class="sync-actions">
-				<button
-					type="button"
-					class="btn-sec"
-					disabled={syncing}
-					on:click={() => onSync(['premodern'])}
-				>
-					<Icon name="rotate" spin={syncing} />
-					Sync Premodern
-				</button>
-				<button
-					type="button"
-					class="btn-sec"
-					disabled={syncing}
-					on:click={() => onSync(['legacy'])}
-				>
-					<Icon name="rotate" spin={syncing} />
-					Sync Legacy
-				</button>
-				<button
-					type="button"
-					class="btn-pri"
-					disabled={syncing}
-					on:click={() => onSync(['premodern', 'legacy'])}
-				>
-					<Icon name="arrows-rotate" spin={syncing} />
-					Sync Both Formats
-				</button>
-			</div>
-		</div>
-	</section>
+	<AdminMetaSyncCard
+		{syncing}
+		lastSyncLabel={formatUtc(lastMetaSync)}
+		isStale={Boolean(isMetaSyncStale && overview)}
+		{onSync}
+	/>
 </div>
 
 <style>
-	.tab-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 1.1rem;
-	}
-
-	.health-section {
-		padding: 1.25rem;
-		display: flex;
-		flex-direction: column;
-		gap: 1.15rem;
-	}
-
-	.section-title-row {
-		display: flex;
-		align-items: center;
-		gap: 0.65rem;
-		padding-bottom: 0.85rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
 	.section-title-icon {
 		color: var(--color-primary);
 		display: inline-flex;
@@ -236,11 +180,6 @@
 	}
 
 	.section-title-row h2 {
-		margin: 0;
-		font-size: 1.1rem;
-		font-weight: 700;
-		letter-spacing: -0.01em;
-		color: var(--color-text-primary);
 		flex-grow: 1;
 	}
 
@@ -431,41 +370,9 @@
 		color: var(--color-primary-dark);
 	}
 
-	.panel-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.9rem;
-		flex-wrap: wrap;
-	}
-
-	.sync-heading {
-		margin: 0;
-		font-size: 1.05rem;
-	}
-
 	.muted {
 		margin: 0.2rem 0 0;
 		font-size: 0.84rem;
 		color: var(--color-text-secondary);
-	}
-
-	.stale-tag {
-		display: inline-flex;
-		align-items: center;
-		margin-left: 0.45rem;
-		padding: 0.08rem 0.42rem;
-		border-radius: var(--radius-xs);
-		font-size: 0.72rem;
-		font-weight: 700;
-		background: var(--color-warning-bg);
-		border: 1px solid var(--color-warning-border);
-		color: var(--color-warning);
-	}
-
-	.sync-actions {
-		display: flex;
-		gap: 0.5rem;
-		flex-wrap: wrap;
 	}
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Icon from '$lib/components/brand/Icon.svelte';
+	import AdminMetaSyncCard from '$lib/components/admin/AdminMetaSyncCard.svelte';
 	import type { AdminOverviewResponse, FormatId } from '$lib/types/lattice';
 
 	export let overview: AdminOverviewResponse | null;
@@ -53,58 +53,15 @@
 			</div>
 		</div>
 	{:else}
-		<div class="surface-card panel-box">
+		<div class="surface-card panel-card">
 			<p class="muted">{loading ? 'Loading system stats…' : 'No stats yet.'}</p>
 		</div>
 	{/if}
 
-	<section class="surface-card panel-box">
-		<div class="panel-header">
-			<div>
-				<h2>MTGTop8 Metagame Sync</h2>
-				<p class="muted">
-					Trigger an immediate scrape of MTGTop8 events and archetype field shares.
-				</p>
-			</div>
-			<div class="sync-actions">
-				<button
-					type="button"
-					class="btn-sec"
-					disabled={syncing}
-					on:click={() => onSync(['premodern'])}
-				>
-					<Icon name="rotate" />
-					Sync Premodern
-				</button>
-				<button
-					type="button"
-					class="btn-sec"
-					disabled={syncing}
-					on:click={() => onSync(['legacy'])}
-				>
-					<Icon name="rotate" />
-					Sync Legacy
-				</button>
-				<button
-					type="button"
-					class="btn-pri"
-					disabled={syncing}
-					on:click={() => onSync(['premodern', 'legacy'])}
-				>
-					<Icon name="arrows-rotate" />
-					Sync Both Formats
-				</button>
-			</div>
-		</div>
-	</section>
+	<AdminMetaSyncCard {syncing} {onSync} />
 </div>
 
 <style>
-	.tab-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 1.1rem;
-	}
 	.stats-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -132,31 +89,9 @@
 		font-size: 0.76rem;
 		color: var(--color-text-secondary);
 	}
-	.panel-box {
-		padding: 1.15rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.9rem;
-	}
-	.panel-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.9rem;
-		flex-wrap: wrap;
-	}
-	.panel-box h2 {
-		margin: 0;
-		font-size: 1.05rem;
-	}
 	.muted {
 		margin: 0.15rem 0 0;
 		font-size: 0.84rem;
 		color: var(--color-text-secondary);
-	}
-	.sync-actions {
-		display: flex;
-		gap: 0.5rem;
-		flex-wrap: wrap;
 	}
 </style>

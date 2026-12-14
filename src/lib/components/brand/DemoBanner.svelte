@@ -45,7 +45,7 @@
 <div class="demo-banner" role="region" aria-label="Demo controls">
 	<div class="demo-banner-inner">
 		<div class="demo-banner-info">
-			<span class="demo-tag">
+			<span class="badge badge-etherium">
 				<Icon name="flask" />
 				DEMO
 			</span>
@@ -59,7 +59,7 @@
 			{#if $demoMatchesStore.length > 0 || resetSuccess}
 				<button
 					type="button"
-					class="demo-btn"
+					class="btn-sec sm demo-compact-btn"
 					class:confirm-active={confirmReset}
 					on:click={handleResetClick}
 				>
@@ -76,14 +76,14 @@
 				</button>
 			{/if}
 
-			<a href="/login" class="demo-btn demo-btn-primary">
+			<a href="/login" class="btn-pri sm demo-compact-btn">
 				<Icon name="discord" />
 				<span>Login</span>
 			</a>
 
 			<button
 				type="button"
-				class="demo-btn demo-btn-exit"
+				class="btn-sec sm demo-btn-exit"
 				on:click={handleExitDemo}
 				title="Exit Demo"
 				aria-label="Exit Demo"
@@ -103,7 +103,7 @@
 	}
 
 	.demo-banner-inner {
-		max-width: 1540px;
+		max-width: var(--container-max);
 		margin: 0 auto;
 		display: flex;
 		align-items: center;
@@ -120,22 +120,6 @@
 		min-width: 0;
 	}
 
-	.demo-tag {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		padding: 0.16rem 0.45rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
-		color: var(--color-etherium);
-		font-family: var(--font-mono);
-		font-weight: 600;
-		font-size: 0.68rem;
-		letter-spacing: 0.06em;
-		white-space: nowrap;
-	}
-
 	.demo-copy {
 		color: var(--color-text-secondary);
 		line-height: 1.35;
@@ -148,55 +132,22 @@
 		flex-wrap: wrap;
 	}
 
-	.demo-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
+	.demo-compact-btn {
 		height: 28px;
 		padding: 0 0.62rem;
-		border-radius: var(--radius-xs);
 		font-size: 0.76rem;
-		font-weight: 600;
-		border: 1px solid var(--color-border);
-		cursor: pointer;
-		text-decoration: none;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-		background: var(--color-bg-elevated);
-		color: var(--color-text-primary);
-		white-space: nowrap;
 	}
 
-	.demo-btn:hover {
-		border-color: var(--color-border-hover);
-		background: var(--color-bg-hover);
-	}
-
-	.demo-btn.confirm-active {
+	.demo-compact-btn.confirm-active {
 		background: var(--color-warning-bg);
 		border-color: var(--color-warning-border);
 		color: var(--color-warning);
 	}
 
-	.demo-btn-primary {
-		background: var(--color-primary-alpha);
-		border-color: var(--color-primary-border);
-		color: var(--color-primary);
-	}
-
-	.demo-btn-primary:hover {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-		text-decoration: none;
-	}
-
 	.demo-btn-exit {
+		height: 28px;
 		width: 28px;
 		padding: 0;
-		justify-content: center;
 		background: transparent;
 		border-color: transparent;
 		color: var(--color-text-muted);

@@ -9,7 +9,7 @@
 </script>
 
 <div class="tab-panel">
-	<section class="surface-card settings-card">
+	<section class="surface-card panel-card">
 		<div class="section-title-row">
 			<div class="card-head">
 				<h2><Icon name="sliders" className="title-icon" /> Pilot Preferences</h2>
@@ -27,7 +27,7 @@
 						Format loaded automatically across your matchups, events, and decklist tools.
 					</span>
 				</div>
-				<select id="default-format-select" class="pref-select" bind:value={defaultFormat}>
+				<select id="default-format-select" class="select pref-select" bind:value={defaultFormat}>
 					<option value="premodern">Premodern</option>
 					<option value="legacy">Legacy</option>
 				</select>
@@ -45,33 +45,6 @@
 </div>
 
 <style>
-	.tab-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 1.15rem;
-		min-width: 0;
-		max-width: 100%;
-	}
-	.settings-card {
-		padding: 1.35rem;
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-	}
-	.section-title-row {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-	.card-head h2 {
-		margin: 0;
-		font-size: 1.08rem;
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-	}
 	.card-head h2 :global(.title-icon) {
 		color: var(--color-primary);
 		font-size: 0.95rem;
@@ -94,14 +67,9 @@
 		border-bottom: 1px solid var(--color-border-light);
 	}
 	.pref-select {
-		height: 36px;
+		width: auto;
 		min-width: 150px;
-		padding: 0 0.7rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
 		background: var(--color-bg-elevated);
-		color: var(--color-text-primary);
-		font-size: 0.88rem;
 		font-weight: 500;
 	}
 	.setting-info {
@@ -124,9 +92,6 @@
 		justify-content: flex-end;
 	}
 	@media (max-width: 640px) {
-		.settings-card {
-			padding: 1rem;
-		}
 		.setting-item {
 			flex-direction: column;
 			align-items: flex-start;
@@ -135,7 +100,6 @@
 		}
 		.pref-select {
 			width: 100%;
-			font-size: 16px;
 		}
 		.save-row :global(.btn-pri) {
 			width: 100%;

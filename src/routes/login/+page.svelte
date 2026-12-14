@@ -4,9 +4,8 @@
 	import { getLoginUrl } from '$lib/api';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import Logo from '$lib/components/brand/Logo.svelte';
+	import { DISCORD_INVITE_URL } from '$lib/constants';
 	import { enterDemoMode } from '$lib/stores/app';
-
-	const DISCORD_INVITE_URL = 'https://discord.gg/a5Kyrfekxd';
 
 	const ERROR_MESSAGES: Record<string, string> = {
 		server_required:
@@ -36,7 +35,7 @@
 </svelte:head>
 
 <div class="login-container">
-	<div class="login-box">
+	<div class="surface-card login-box">
 		<div class="login-logo">
 			<Logo size="4rem" />
 		</div>
@@ -62,7 +61,7 @@
 
 		<div class="demo-divider"><span>or explore without signing in</span></div>
 
-		<button type="button" class="demo-button" on:click={startDemo}>
+		<button type="button" class="btn-etherium full demo-button" on:click={startDemo}>
 			<Icon name="flask" />
 			Open Demo
 		</button>
@@ -86,15 +85,12 @@
 	}
 
 	.login-box {
-		background-color: var(--color-bg-elevated);
 		padding: 2rem;
-		border-radius: var(--radius-md);
 		box-shadow: var(--shadow-md);
 		text-align: center;
 		max-width: 410px;
 		width: 100%;
 		margin-bottom: 2rem;
-		border: 1px solid var(--color-border);
 	}
 
 	.login-logo {
@@ -199,30 +195,9 @@
 	}
 
 	.demo-button {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.55rem;
 		height: 42px;
-		padding: 0 1.2rem;
-		background: var(--color-etherium-bg);
-		color: var(--color-etherium);
-		border: 1px solid var(--color-etherium-border);
-		border-radius: var(--radius-sm);
-		font-weight: 600;
 		font-size: 0.88rem;
-		width: 100%;
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.demo-button:hover {
-		background: var(--color-etherium);
-		border-color: var(--color-etherium);
-		color: var(--color-text-on-etherium);
+		gap: 0.55rem;
 	}
 
 	.demo-hint {

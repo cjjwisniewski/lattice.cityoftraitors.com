@@ -146,29 +146,6 @@
 		flex-wrap: wrap;
 		margin-bottom: 0.85rem;
 	}
-	.segmented {
-		height: 34px;
-		display: inline-flex;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		padding: 2px;
-	}
-	.seg-btn {
-		border: none;
-		background: transparent;
-		color: var(--color-text-secondary);
-		font-size: 0.8rem;
-		font-weight: 500;
-		padding: 0 0.65rem;
-		border-radius: var(--radius-xs);
-		cursor: pointer;
-	}
-	.seg-btn.active {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		font-weight: 600;
-	}
 	.toolbar-right {
 		display: flex;
 		align-items: center;
@@ -234,9 +211,6 @@
 			height: 38px;
 			width: 100%;
 			justify-content: center;
-		}
-		.tb-select {
-			font-size: 16px;
 		}
 	}
 </style>

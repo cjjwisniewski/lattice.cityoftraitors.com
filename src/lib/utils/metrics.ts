@@ -1,4 +1,4 @@
-import type { ConfidenceTier } from '$lib/types/lattice';
+import type { ConfidenceTier, MatrixCell, ViewMode } from '$lib/types/lattice';
 
 export function bayesianWinRate(wins: number, total: number, k = 4, prior = 0.5): number {
 	if (total <= 0) return prior;
@@ -47,6 +47,45 @@ export function formatPct(val: number | null | undefined, signed = false): strin
 		return '0.0%';
 	}
 	return `${pct}%`;
+}
+
+export function formatRecord(wins: number, losses: number, draws = 0): string {
+	return `${wins}-${losses}${draws ? `-${draws}` : ''}`;
+}
+
+export function getMatrixCellCount(cell: MatrixCell | undefined, viewMode: ViewMode): number {
+	if (!cell) return 0;
+	return viewMode === 'community' ? cell.community_total : cell.total;
+}
+
+export function formatMatrixCellValue(cell: MatrixCell | undefined, viewMode: ViewMode): string {
+	if (!cell) return '—';
+	if (viewMode === 'community') {
+		return cell.community_total > 0 ? formatPct(cell.community_wr) : '—';
+	}
+	if (viewMode === 'delta') {
+		if (cell.delta_pilot === null) return '—';
+		const arrow = cell.delta_pilot > 0 ? '▲' : cell.delta_pilot < 0 ? '▼' : '';
+		return `${formatPct(cell.delta_pilot, true)}${arrow ? ` ${arrow}` : ''}`;
+	}
+	return cell.total > 0 ? formatPct(cell.display_wr) : '—';
+}
+
+export function formatMatrixCellRecord(cell: MatrixCell | undefined, viewMode: ViewMode): string {
+	if (!cell) return '';
+	if (viewMode === 'community') {
+		return cell.community_total > 0 ? formatRecord(cell.community_wins, cell.community_losses) : '';
+	}
+	if (cell.total <= 0) return '';
+	return formatRecord(cell.wins, cell.losses, cell.draws);
+}
+
+export function getMatrixCellClass(cell: MatrixCell | undefined, viewMode: ViewMode): string {
+	const n = getMatrixCellCount(cell, viewMode);
+	if (!cell || n === 0) return 'heat-unplayed';
+	if (viewMode === 'delta') return getDeltaClass(cell.delta_pilot);
+	const wr = viewMode === 'community' ? cell.community_wr : cell.display_wr;
+	return getWinRateHeatClass(wr);
 }
 
 export function sanitizeExternalUrl(rawUrl: string | null | undefined): string | null {

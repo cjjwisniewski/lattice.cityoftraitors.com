@@ -1,6 +1,10 @@
 <script lang="ts">
 	import type { MajorEventRecord, MatchRecord, PilotDecklist } from '$lib/types/lattice';
-	import type { CreateTournamentPayload } from '$lib/utils/tournaments';
+	import {
+		EVENT_TYPE_OPTIONS,
+		resolveDecklistForArchetype,
+		type CreateTournamentPayload
+	} from '$lib/utils/tournaments';
 
 	export let majorEvents: MajorEventRecord[];
 	export let decklists: PilotDecklist[];
@@ -34,20 +38,7 @@
 
 	function handleCreateArchetypeChange() {
 		deckTouched = true;
-		if (!pilotArchetypeSlug) {
-			pilotDecklistId = '';
-			return;
-		}
-		const stillValid = decklists.some(
-			(d) => d.decklist_id === pilotDecklistId && d.archetype_slug === pilotArchetypeSlug
-		);
-		if (!stillValid) {
-			const matchDl =
-				decklists.find((d) => d.archetype_slug === pilotArchetypeSlug && d.is_active) ??
-				decklists.find((d) => d.archetype_slug === pilotArchetypeSlug) ??
-				null;
-			pilotDecklistId = matchDl?.decklist_id ?? '';
-		}
+		pilotDecklistId = resolveDecklistForArchetype(pilotArchetypeSlug, pilotDecklistId, decklists);
 	}
 
 	function handleCreateDecklistChange() {
@@ -110,8 +101,8 @@
 	<form class="create-form" on:submit|preventDefault={handleSubmit}>
 		{#if majorEvents.length > 0}
 			<label class="field">
-				<span class="lbl">Major Event (Crew Tag, optional)</span>
-				<select class="inp" bind:value={majorEventId} on:change={handleCreateMajorEventChange}>
+				<span class="field-label">Major Event (Crew Tag, optional)</span>
+				<select class="select" bind:value={majorEventId} on:change={handleCreateMajorEventChange}>
 					<option value="">Personal event only</option>
 					{#each majorEvents as me (me.major_event_id)}
 						<option value={me.major_event_id}>
@@ -123,10 +114,10 @@
 		{/if}
 
 		<label class="field">
-			<span class="lbl">Event Name</span>
+			<span class="field-label">Event Name</span>
 			<input
 				type="text"
-				class="inp"
+				class="input"
 				bind:value={name}
 				placeholder="e.g. LobsterCon 2026 or FNM Premodern"
 				required
@@ -135,25 +126,27 @@
 
 		<div class="row-2">
 			<label class="field">
-				<span class="lbl">Event Type</span>
-				<select class="inp" bind:value={eventType}>
-					<option value="paper_local">Paper Local</option>
-					<option value="paper_major">Paper Major</option>
-					<option value="league">MTGO League</option>
-					<option value="challenge">MTGO Challenge</option>
-					<option value="testing">Testing</option>
+				<span class="field-label">Event Type</span>
+				<select class="select" bind:value={eventType}>
+					{#each EVENT_TYPE_OPTIONS as opt (opt.value)}
+						<option value={opt.value}>{opt.label}</option>
+					{/each}
 				</select>
 			</label>
 
 			<label class="field">
-				<span class="lbl">Date</span>
-				<input type="date" class="inp mono" bind:value={eventDate} required />
+				<span class="field-label">Date</span>
+				<input type="date" class="input mono" bind:value={eventDate} required />
 			</label>
 		</div>
 
 		<label class="field">
-			<span class="lbl">Deck / Archetype</span>
-			<select class="inp" bind:value={pilotArchetypeSlug} on:change={handleCreateArchetypeChange}>
+			<span class="field-label">Deck / Archetype</span>
+			<select
+				class="select"
+				bind:value={pilotArchetypeSlug}
+				on:change={handleCreateArchetypeChange}
+			>
 				<option value="">Unspecified</option>
 				{#each archetypeOptions as arch (arch.slug)}
 					<option value={arch.slug}>{arch.label}</option>
@@ -162,8 +155,8 @@
 		</label>
 
 		<label class="field">
-			<span class="lbl">75-Card Build (optional)</span>
-			<select class="inp" bind:value={pilotDecklistId} on:change={handleCreateDecklistChange}>
+			<span class="field-label">75-Card Build (optional)</span>
+			<select class="select" bind:value={pilotDecklistId} on:change={handleCreateDecklistChange}>
 				<option value="">Any / Archetype Only</option>
 				{#each createDecklistOptions as dl (dl.decklist_id)}
 					<option value={dl.decklist_id}>
@@ -174,14 +167,19 @@
 		</label>
 
 		<label class="field">
-			<span class="lbl">Location / Venue (optional)</span>
-			<input type="text" class="inp" bind:value={location} placeholder="e.g. Boston, MA or MTGO" />
+			<span class="field-label">Location / Venue (optional)</span>
+			<input
+				type="text"
+				class="input"
+				bind:value={location}
+				placeholder="e.g. Boston, MA or MTGO"
+			/>
 		</label>
 
 		<label class="field">
-			<span class="lbl">Notes (optional)</span>
+			<span class="field-label">Notes (optional)</span>
 			<textarea
-				class="txt"
+				class="textarea"
 				rows="2"
 				bind:value={notes}
 				placeholder="Decklist goals, finish, metagame read…"
@@ -243,49 +241,12 @@
 		align-items: end;
 		gap: 0.6rem;
 	}
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		min-width: 0;
-	}
-	.lbl {
-		font-size: 0.74rem;
-		font-weight: 600;
-		color: var(--color-text-secondary);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		min-width: 0;
-		overflow-wrap: break-word;
-	}
-	.inp,
-	.txt {
-		width: 100%;
-		min-width: 0;
-		max-width: 100%;
-		box-sizing: border-box;
-		padding: 0.45rem 0.65rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.85rem;
-	}
-	.inp {
-		height: 36px;
-	}
 	@media (max-width: 960px) {
 		.create-card:not(.mobile-visible) {
 			display: none;
 		}
 		.row-2 {
 			grid-template-columns: 1fr;
-		}
-	}
-	@media (max-width: 640px) {
-		.inp,
-		.txt {
-			font-size: 16px;
 		}
 	}
 </style>

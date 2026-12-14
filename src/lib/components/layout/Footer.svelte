@@ -113,7 +113,7 @@
 	}
 
 	.footer-inner {
-		max-width: 1540px;
+		max-width: var(--container-max);
 		margin: 0 auto;
 		display: flex;
 		align-items: center;
@@ -214,7 +214,7 @@
 	}
 
 	.footer-legal {
-		max-width: 1540px;
+		max-width: var(--container-max);
 		margin: 0.5rem auto 0;
 		font-size: 0.7rem;
 		line-height: 1.4;

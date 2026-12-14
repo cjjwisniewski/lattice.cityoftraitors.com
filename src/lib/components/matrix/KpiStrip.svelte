@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { formatLabel } from '$lib/stores/app';
 	import type { FieldPerformanceSummary, FormatId } from '$lib/types/lattice';
-	import { formatPct } from '$lib/utils/metrics';
+	import { formatPct, formatRecord } from '$lib/utils/metrics';
 
 	export let summary: FieldPerformanceSummary;
 	export let format: FormatId;
@@ -16,7 +16,7 @@
 				>Field-Weighted (<span class="kpi-sym mono">P<sub>field</sub></span>)</span
 			>
 			{#if smoothed}
-				<span class="k-tag mono">k=4</span>
+				<span class="badge badge-primary">k=4</span>
 			{/if}
 		</div>
 		<div class="kpi-value mono">{formatPct(summary.p_field)}</div>
@@ -27,9 +27,7 @@
 		<div class="kpi-head">
 			<span class="kpi-label">Raw Win Rate</span>
 			<span class="mono kpi-rec">
-				{summary.record.wins}-{summary.record.losses}{summary.record.draws
-					? `-${summary.record.draws}`
-					: ''}
+				{formatRecord(summary.record.wins, summary.record.losses, summary.record.draws)}
 			</span>
 		</div>
 		<div class="kpi-value mono">{formatPct(summary.raw_win_rate)}</div>
@@ -100,14 +98,6 @@
 	.kpi-sym {
 		text-transform: none;
 		letter-spacing: 0;
-	}
-	.k-tag {
-		font-size: 0.68rem;
-		padding: 0.08rem 0.35rem;
-		border-radius: var(--radius-xs);
-		border: 1px solid var(--color-primary-border);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
 	}
 	.kpi-rec {
 		font-size: 0.74rem;

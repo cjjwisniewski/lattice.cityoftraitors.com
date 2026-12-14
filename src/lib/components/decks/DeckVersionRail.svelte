@@ -42,7 +42,7 @@
 						>
 							<span class="ver-label">{dl.version_label}</span>
 							{#if dl.is_active}
-								<span class="active-stamp mono">ACTIVE</span>
+								<span class="badge badge-etherium">ACTIVE</span>
 							{/if}
 						</button>
 					{/each}
@@ -110,13 +110,5 @@
 		border-color: var(--color-primary);
 		color: var(--color-primary);
 		font-weight: 600;
-	}
-	.active-stamp {
-		font-size: 0.64rem;
-		padding: 0.08rem 0.35rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
-		color: var(--color-etherium);
 	}
 </style>

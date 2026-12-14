@@ -1,14 +1,17 @@
 <script lang="ts">
-	import { deleteDecklist, fetchDecklists, getLoginUrl, updateDecklist } from '$lib/api';
+	import { deleteDecklist, fetchDecklists, updateDecklist } from '$lib/api';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import DeckImportModal from '$lib/components/decks/DeckImportModal.svelte';
 	import DeckVersionRail from '$lib/components/decks/DeckVersionRail.svelte';
 	import PackageDiffPlate from '$lib/components/decks/PackageDiffPlate.svelte';
+	import AuthGateCard from '$lib/components/ui/AuthGateCard.svelte';
+	import ConfirmActionButton from '$lib/components/ui/ConfirmActionButton.svelte';
 	import { DEMO_DECKLISTS } from '$lib/data/demoData';
-	import { demoModeStore, formatLabel, formatStore, pushToast } from '$lib/stores/app';
-	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
+	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
+	import { authCheckedStore, isAuthenticatedStore, isDemoSessionStore } from '$lib/stores/auth';
 	import type { PilotDecklist } from '$lib/types/lattice';
-	import { formatMtgoPlaintext } from '$lib/utils/decklist';
+	import { copyTextWithToast } from '$lib/utils/clipboard';
+	import { countDeckCards, formatMtgoPlaintext } from '$lib/utils/decklist';
 	import { sanitizeMoxfieldUrl } from '$lib/utils/metrics';
 
 	let decklists: PilotDecklist[] = [];
@@ -18,7 +21,6 @@
 	let resyncArchetypeSlug = '';
 	let loading = false;
 	let loadSeq = 0;
-	let confirmDeleteId: string | null = null;
 
 	function openFreshImport() {
 		resyncMoxfieldUrl = '';
@@ -32,7 +34,7 @@
 		importOpen = true;
 	}
 
-	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
+	$: inDemo = $isDemoSessionStore;
 
 	async function loadDecks() {
 		const seq = ++loadSeq;
@@ -70,7 +72,6 @@
 	}
 
 	$: if (($isAuthenticatedStore || inDemo) && $formatStore) {
-		confirmDeleteId = null;
 		loadDecks();
 	}
 
@@ -90,7 +91,6 @@
 	async function handleDelete(dl: PilotDecklist) {
 		try {
 			await deleteDecklist(dl.decklist_id);
-			confirmDeleteId = null;
 			pushToast(`Deleted ${dl.version_label}`, 'success');
 			await loadDecks();
 		} catch (err) {
@@ -100,12 +100,7 @@
 
 	async function handleCopyMtgo(dl: PilotDecklist) {
 		const text = formatMtgoPlaintext(dl.maindeck, dl.sideboard);
-		try {
-			await navigator.clipboard.writeText(text);
-			pushToast('Copied MTGO decklist', 'success');
-		} catch {
-			pushToast('Clipboard unavailable', 'warning');
-		}
+		await copyTextWithToast(text, 'Copied MTGO decklist');
 	}
 </script>
 
@@ -120,14 +115,12 @@
 	</header>
 
 	{#if !$authCheckedStore}
-		<div class="surface-card auth-card"><p class="muted">Loading decklists…</p></div>
+		<AuthGateCard loading={true} loadingText="Loading decklists…" />
 	{:else if !$isAuthenticatedStore && !inDemo}
-		<div class="surface-card auth-card">
-			<p>Sign in with Discord to manage versioned decklists.</p>
-			<div class="auth-actions">
-				<a href={getLoginUrl('/decks')} class="btn-pri">Continue with Discord</a>
-			</div>
-		</div>
+		<AuthGateCard
+			message="Sign in with Discord to manage versioned decklists."
+			loginRedirect="/decks"
+		/>
 	{:else}
 		<div class="decks-layout">
 			<DeckVersionRail
@@ -147,14 +140,14 @@
 							<div class="ws-title-row">
 								<h2>{selected.version_label}</h2>
 								{#if selected.is_active}
-									<span class="active-stamp mono">ACTIVE</span>
+									<span class="badge badge-etherium">ACTIVE</span>
 								{/if}
 								{#if safeMoxfieldHref}
 									<a
 										href={safeMoxfieldHref}
 										target="_blank"
 										rel="noopener noreferrer"
-										class="mox-stamp mono"
+										class="badge badge-primary mox-link"
 									>
 										Moxfield ↗
 									</a>
@@ -194,31 +187,12 @@
 								<span>Copy MTGO</span>
 							</button>
 							{#if !inDemo}
-								{#if confirmDeleteId === selected.decklist_id}
-									<button
-										type="button"
-										class="btn-danger btn-sm"
-										on:click={() => selected && handleDelete(selected)}
-									>
-										Confirm Delete
-									</button>
-									<button
-										type="button"
-										class="btn-sec btn-sm"
-										on:click={() => (confirmDeleteId = null)}
-									>
-										Cancel
-									</button>
-								{:else}
-									<button
-										type="button"
-										class="btn-danger btn-sm"
-										on:click={() => (confirmDeleteId = selected?.decklist_id ?? null)}
-										aria-label="Delete decklist"
-									>
-										<Icon name="trash" />
-									</button>
-								{/if}
+								<ConfirmActionButton
+									size="btn-sm"
+									ariaLabel="Delete decklist"
+									resetKey={selected.decklist_id}
+									onConfirm={() => selected && handleDelete(selected)}
+								/>
 							{/if}
 						</div>
 					</div>
@@ -230,7 +204,7 @@
 					<div class="cards-grid">
 						<div>
 							<h3 class="col-hdr">
-								Mainboard ({Object.values(selected.maindeck).reduce((a, b) => a + b, 0)})
+								Mainboard ({countDeckCards(selected.maindeck)})
 							</h3>
 							<ul class="card-list mono">
 								{#each Object.entries(selected.maindeck).sort( ([a], [b]) => a.localeCompare(b) ) as [card, qty]}
@@ -244,7 +218,7 @@
 
 						<div>
 							<h3 class="col-hdr">
-								Sideboard ({Object.values(selected.sideboard).reduce((a, b) => a + b, 0)})
+								Sideboard ({countDeckCards(selected.sideboard)})
 							</h3>
 							<ul class="card-list mono">
 								{#each Object.entries(selected.sideboard).sort( ([a], [b]) => a.localeCompare(b) ) as [card, qty]}
@@ -286,25 +260,6 @@
 {/if}
 
 <style>
-	.page-wide {
-		max-width: 1540px;
-		margin: 0 auto;
-		padding: 1.25rem 1rem 2rem;
-	}
-	.page-header {
-		margin-bottom: 0.85rem;
-	}
-	h1 {
-		margin: 0;
-		font-size: 1.35rem;
-		font-weight: 700;
-		letter-spacing: -0.02em;
-	}
-	.page-sub {
-		margin: 0.2rem 0 0;
-		font-size: 0.84rem;
-		color: var(--color-text-secondary);
-	}
 	.decks-layout {
 		display: grid;
 		grid-template-columns: 320px minmax(0, 1fr);
@@ -339,25 +294,10 @@
 		color: var(--color-text-muted);
 		margin-top: 0.15rem;
 	}
-	.active-stamp {
-		font-size: 0.66rem;
-		padding: 0.1rem 0.4rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
-	.mox-stamp {
-		font-size: 0.68rem;
-		padding: 0.1rem 0.45rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary-border);
-		color: var(--color-primary);
+	.mox-link {
 		text-decoration: none;
-		font-weight: 600;
 	}
-	.mox-stamp:hover {
+	.mox-link:hover {
 		text-decoration: underline;
 	}
 	.ws-actions {
@@ -395,16 +335,9 @@
 		font-weight: 600;
 		min-width: 1.2rem;
 	}
-	.auth-card,
 	.empty-ws {
 		padding: 1.5rem;
 		text-align: center;
-	}
-	.auth-actions {
-		display: flex;
-		justify-content: center;
-		gap: 0.6rem;
-		margin-top: 0.8rem;
 	}
 	.muted {
 		color: var(--color-text-muted);

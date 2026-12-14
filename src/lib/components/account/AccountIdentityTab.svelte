@@ -11,7 +11,7 @@
 </script>
 
 <div class="tab-panel">
-	<section class="surface-card settings-card">
+	<section class="surface-card panel-card">
 		<div class="section-title-row">
 			<div class="card-head">
 				<h2><Icon name="id-card" className="title-icon" /> Account Information</h2>
@@ -62,33 +62,6 @@
 </div>
 
 <style>
-	.tab-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 1.15rem;
-		min-width: 0;
-		max-width: 100%;
-	}
-	.settings-card {
-		padding: 1.35rem;
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-	}
-	.section-title-row {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-	.card-head h2 {
-		margin: 0;
-		font-size: 1.08rem;
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-	}
 	.card-head h2 :global(.title-icon) {
 		color: var(--color-primary);
 		font-size: 0.95rem;
@@ -158,9 +131,6 @@
 		background: var(--color-primary-alpha);
 	}
 	@media (max-width: 640px) {
-		.settings-card {
-			padding: 1rem;
-		}
 		.info-row {
 			grid-template-columns: 1fr;
 			gap: 0.25rem;

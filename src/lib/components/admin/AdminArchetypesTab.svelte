@@ -11,7 +11,7 @@
 </script>
 
 <div class="tab-panel">
-	<section class="surface-card panel-box">
+	<section class="surface-card panel-card">
 		<div class="panel-header">
 			<div>
 				<h2>Unmapped MTGTop8 Archetypes ({formatLabel(currentFormat)})</h2>
@@ -30,7 +30,7 @@
 			</p>
 		{:else}
 			<div class="table-wrap">
-				<table>
+				<table class="data-table">
 					<thead>
 						<tr>
 							<th>Raw MTGTop8 Name</th>
@@ -48,6 +48,7 @@
 								<td>{u.macro_archetype}</td>
 								<td>
 									<select
+										class="select map-select"
 										bind:value={targetSelection[u.row_key]}
 										aria-label={`Canonical archetype for ${u.raw_name}`}
 									>
@@ -69,7 +70,7 @@
 		{/if}
 	</section>
 
-	<section class="surface-card panel-box">
+	<section class="surface-card panel-card">
 		<h2>Canonical Archetypes ({canonical.length})</h2>
 		<div class="canon-grid">
 			{#each canonical as c (c.slug)}
@@ -83,63 +84,13 @@
 </div>
 
 <style>
-	.tab-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 1.1rem;
-	}
-	.panel-box {
-		padding: 1.15rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.9rem;
-	}
-	.panel-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.9rem;
-		flex-wrap: wrap;
-	}
-	.panel-box h2 {
-		margin: 0;
-		font-size: 1.05rem;
-	}
 	.muted {
 		margin: 0.15rem 0 0;
 		font-size: 0.84rem;
 		color: var(--color-text-secondary);
 	}
-	.table-wrap {
-		overflow-x: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.85rem;
-	}
-	th {
-		text-align: left;
-		padding: 0.55rem 0.6rem;
-		color: var(--color-text-muted);
-		font-size: 0.74rem;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		border-bottom: 1px solid var(--color-border);
-	}
-	td {
-		padding: 0.6rem;
-		border-bottom: 1px solid var(--color-border-light);
-		vertical-align: middle;
-	}
-	td select {
-		height: 36px;
-		padding: 0 0.6rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.84rem;
+	.map-select {
+		width: auto;
 	}
 	.canon-grid {
 		display: flex;
@@ -162,10 +113,5 @@
 	.c-meta {
 		font-size: 0.72rem;
 		color: var(--color-text-muted);
-	}
-	@media (max-width: 640px) {
-		td select {
-			font-size: 16px;
-		}
 	}
 </style>

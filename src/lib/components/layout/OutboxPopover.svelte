@@ -8,6 +8,7 @@
 		syncingOutboxStore,
 		triggerOutboxFlush
 	} from '$lib/stores/app';
+	import { formatRecord } from '$lib/utils/metrics';
 
 	export let onClose: () => void;
 
@@ -24,7 +25,7 @@
 <div class="popover surface-card" role="dialog" aria-label="Offline match outbox">
 	<div class="pop-header">
 		<span class="pop-title">Offline Outbox ({$outboxStore.length})</span>
-		<button type="button" class="close-btn" on:click={onClose} aria-label="Close outbox">
+		<button type="button" class="icon-close-btn" on:click={onClose} aria-label="Close outbox">
 			<Icon name="xmark" />
 		</button>
 	</div>
@@ -37,7 +38,7 @@
 				<li class="queue-item">
 					<div class="q-meta">
 						<span class="mono q-score"
-							>{item.games_won}-{item.games_lost}{item.draws ? `-${item.draws}` : ''}</span
+							>{formatRecord(item.games_won, item.games_lost, item.draws)}</span
 						>
 						<span class="q-decks"
 							>{item.pilot_archetype_slug} vs {item.opponent_archetype_slug}</span
@@ -56,7 +57,12 @@
 			{/each}
 		</ul>
 		<div class="pop-actions">
-			<button type="button" class="retry-btn" disabled={$syncingOutboxStore} on:click={handleRetry}>
+			<button
+				type="button"
+				class="btn-pri sm retry-btn"
+				disabled={$syncingOutboxStore}
+				on:click={handleRetry}
+			>
 				<Icon name="cloud-arrow-up" />
 				<span>{$syncingOutboxStore ? 'Syncing…' : 'Retry Sync'}</span>
 			</button>
@@ -83,27 +89,6 @@
 	.pop-title {
 		font-size: 0.85rem;
 		font-weight: 600;
-	}
-	.close-btn {
-		height: 30px;
-		width: 30px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-secondary);
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-	.close-btn:hover {
-		background: var(--color-bg-hover);
-		border-color: var(--color-border-hover);
-		color: var(--color-text-primary);
 	}
 	.empty {
 		margin: 0.25rem 0;
@@ -156,33 +141,6 @@
 		display: flex;
 		justify-content: flex-end;
 	}
-	.retry-btn {
-		height: 32px;
-		padding: 0 0.75rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary-border);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		font-size: 0.8rem;
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-	.retry-btn:hover:not(:disabled) {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.retry-btn:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
-	}
 
 	@media (max-width: 640px) {
 		.popover {
@@ -193,7 +151,6 @@
 			width: auto;
 			max-width: none;
 		}
-		.close-btn,
 		.discard-btn {
 			min-width: 36px;
 			min-height: 36px;
@@ -204,7 +161,6 @@
 		.retry-btn {
 			min-height: 36px;
 			width: 100%;
-			justify-content: center;
 		}
 	}
 </style>

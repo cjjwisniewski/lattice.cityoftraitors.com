@@ -32,7 +32,7 @@
 </script>
 
 <div class="tab-panel">
-	<section class="surface-card panel-box">
+	<section class="surface-card panel-card">
 		<div class="panel-header">
 			<div>
 				<h2>Pilot Directory</h2>
@@ -50,7 +50,7 @@
 						aria-label="Filter users"
 					/>
 				</div>
-				<select bind:value={userSort} aria-label="Sort users">
+				<select class="select sort-select" bind:value={userSort} aria-label="Sort users">
 					<option value="last_login">Sort: Last Login</option>
 					<option value="matches">Sort: Matches</option>
 					<option value="decklists">Sort: Decklists</option>
@@ -63,7 +63,7 @@
 			<p class="muted">No matching users found.</p>
 		{:else}
 			<div class="table-wrap">
-				<table>
+				<table class="data-table">
 					<thead>
 						<tr>
 							<th>Pilot</th>
@@ -114,28 +114,6 @@
 </div>
 
 <style>
-	.tab-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 1.1rem;
-	}
-	.panel-box {
-		padding: 1.15rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.9rem;
-	}
-	.panel-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.9rem;
-		flex-wrap: wrap;
-	}
-	.panel-box h2 {
-		margin: 0;
-		font-size: 1.05rem;
-	}
 	.muted {
 		margin: 0.15rem 0 0;
 		font-size: 0.84rem;
@@ -170,36 +148,8 @@
 		outline: none;
 		width: 210px;
 	}
-	.filter-bar select {
-		height: 36px;
-		padding: 0 0.6rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.84rem;
-	}
-	.table-wrap {
-		overflow-x: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.85rem;
-	}
-	th {
-		text-align: left;
-		padding: 0.55rem 0.6rem;
-		color: var(--color-text-muted);
-		font-size: 0.74rem;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		border-bottom: 1px solid var(--color-border);
-	}
-	td {
-		padding: 0.6rem;
-		border-bottom: 1px solid var(--color-border-light);
-		vertical-align: middle;
+	.sort-select {
+		width: auto;
 	}
 	.user-cell {
 		display: flex;
@@ -244,10 +194,6 @@
 		}
 		.search-wrap input {
 			width: 100%;
-			font-size: 16px;
-		}
-		.filter-bar select {
-			font-size: 16px;
 		}
 	}
 </style>

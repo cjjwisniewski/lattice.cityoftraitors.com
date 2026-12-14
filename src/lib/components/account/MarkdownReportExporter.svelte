@@ -3,6 +3,7 @@
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import type { MatrixResponse, PilotDecklist, TournamentRecord } from '$lib/types/lattice';
+	import { copyTextWithToast } from '$lib/utils/clipboard';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
 
 	let matrix: MatrixResponse | null = null;
@@ -60,16 +61,11 @@
 
 	async function copyReport() {
 		if (!preview) return;
-		try {
-			await navigator.clipboard.writeText(preview);
-			pushToast('Copied Markdown report', 'success');
-		} catch {
-			pushToast('Clipboard unavailable', 'warning');
-		}
+		await copyTextWithToast(preview, 'Copied Markdown report');
 	}
 </script>
 
-<section class="surface-card card">
+<section class="surface-card panel-card">
 	<div class="section-title-row">
 		<div class="card-title-text">
 			<h2>
@@ -83,9 +79,9 @@
 	</div>
 
 	<div class="filters-row">
-		<label class="flt-field">
-			<span class="flt-lbl">Event / Tournament</span>
-			<select class="select-inp" bind:value={selectedTournamentId} on:change={buildReport}>
+		<label class="field">
+			<span class="field-label">Event / Tournament</span>
+			<select class="select" bind:value={selectedTournamentId} on:change={buildReport}>
 				<option value="">All Logged Matches</option>
 				{#each tournaments as trn (trn.tournament_id)}
 					<option value={trn.tournament_id}>
@@ -96,9 +92,9 @@
 		</label>
 
 		{#if matrix && matrix.rows.length > 1}
-			<label class="flt-field">
-				<span class="flt-lbl">Pilot Archetype</span>
-				<select class="select-inp" bind:value={selectedPilot} on:change={buildReport}>
+			<label class="field">
+				<span class="field-label">Pilot Archetype</span>
+				<select class="select" bind:value={selectedPilot} on:change={buildReport}>
 					{#each matrix.rows as r (r.pilot_archetype_slug)}
 						<option value={r.pilot_archetype_slug}>{r.canonical_name}</option>
 					{/each}
@@ -120,28 +116,8 @@
 </section>
 
 <style>
-	.card {
-		padding: 1.35rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.9rem;
-	}
-	.section-title-row {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 1px solid var(--color-border);
-	}
 	.card-title-text {
 		min-width: 0;
-	}
-	h2 {
-		margin: 0;
-		font-size: 1.08rem;
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
 	}
 	h2 :global(.title-icon) {
 		color: var(--color-primary);
@@ -163,29 +139,6 @@
 		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 		gap: 0.75rem;
 	}
-	.flt-field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		min-width: 0;
-	}
-	.flt-lbl {
-		font-size: 0.72rem;
-		font-weight: 600;
-		color: var(--color-text-secondary);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-	.select-inp {
-		height: 36px;
-		width: 100%;
-		padding: 0 0.65rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.88rem;
-	}
 	.md-preview {
 		margin: 0;
 		padding: 0.75rem;
@@ -197,12 +150,6 @@
 		white-space: pre;
 	}
 	@media (max-width: 640px) {
-		.card {
-			padding: 1rem;
-		}
-		.select-inp {
-			font-size: 16px;
-		}
 		.actions {
 			flex-direction: column;
 		}

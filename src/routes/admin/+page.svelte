@@ -7,7 +7,6 @@
 		fetchAdminOverview,
 		fetchBanner,
 		fetchTournaments,
-		getLoginUrl,
 		mapAdminAlias,
 		triggerAdminMetaSync,
 		updateAdminBanner
@@ -19,6 +18,7 @@
 	import AdminOverviewTab from '$lib/components/admin/AdminOverviewTab.svelte';
 	import AdminUsersTab from '$lib/components/admin/AdminUsersTab.svelte';
 	import Icon from '$lib/components/brand/Icon.svelte';
+	import AuthGateCard from '$lib/components/ui/AuthGateCard.svelte';
 	import { formatStore, pushToast } from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore, userStore } from '$lib/stores/auth';
 	import type {
@@ -319,26 +319,25 @@
 	<title>Admin Console | Lattice</title>
 </svelte:head>
 
-<div class="page-wide">
+<div class="page-wide admin-page">
 	{#if !$authCheckedStore}
-		<div class="surface-card gate-card">
-			<p>Loading admin console…</p>
-		</div>
+		<AuthGateCard loading={true} loadingText="Loading admin console…" align="left" />
 	{:else if !$isAuthenticatedStore}
-		<div class="surface-card gate-card">
-			<p>Sign in with an administrator account to access the Lattice Admin Console.</p>
-			<a href={getLoginUrl('/admin')} class="btn-pri">Continue with Discord</a>
-		</div>
+		<AuthGateCard
+			align="left"
+			message="Sign in with an administrator account to access the Lattice Admin Console."
+			loginRedirect="/admin"
+		/>
 	{:else if !$userStore?.is_admin}
-		<div class="surface-card gate-card">
+		<AuthGateCard align="left">
 			<p>
 				<Icon name="lock" /> Administrator privileges are required to view system stats, manage canonical
 				archetypes, or publish site banners.
 			</p>
 			<a href="/" class="btn-sec">Return to Lattice</a>
-		</div>
+		</AuthGateCard>
 	{:else}
-		<div class="workspace-toolbar">
+		<div class="surface-card workspace-toolbar">
 			<div class="toolbar-left">
 				<h1 class="admin-badge">
 					<Icon name="shield-halved" />
@@ -381,7 +380,7 @@
 		</div>
 
 		<div
-			class="admin-tabs"
+			class="tab-bar"
 			role="tablist"
 			tabindex="-1"
 			aria-label="Admin Console Sections"
@@ -548,9 +547,7 @@
 </div>
 
 <style>
-	.page-wide {
-		max-width: 1540px;
-		margin: 0 auto;
+	.admin-page {
 		padding: 1.35rem 1.25rem;
 		display: flex;
 		flex-direction: column;
@@ -558,10 +555,6 @@
 	}
 	.workspace-toolbar {
 		padding: 0.7rem 1rem;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		box-shadow: var(--shadow-sm);
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
@@ -672,77 +665,6 @@
 		opacity: 0.6;
 		cursor: not-allowed;
 	}
-	.gate-card {
-		padding: 1.5rem;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.85rem;
-	}
-	.gate-card p {
-		margin: 0;
-		color: var(--color-text-secondary);
-	}
-	.admin-tabs {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.35rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-	.tab-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.65rem 1rem;
-		border: none;
-		border-bottom: 2px solid transparent;
-		background: transparent;
-		color: var(--color-text-secondary);
-		font-size: 0.9rem;
-		font-weight: 500;
-		cursor: pointer;
-		white-space: nowrap;
-		transition:
-			color var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-	.tab-btn:hover {
-		color: var(--color-text-primary);
-	}
-	.tab-btn.active {
-		color: var(--color-primary);
-		border-bottom-color: var(--color-primary);
-		font-weight: 600;
-	}
-	.tab-badge {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-width: 20px;
-		height: 19px;
-		padding: 0 0.45rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		font-size: 0.72rem;
-		font-weight: 600;
-	}
-	.tab-btn.active .tab-badge {
-		background: var(--color-primary-alpha);
-		border-color: var(--color-primary-border);
-		color: var(--color-primary);
-	}
-	.tab-badge.alert {
-		background: var(--color-error-bg);
-		border-color: var(--color-error-border);
-		color: var(--color-error);
-	}
-	.tab-badge.warn {
-		background: var(--color-warning-bg);
-		border-color: var(--color-warning-border);
-		color: var(--color-warning);
-	}
 	.tab-live-dot {
 		width: 7px;
 		height: 7px;
@@ -767,15 +689,8 @@
 		}
 	}
 	@media (max-width: 640px) {
-		.page-wide {
+		.admin-page {
 			padding: 1rem 0.85rem;
-		}
-		.admin-tabs {
-			gap: 0.15rem 0.25rem;
-		}
-		.tab-btn {
-			padding: 0.55rem 0.65rem;
-			font-size: 0.82rem;
 		}
 	}
 </style>

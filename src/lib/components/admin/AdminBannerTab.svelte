@@ -11,7 +11,7 @@
 </script>
 
 <div class="tab-panel">
-	<section class="surface-card panel-box">
+	<section class="surface-card panel-card">
 		<div class="panel-header">
 			<div>
 				<h2>Site Announcement Banner</h2>
@@ -30,10 +30,13 @@
 			</span>
 		</div>
 
-		<div class="field-group">
-			<label for="banner-message">Announcement Message (max 500 characters)</label>
+		<div class="field">
+			<label class="field-label" for="banner-message"
+				>Announcement Message (max 500 characters)</label
+			>
 			<textarea
 				id="banner-message"
+				class="textarea"
 				rows="3"
 				maxlength="500"
 				bind:value={bannerMessage}
@@ -44,7 +47,7 @@
 
 		<div class="editor-controls">
 			<div class="type-picker" role="group" aria-label="Banner severity">
-				<span class="ctrl-label">Banner Style</span>
+				<span class="field-label">Banner Style</span>
 				<div class="type-pills">
 					<button
 						type="button"
@@ -84,7 +87,7 @@
 
 		{#if bannerMessage.trim()}
 			<div class="preview-block">
-				<span class="ctrl-label">Live Preview</span>
+				<span class="field-label">Live Preview</span>
 				<div class="preview-banner preview-{bannerType}">
 					<Icon
 						name={bannerType === 'error'
@@ -111,28 +114,6 @@
 </div>
 
 <style>
-	.tab-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 1.1rem;
-	}
-	.panel-box {
-		padding: 1.15rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.9rem;
-	}
-	.panel-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.9rem;
-		flex-wrap: wrap;
-	}
-	.panel-box h2 {
-		margin: 0;
-		font-size: 1.05rem;
-	}
 	.muted {
 		margin: 0.15rem 0 0;
 		font-size: 0.84rem;
@@ -152,27 +133,6 @@
 	.oauth-note :global(.oauth-icon) {
 		color: var(--color-etherium);
 		margin-top: 0.15rem;
-	}
-	.field-group {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-	}
-	.field-group label,
-	.ctrl-label {
-		font-size: 0.82rem;
-		font-weight: 600;
-		color: var(--color-text-secondary);
-	}
-	.field-group textarea {
-		width: 100%;
-		padding: 0.65rem 0.75rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font: inherit;
-		resize: vertical;
 	}
 	.char-count {
 		font-size: 0.72rem;

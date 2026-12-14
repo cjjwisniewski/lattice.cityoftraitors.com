@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { getLoginUrl, updateUserPreferences } from '$lib/api';
+	import { updateUserPreferences } from '$lib/api';
 	import AccountIdentityTab from '$lib/components/account/AccountIdentityTab.svelte';
 	import AccountPreferencesTab from '$lib/components/account/AccountPreferencesTab.svelte';
 	import McpTokenManager from '$lib/components/account/McpTokenManager.svelte';
 	import Icon from '$lib/components/brand/Icon.svelte';
+	import AuthGateCard from '$lib/components/ui/AuthGateCard.svelte';
 	import { formatStore, pushToast } from '$lib/stores/app';
 	import {
 		authCheckedStore,
@@ -12,6 +13,7 @@
 		userStore
 	} from '$lib/stores/auth';
 	import type { ActiveFormatId } from '$lib/types/lattice';
+	import { copyTextWithToast } from '$lib/utils/clipboard';
 	import { sanitizeAvatarUrl } from '$lib/utils/metrics';
 
 	type AccountTab = 'preferences' | 'mcp' | 'account';
@@ -56,13 +58,9 @@
 	async function copyDiscordId(): Promise<void> {
 		const idToCopy = numericUserId || $userStore?.user_id;
 		if (!idToCopy) return;
-		try {
-			await navigator.clipboard.writeText(idToCopy);
+		if (await copyTextWithToast(idToCopy, 'Discord User ID copied')) {
 			copiedUserId = true;
-			pushToast('Discord User ID copied', 'success');
 			setTimeout(() => (copiedUserId = false), 2000);
-		} catch {
-			pushToast('Clipboard unavailable', 'error');
 		}
 	}
 </script>
@@ -77,10 +75,11 @@
 			<h1>Account Settings</h1>
 			<p class="page-sub">Manage your Lattice format defaults and MCP client access</p>
 		</header>
-		<div class="surface-card gate-card">
-			<p>Sign in with Discord to manage preferences and issue MCP API tokens.</p>
-			<a href={getLoginUrl('/account')} class="btn-pri">Continue with Discord</a>
-		</div>
+		<AuthGateCard
+			align="left"
+			message="Sign in with Discord to manage preferences and issue MCP API tokens."
+			loginRedirect="/account"
+		/>
 	{:else if $userStore}
 		<div class="surface-card profile-card">
 			<div class="profile-left">
@@ -103,7 +102,7 @@
 			</div>
 		</div>
 
-		<div class="account-tabs" role="tablist" aria-label="Account sections">
+		<div class="tab-bar" role="tablist" aria-label="Account sections">
 			<button
 				type="button"
 				role="tab"
@@ -168,32 +167,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1.25rem;
-	}
-
-	.page-header h1 {
-		margin: 0;
-		font-size: 1.35rem;
-		font-weight: 700;
-		letter-spacing: -0.02em;
-	}
-
-	.page-sub {
-		margin: 0.25rem 0 0;
-		font-size: 0.88rem;
-		color: var(--color-text-secondary);
-	}
-
-	.gate-card {
-		padding: 1.4rem;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.85rem;
-	}
-
-	.gate-card p {
-		margin: 0;
-		color: var(--color-text-secondary);
 	}
 
 	.profile-card {
@@ -271,63 +244,6 @@
 		color: var(--color-text-secondary);
 	}
 
-	.account-tabs {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 0.35rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.tab-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.48rem;
-		padding: 0.68rem 1rem;
-		border: none;
-		border-bottom: 2px solid transparent;
-		background: transparent;
-		color: var(--color-text-secondary);
-		font-size: 0.9rem;
-		font-weight: 500;
-		cursor: pointer;
-		white-space: nowrap;
-		transition:
-			color var(--transition-fast),
-			border-color var(--transition-fast);
-	}
-
-	.tab-btn:hover {
-		color: var(--color-text-primary);
-	}
-
-	.tab-btn.active {
-		color: var(--color-primary);
-		border-bottom-color: var(--color-primary);
-		font-weight: 600;
-	}
-
-	.tab-badge {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-width: 20px;
-		height: 19px;
-		padding: 0 0.45rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		font-size: 0.72rem;
-		font-weight: 600;
-	}
-
-	.tab-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 1.15rem;
-		min-width: 0;
-		max-width: 100%;
-	}
-
 	@media (max-width: 640px) {
 		.account-page {
 			padding: 1rem 0.85rem;
@@ -351,15 +267,6 @@
 
 		.profile-info h1 {
 			font-size: 1.25rem;
-		}
-
-		.account-tabs {
-			gap: 0.15rem 0.25rem;
-		}
-
-		.tab-btn {
-			padding: 0.55rem 0.65rem;
-			font-size: 0.82rem;
 		}
 	}
 </style>

@@ -1,7 +1,7 @@
-import { writable } from 'svelte/store';
+import { derived, writable, type Readable } from 'svelte/store';
 import type { UserProfile } from '$lib/types/lattice';
 import { setOutboxUserScope } from '$lib/offline/outbox';
-import { exitDemoMode, resetSessionAppState } from '$lib/stores/app';
+import { demoModeStore, exitDemoMode, resetSessionAppState } from '$lib/stores/app';
 import { sanitizeInternalPath } from '$lib/utils/metrics';
 
 // TODO(security): Migrate session JWT from localStorage / hash-fragment capture to an HttpOnly, Secure, SameSite=Lax BFF cookie.
@@ -13,6 +13,19 @@ let inMemoryToken: string | null = null;
 export const userStore = writable<UserProfile | null>(null);
 export const authCheckedStore = writable<boolean>(false);
 export const isAuthenticatedStore = writable<boolean>(false);
+
+let _isDemoSession: Readable<boolean> | null = null;
+export const isDemoSessionStore: Readable<boolean> = {
+	subscribe(run, invalidate) {
+		if (!_isDemoSession) {
+			_isDemoSession = derived(
+				[demoModeStore, isAuthenticatedStore],
+				([$demo, $auth]) => $demo && !$auth
+			);
+		}
+		return _isDemoSession.subscribe(run, invalidate);
+	}
+};
 
 function decodeBase64Url(segment: string): string {
 	const normalized = segment.replace(/-/g, '+').replace(/_/g, '/');

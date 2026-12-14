@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Icon from '$lib/components/brand/Icon.svelte';
+	import ConfirmActionButton from '$lib/components/ui/ConfirmActionButton.svelte';
 	import type {
 		FormatId,
 		MajorEventRecord,
@@ -9,9 +10,10 @@
 		TournamentRecord
 	} from '$lib/types/lattice';
 	import { formatLabel } from '$lib/stores/app';
-	import { formatPct } from '$lib/utils/metrics';
+	import { formatPct, formatRecord } from '$lib/utils/metrics';
 	import {
 		eventTypeLabel,
+		resolveDecklistForArchetype,
 		resolveMajorEventName,
 		resolveTournamentDeckDisplay
 	} from '$lib/utils/tournaments';
@@ -29,7 +31,6 @@
 	export let savingDeck: boolean;
 	export let editingDeck: boolean;
 	export let expandedAssign: boolean;
-	export let confirmingDelete: boolean;
 
 	export let onCopyMarkdown: (trn: TournamentRecord) => void;
 	export let onToggleDeckEditor: (trn: TournamentRecord) => void;
@@ -39,7 +40,6 @@
 	) => void | Promise<void>;
 	export let onToggleAssign: (trnId: string) => void;
 	export let onToggleStatus: (trn: TournamentRecord) => void;
-	export let onRequestDelete: (trnId: string | null) => void;
 	export let onConfirmDelete: (trn: TournamentRecord) => void;
 	export let onAttachMatch: (trn: TournamentRecord, matchId: string) => void;
 	export let onDetachMatch: (trn: TournamentRecord, matchId: string) => void;
@@ -66,20 +66,7 @@
 		: decklists;
 
 	function handleEditArchetypeChange() {
-		if (!editDeckArchetypeSlug) {
-			editDecklistId = '';
-			return;
-		}
-		const stillValid = decklists.some(
-			(d) => d.decklist_id === editDecklistId && d.archetype_slug === editDeckArchetypeSlug
-		);
-		if (!stillValid) {
-			const matchDl =
-				decklists.find((d) => d.archetype_slug === editDeckArchetypeSlug && d.is_active) ??
-				decklists.find((d) => d.archetype_slug === editDeckArchetypeSlug) ??
-				null;
-			editDecklistId = matchDl?.decklist_id ?? '';
-		}
+		editDecklistId = resolveDecklistForArchetype(editDeckArchetypeSlug, editDecklistId, decklists);
 	}
 
 	function handleEditDecklistChange() {
@@ -95,17 +82,17 @@
 	<div class="trn-head">
 		<div>
 			<div class="trn-badges">
-				<span class="status-pill mono" class:live={tournament.status === 'active'}>
+				<span class="badge {tournament.status === 'active' ? 'badge-success' : 'badge-neutral'}">
 					{tournament.status === 'active' ? 'LIVE' : 'COMPLETED'}
 				</span>
 				{#if deckInfo}
-					<span class="deck-pill mono" class:versioned={deckInfo.isVersioned}>
+					<span class="badge {deckInfo.isVersioned ? 'badge-etherium' : 'badge-neutral'}">
 						<Icon name="layer-group" />
 						{deckInfo.label}{deckInfo.inferred ? ' (from rounds)' : ''}
 					</span>
 				{/if}
 				{#if tournament.major_event_id}
-					<span class="crew-pill mono">
+					<span class="badge badge-primary">
 						<Icon name="users" />
 						Crew: {resolveMajorEventName(tournament.major_event_id, majorEvents)}
 					</span>
@@ -123,9 +110,7 @@
 
 		<div class="trn-record mono">
 			<span class="rec-score">
-				{tournament.stats.wins}-{tournament.stats.losses}{tournament.stats.draws
-					? `-${tournament.stats.draws}`
-					: ''}
+				{formatRecord(tournament.stats.wins, tournament.stats.losses, tournament.stats.draws)}
 			</span>
 			<span class="rec-pct">{formatPct(tournament.stats.win_rate)}</span>
 		</div>
@@ -173,33 +158,22 @@
 		<button type="button" class="btn-sec sm" on:click={() => onToggleStatus(tournament)}>
 			{tournament.status === 'active' ? 'Complete' : 'Reopen'}
 		</button>
-		{#if confirmingDelete}
-			<button type="button" class="btn-danger sm" on:click={() => onConfirmDelete(tournament)}>
-				Confirm Delete
-			</button>
-			<button type="button" class="btn-sec sm" on:click={() => onRequestDelete(null)}>
-				Cancel
-			</button>
-		{:else}
-			<button
-				type="button"
-				class="btn-danger sm"
-				on:click={() => onRequestDelete(tournament.tournament_id)}
-				title="Delete event (logged matches are preserved)"
-				aria-label="Delete event"
-			>
-				<Icon name="trash" />
-			</button>
-		{/if}
+		<ConfirmActionButton
+			size="sm"
+			title="Delete event (logged matches are preserved)"
+			ariaLabel="Delete event"
+			resetKey={tournament.tournament_id}
+			onConfirm={() => onConfirmDelete(tournament)}
+		/>
 	</div>
 
 	{#if editingDeck}
 		<div class="deck-edit-panel">
 			<div class="row-2">
 				<label class="field">
-					<span class="lbl">Deck / Archetype</span>
+					<span class="field-label">Deck / Archetype</span>
 					<select
-						class="inp"
+						class="select"
 						bind:value={editDeckArchetypeSlug}
 						on:change={handleEditArchetypeChange}
 					>
@@ -210,8 +184,8 @@
 					</select>
 				</label>
 				<label class="field">
-					<span class="lbl">75-Card Build</span>
-					<select class="inp" bind:value={editDecklistId} on:change={handleEditDecklistChange}>
+					<span class="field-label">75-Card Build</span>
+					<select class="select" bind:value={editDecklistId} on:change={handleEditDecklistChange}>
 						<option value="">Any / Archetype Only</option>
 						{#each editDecklistOptions as dl (dl.decklist_id)}
 							<option value={dl.decklist_id}>
@@ -223,8 +197,8 @@
 			</div>
 			{#if majorEvents.length > 0}
 				<label class="field">
-					<span class="lbl">Major Event (Crew Tag)</span>
-					<select class="inp" bind:value={editMajorEventId}>
+					<span class="field-label">Major Event (Crew Tag)</span>
+					<select class="select" bind:value={editMajorEventId}>
 						<option value="">Personal event only</option>
 						{#each majorEvents as me (me.major_event_id)}
 							<option value={me.major_event_id}>
@@ -267,7 +241,7 @@
 							<li>
 								<span class="mono">
 									{m.round_number ? `Rd ${m.round_number} · ` : ''}
-									{m.games_won}-{m.games_lost}{m.draws ? `-${m.draws}` : ''} vs {opponentLabel(
+									{formatRecord(m.games_won, m.games_lost, m.draws)} vs {opponentLabel(
 										m.opponent_archetype_slug
 									)}
 								</span>
@@ -335,52 +309,9 @@
 		flex-wrap: wrap;
 		margin-bottom: 0.35rem;
 	}
-	.status-pill {
-		font-size: 0.68rem;
-		font-weight: 700;
-		padding: 0.12rem 0.45rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		color: var(--color-text-secondary);
-	}
-	.status-pill.live {
-		background: var(--color-success-bg);
-		border-color: var(--color-success-border);
-		color: var(--color-success);
-	}
-	.deck-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		font-size: 0.68rem;
-		padding: 0.12rem 0.42rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		color: var(--color-text-primary);
-		font-weight: 600;
-	}
 	.trn-inline-meta {
 		font-size: 0.72rem;
 		color: var(--color-text-muted);
-	}
-	.deck-pill.versioned {
-		background: var(--color-etherium-bg);
-		border-color: var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
-	.crew-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		font-size: 0.68rem;
-		font-weight: 600;
-		padding: 0.12rem 0.42rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary-border);
-		color: var(--color-primary);
 	}
 	.trn-head h3 {
 		margin: 0;
@@ -424,31 +355,6 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		align-items: end;
 		gap: 0.6rem;
-	}
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		min-width: 0;
-	}
-	.lbl {
-		font-size: 0.74rem;
-		font-weight: 600;
-		color: var(--color-text-secondary);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-	}
-	.inp {
-		width: 100%;
-		min-width: 0;
-		height: 36px;
-		box-sizing: border-box;
-		padding: 0.45rem 0.65rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.85rem;
 	}
 	.deck-edit-actions {
 		display: flex;
@@ -525,11 +431,8 @@
 			gap: 0.5rem;
 		}
 		.trn-actions a,
-		.trn-actions button {
+		.trn-actions :global(button) {
 			min-height: 34px;
-		}
-		.inp {
-			font-size: 16px;
 		}
 	}
 </style>

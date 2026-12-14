@@ -81,7 +81,7 @@
 
 	.banner-content {
 		width: 100%;
-		max-width: 1540px;
+		max-width: var(--container-max);
 		display: flex;
 		justify-content: center;
 		align-items: center;

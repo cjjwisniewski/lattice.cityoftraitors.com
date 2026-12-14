@@ -1,5 +1,5 @@
 import type { MatrixResponse, MatrixRow, PilotDecklist } from '$lib/types/lattice';
-import { formatPct } from '$lib/utils/metrics';
+import { formatPct, formatRecord } from '$lib/utils/metrics';
 
 export function generateTournamentMarkdownReport(
 	matrix: MatrixResponse,
@@ -41,7 +41,7 @@ export function generateTournamentMarkdownReport(
 			);
 			for (const col of playedCols) {
 				const cell = row.cells[col.archetype_slug];
-				const rec = `${cell.wins}-${cell.losses}${cell.draws ? `-${cell.draws}` : ''}`;
+				const rec = formatRecord(cell.wins, cell.losses, cell.draws);
 				lines.push(
 					`| ${col.canonical_name} | ${col.meta_share_pct.toFixed(1)}% | ${rec} | ${formatPct(cell.display_wr)} | ${formatPct(cell.delta_pilot, true)} |`
 				);

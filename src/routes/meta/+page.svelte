@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { fetchMetagame } from '$lib/api';
+	import { fetchMetagameWithFallback } from '$lib/api';
 	import MacroDistributionBar from '$lib/components/meta/MacroDistributionBar.svelte';
 	import MetaArchetypeTable from '$lib/components/meta/MetaArchetypeTable.svelte';
-	import { getDemoMetagame } from '$lib/data/demoData';
 	import { formatLabel, formatStore } from '$lib/stores/app';
 	import type { MacroArchetype, MetagameSnapshot } from '$lib/types/lattice';
 
@@ -18,12 +17,9 @@
 		const fmt = $formatStore;
 		loading = true;
 		try {
-			const res = await fetchMetagame(fmt, timeframe);
+			const res = await fetchMetagameWithFallback(fmt, timeframe);
 			if (seq !== loadSeq) return;
-			snapshot = res.entries.length > 0 ? res : getDemoMetagame(fmt);
-		} catch {
-			if (seq !== loadSeq) return;
-			snapshot = getDemoMetagame(fmt);
+			snapshot = res;
 		} finally {
 			if (seq === loadSeq) {
 				loading = false;
@@ -117,25 +113,6 @@
 </div>
 
 <style>
-	.page-wide {
-		max-width: 1540px;
-		margin: 0 auto;
-		padding: 1.25rem 1rem 2rem;
-	}
-	.page-header {
-		margin-bottom: 0.85rem;
-	}
-	h1 {
-		margin: 0;
-		font-size: 1.35rem;
-		font-weight: 700;
-		letter-spacing: -0.02em;
-	}
-	.page-sub {
-		margin: 0.2rem 0 0;
-		font-size: 0.84rem;
-		color: var(--color-text-secondary);
-	}
 	.meta-toolbar {
 		display: flex;
 		align-items: center;
@@ -143,44 +120,17 @@
 		flex-wrap: wrap;
 		margin-bottom: 0.85rem;
 	}
-	.segmented {
-		height: 34px;
-		display: inline-flex;
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		padding: 2px;
-	}
-	.seg-btn {
-		border: none;
-		background: transparent;
-		color: var(--color-text-secondary);
-		font-size: 0.8rem;
-		font-weight: 500;
-		padding: 0 0.65rem;
-		border-radius: var(--radius-xs);
-		cursor: pointer;
-	}
-	.seg-btn.active {
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		font-weight: 600;
-	}
 	.ts-note {
 		margin-left: auto;
 		font-size: 0.74rem;
 		color: var(--color-text-muted);
 	}
-	.empty-card {
-		padding: 1.5rem;
-		text-align: center;
-	}
 	@media (max-width: 640px) {
-		.segmented {
+		.meta-toolbar :global(.segmented) {
 			width: 100%;
 			height: 38px;
 		}
-		.seg-btn {
+		.meta-toolbar :global(.seg-btn) {
 			flex: 1;
 			padding: 0 0.4rem;
 		}

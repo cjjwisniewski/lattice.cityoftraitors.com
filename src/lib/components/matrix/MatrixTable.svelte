@@ -1,6 +1,14 @@
 <script lang="ts">
-	import type { MatrixCell, MatrixResponse, ViewMode } from '$lib/types/lattice';
-	import { formatPct, getDeltaClass, getWinRateHeatClass } from '$lib/utils/metrics';
+	import MatrixLegend from '$lib/components/matrix/MatrixLegend.svelte';
+	import type { MatrixResponse, ViewMode } from '$lib/types/lattice';
+	import {
+		formatMatrixCellRecord,
+		formatMatrixCellValue,
+		formatPct,
+		formatRecord,
+		getMatrixCellClass,
+		getMatrixCellCount
+	} from '$lib/utils/metrics';
 
 	export let matrix: MatrixResponse;
 	export let viewMode: ViewMode = 'personal';
@@ -9,41 +17,6 @@
 	export let onSelectCell: (pilotSlug: string, oppSlug: string, total: number) => void;
 
 	$: maxShare = Math.max(1, ...matrix.columns.map((c) => c.meta_share_pct || 0));
-
-	function cellValue(cell: MatrixCell | undefined): string {
-		if (!cell) return '—';
-		if (viewMode === 'community') {
-			return cell.community_total > 0 ? formatPct(cell.community_wr) : '—';
-		}
-		if (viewMode === 'delta') {
-			if (cell.delta_pilot === null) return '—';
-			const arrow = cell.delta_pilot > 0 ? '▲' : cell.delta_pilot < 0 ? '▼' : '';
-			return `${formatPct(cell.delta_pilot, true)}${arrow ? ` ${arrow}` : ''}`;
-		}
-		return cell.total > 0 ? formatPct(cell.display_wr) : '—';
-	}
-
-	function cellRecord(cell: MatrixCell | undefined): string {
-		if (!cell) return '';
-		if (viewMode === 'community') {
-			return cell.community_total > 0 ? `${cell.community_wins}-${cell.community_losses}` : '';
-		}
-		if (cell.total <= 0) return '';
-		return `${cell.wins}-${cell.losses}${cell.draws ? `-${cell.draws}` : ''}`;
-	}
-
-	function cellCount(cell: MatrixCell | undefined): number {
-		if (!cell) return 0;
-		return viewMode === 'community' ? cell.community_total : cell.total;
-	}
-
-	function cellClass(cell: MatrixCell | undefined): string {
-		const n = cellCount(cell);
-		if (!cell || n === 0) return 'heat-unplayed';
-		if (viewMode === 'delta') return getDeltaClass(cell.delta_pilot);
-		const wr = viewMode === 'community' ? cell.community_wr : cell.display_wr;
-		return getWinRateHeatClass(wr);
-	}
 </script>
 
 <div class="matrix-shell surface-card">
@@ -84,33 +57,38 @@
 								<div class="pilot-top">
 									<span class="pilot-name">{row.canonical_name}</span>
 									{#if row.active_version_label}
-										<span class="version-stamp mono">{row.active_version_label}</span>
+										<span class="badge badge-etherium">{row.active_version_label}</span>
 									{/if}
 								</div>
 								<div class="pilot-stats mono">
 									P<sub>field</sub>
-									{formatPct(row.summary.p_field)} · {row.summary.record.wins}-{row.summary.record
-										.losses}
+									{formatPct(row.summary.p_field)} · {formatRecord(
+										row.summary.record.wins,
+										row.summary.record.losses
+									)}
 								</div>
 							</button>
 						</th>
 
 						{#each matrix.columns as col (col.archetype_slug)}
 							{@const cell = row.cells[col.archetype_slug]}
-							{@const n = cellCount(cell)}
+							{@const n = getMatrixCellCount(cell, viewMode)}
 							<td class="cell-td">
 								<button
 									type="button"
-									class="heat-cell {cellClass(cell)}"
+									class="heat-cell {getMatrixCellClass(cell, viewMode)}"
 									class:low-sample={n > 0 && n < 5}
 									class:high-sample={n >= 15}
 									class:empty={n === 0}
 									on:click={() => onSelectCell(row.pilot_archetype_slug, col.archetype_slug, n)}
-									aria-label="{row.canonical_name} vs {col.canonical_name}: {cellValue(cell)}"
+									aria-label="{row.canonical_name} vs {col.canonical_name}: {formatMatrixCellValue(
+										cell,
+										viewMode
+									)}"
 								>
-									<span class="cell-primary mono">{cellValue(cell)}</span>
+									<span class="cell-primary mono">{formatMatrixCellValue(cell, viewMode)}</span>
 									{#if n > 0}
-										<span class="cell-rec mono">{cellRecord(cell)}</span>
+										<span class="cell-rec mono">{formatMatrixCellRecord(cell, viewMode)}</span>
 									{:else}
 										<span class="cell-add mono" aria-hidden="true">+</span>
 									{/if}
@@ -123,33 +101,7 @@
 		</table>
 	</div>
 
-	<div class="legend-strip">
-		{#if viewMode === 'delta'}
-			<div class="legend-items">
-				<span class="lg-label">Delta Δ Scale:</span>
-				<span class="lg-chip delta-pos mono">+5%+ Edge</span>
-				<span class="lg-chip heat-even mono">±4.9% Even</span>
-				<span class="lg-chip delta-neg mono">-5% Trail</span>
-				<span class="lg-chip delta-leak mono">-10%+ Leak</span>
-			</div>
-		{:else}
-			<div class="legend-items">
-				<span class="lg-label">Win Rate:</span>
-				<span class="lg-chip heat-neg-strong mono">&lt;40%</span>
-				<span class="lg-chip heat-neg-mild mono">40–45%</span>
-				<span class="lg-chip heat-even mono">45–55%</span>
-				<span class="lg-chip heat-pos-mild mono">55–60%</span>
-				<span class="lg-chip heat-pos-strong mono">≥60%</span>
-			</div>
-		{/if}
-		<div class="legend-samples mono">
-			<span>Dashed: n &lt; 5</span>
-			<span>·</span>
-			<span>Solid: 5–14</span>
-			<span>·</span>
-			<span>Bottom Bar: n ≥ 15</span>
-		</div>
-	</div>
+	<MatrixLegend {viewMode} variant="strip" />
 </div>
 
 <style>
@@ -257,14 +209,6 @@
 		font-weight: 600;
 		color: var(--color-text-primary);
 	}
-	.version-stamp {
-		font-size: 0.66rem;
-		padding: 0.08rem 0.35rem;
-		border-radius: var(--radius-xs);
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
-		color: var(--color-etherium);
-	}
 	.pilot-stats {
 		font-size: 0.72rem;
 		color: var(--color-text-muted);
@@ -323,35 +267,6 @@
 	}
 	.heat-cell.empty:hover .cell-add {
 		opacity: 1;
-	}
-	.legend-strip {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-		padding: 0.55rem 0.85rem;
-		background: var(--color-bg-secondary);
-		border-top: 1px solid var(--color-border);
-		font-size: 0.72rem;
-	}
-	.legend-items,
-	.legend-samples {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		flex-wrap: wrap;
-		color: var(--color-text-muted);
-	}
-	.lg-label {
-		color: var(--color-text-secondary);
-		font-weight: 600;
-		margin-right: 0.2rem;
-	}
-	.lg-chip {
-		padding: 0.1rem 0.4rem;
-		border-radius: var(--radius-xs);
-		font-weight: 600;
 	}
 	@media (max-width: 1024px) {
 		.col-pilot {

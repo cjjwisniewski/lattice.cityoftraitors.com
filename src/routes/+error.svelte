@@ -8,8 +8,8 @@
 </svelte:head>
 
 <section class="error-shell" aria-labelledby="error-heading">
-	<div class="error-card">
-		<span class="status-code">{$page.status}</span>
+	<div class="surface-card error-card">
+		<span class="badge badge-etherium status-code">{$page.status}</span>
 		<h1 id="error-heading">
 			{$page.status === 404 ? 'Uncharted Matchup' : 'Matrix Interrupted'}
 		</h1>
@@ -35,24 +35,13 @@
 	}
 
 	.error-card {
-		background: var(--color-bg-elevated);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
 		padding: 2.75rem 2rem;
 		text-align: center;
-		box-shadow: var(--shadow-sm);
 	}
 
 	.status-code {
-		display: inline-block;
-		font-family: var(--font-mono);
 		font-size: 0.85rem;
-		font-weight: 600;
 		letter-spacing: 0.06em;
-		color: var(--color-etherium);
-		background: var(--color-etherium-bg);
-		border: 1px solid var(--color-etherium-border);
-		border-radius: var(--radius-xs);
 		padding: 0.2rem 0.6rem;
 		margin-bottom: 1rem;
 	}

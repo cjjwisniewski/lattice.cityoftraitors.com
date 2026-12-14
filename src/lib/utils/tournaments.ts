@@ -19,12 +19,35 @@ export interface CreateTournamentPayload {
 	notes: string;
 }
 
+export const EVENT_TYPE_OPTIONS: Array<{ value: MatchRecord['event_type']; label: string }> = [
+	{ value: 'paper_local', label: 'Paper Local' },
+	{ value: 'paper_major', label: 'Paper Major' },
+	{ value: 'league', label: 'MTGO League' },
+	{ value: 'challenge', label: 'MTGO Challenge' },
+	{ value: 'testing', label: 'Testing' }
+];
+
 export function eventTypeLabel(t: MatchRecord['event_type']): string {
-	if (t === 'paper_major') return 'Paper Major';
-	if (t === 'paper_local') return 'Paper Local';
-	if (t === 'league') return 'MTGO League';
-	if (t === 'challenge') return 'MTGO Challenge';
-	return 'Testing';
+	return EVENT_TYPE_OPTIONS.find((opt) => opt.value === t)?.label ?? 'Testing';
+}
+
+export function resolveDecklistForArchetype(
+	archetypeSlug: string,
+	currentDecklistId: string,
+	decklists: PilotDecklist[]
+): string {
+	if (!archetypeSlug) return '';
+	if (
+		currentDecklistId &&
+		decklists.some((d) => d.decklist_id === currentDecklistId && d.archetype_slug === archetypeSlug)
+	) {
+		return currentDecklistId;
+	}
+	const match =
+		decklists.find((d) => d.archetype_slug === archetypeSlug && d.is_active) ??
+		decklists.find((d) => d.archetype_slug === archetypeSlug) ??
+		null;
+	return match?.decklist_id ?? '';
 }
 
 export function resolveMajorEventName(

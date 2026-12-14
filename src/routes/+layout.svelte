@@ -27,7 +27,6 @@
 	import { setOutboxUserScope } from '$lib/offline/outbox';
 	import type { BannerData } from '$lib/types/lattice';
 	import {
-		demoModeStore,
 		formatStore,
 		initDemoMode,
 		initTheme,
@@ -41,7 +40,7 @@
 		captureHashToken,
 		clearAuthSession,
 		getSessionToken,
-		isAuthenticatedStore,
+		isDemoSessionStore,
 		readCachedUser,
 		restoreAuthSession,
 		setCachedUser,
@@ -169,12 +168,12 @@
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
 <div class="app-shell" class:has-chrome={showChrome}>
-	{#if showChrome && bannerData && !($demoModeStore && !$isAuthenticatedStore)}
+	{#if showChrome && bannerData && !$isDemoSessionStore}
 		<Banner {bannerData} />
 	{/if}
 	{#if showChrome}
 		<Navbar />
-		{#if $demoModeStore && !$isAuthenticatedStore}
+		{#if $isDemoSessionStore}
 			<DemoBanner />
 		{/if}
 	{/if}

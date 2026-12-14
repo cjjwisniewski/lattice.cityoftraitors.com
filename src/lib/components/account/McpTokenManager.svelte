@@ -3,8 +3,10 @@
 	import { API_BASE_URL, createApiToken, fetchApiTokens, revokeApiToken } from '$lib/api';
 	import McpSetupGuide from '$lib/components/account/McpSetupGuide.svelte';
 	import Icon from '$lib/components/brand/Icon.svelte';
+	import ConfirmActionButton from '$lib/components/ui/ConfirmActionButton.svelte';
 	import { pushToast } from '$lib/stores/app';
 	import type { ApiTokenItem } from '$lib/types/lattice';
+	import { copyTextWithToast } from '$lib/utils/clipboard';
 
 	export let tokenCount = 0;
 
@@ -16,7 +18,6 @@
 	let creating = false;
 	let newlyMintedToken: string | null = null;
 	let newlyMintedTokenId: string | null = null;
-	let confirmRevokeId: string | null = null;
 	let copiedUrl = false;
 	let copiedConfig = false;
 
@@ -58,7 +59,6 @@
 				newlyMintedToken = null;
 				newlyMintedTokenId = null;
 			}
-			confirmRevokeId = null;
 			pushToast('MCP token revoked', 'info');
 			await loadTokens();
 		} catch (e) {
@@ -66,26 +66,15 @@
 		}
 	}
 
-	async function copyText(text: string, labelText: string): Promise<boolean> {
-		try {
-			await navigator.clipboard.writeText(text);
-			pushToast(`${labelText} copied to clipboard`, 'success');
-			return true;
-		} catch {
-			pushToast('Clipboard unavailable', 'error');
-			return false;
-		}
-	}
-
 	async function handleCopyEndpoint(): Promise<void> {
-		if (await copyText(mcpEndpointUrl, 'MCP endpoint URL')) {
+		if (await copyTextWithToast(mcpEndpointUrl, 'MCP endpoint URL copied to clipboard')) {
 			copiedUrl = true;
 			setTimeout(() => (copiedUrl = false), 2000);
 		}
 	}
 
 	async function handleCopyConfig(snippet: string): Promise<void> {
-		if (await copyText(snippet, 'MCP config JSON')) {
+		if (await copyTextWithToast(snippet, 'MCP config JSON copied to clipboard')) {
 			copiedConfig = true;
 			setTimeout(() => (copiedConfig = false), 2000);
 		}
@@ -94,7 +83,7 @@
 	onMount(loadTokens);
 </script>
 
-<section class="surface-card mcp-panel">
+<section class="surface-card panel-card">
 	<div class="section-title-row">
 		<div class="head">
 			<h2><Icon name="key" className="title-icon" /> MCP API Integration</h2>
@@ -108,7 +97,7 @@
 	<div class="endpoint-box">
 		<div class="endpoint-meta">
 			<span class="endpoint-lbl mono">MCP Server Endpoint</span>
-			<span class="endpoint-tag mono">Streamable HTTP · Bearer Auth</span>
+			<span class="badge badge-primary">Streamable HTTP · Bearer Auth</span>
 		</div>
 		<div class="endpoint-row">
 			<code class="endpoint-url mono">{mcpEndpointUrl}</code>
@@ -122,6 +111,7 @@
 	<div class="create-row">
 		<input
 			type="text"
+			class="input"
 			bind:value={label}
 			placeholder="Token label (e.g. Gemini CLI)"
 			aria-label="MCP token label"
@@ -138,7 +128,8 @@
 				<button
 					type="button"
 					class="btn-sec sm"
-					on:click={() => copyText(newlyMintedToken || '', 'MCP token')}
+					on:click={() =>
+						copyTextWithToast(newlyMintedToken || '', 'MCP token copied to clipboard')}
 				>
 					<Icon name="copy" />
 					Copy Token
@@ -153,8 +144,8 @@
 	{:else if tokens.length === 0}
 		<p class="muted">No active MCP tokens issued yet.</p>
 	{:else}
-		<div class="table-scroll">
-			<table class="tok-table">
+		<div class="table-wrap">
+			<table class="data-table">
 				<thead>
 					<tr>
 						<th>Label</th>
@@ -170,32 +161,14 @@
 							<td class="mono">{tok.token_prefix}…</td>
 							<td class="mono">{new Date(tok.created_utc).toLocaleDateString()}</td>
 							<td class="act-col">
-								{#if confirmRevokeId === tok.token_id}
-									<span class="rev-confirm">
-										<button
-											type="button"
-											class="btn-danger sm"
-											on:click={() => handleRevoke(tok.token_id)}
-										>
-											Confirm?
-										</button>
-										<button
-											type="button"
-											class="btn-sec sm"
-											on:click={() => (confirmRevokeId = null)}
-										>
-											Cancel
-										</button>
-									</span>
-								{:else}
-									<button
-										type="button"
-										class="btn-danger sm"
-										on:click={() => (confirmRevokeId = tok.token_id)}
-									>
-										Revoke
-									</button>
-								{/if}
+								<ConfirmActionButton
+									size="sm"
+									label="Revoke"
+									icon={null}
+									confirmLabel="Confirm?"
+									resetKey={tok.token_id}
+									onConfirm={() => handleRevoke(tok.token_id)}
+								/>
 							</td>
 						</tr>
 					{/each}
@@ -213,42 +186,13 @@
 </section>
 
 <style>
-	.mcp-panel {
-		padding: 1.35rem;
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		min-width: 0;
-		max-width: 100%;
-	}
-
-	.section-title-row {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
 	.head {
 		min-width: 0;
-	}
-
-	.head h2 {
-		margin: 0;
-		font-size: 1.08rem;
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
 	}
 
 	.head h2 :global(.title-icon) {
 		color: var(--color-primary);
 		font-size: 0.95rem;
-	}
-
-	.table-scroll {
-		overflow-x: auto;
 	}
 
 	.sub {
@@ -282,15 +226,6 @@
 		color: var(--color-text-muted);
 	}
 
-	.endpoint-tag {
-		font-size: 0.72rem;
-		color: var(--color-primary);
-		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary-border);
-		padding: 0.1rem 0.42rem;
-		border-radius: var(--radius-xs);
-	}
-
 	.endpoint-row {
 		display: flex;
 		align-items: center;
@@ -314,15 +249,8 @@
 		gap: 0.55rem;
 	}
 
-	.create-row input {
+	.create-row .input {
 		flex: 1;
-		height: 36px;
-		padding: 0 0.7rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-primary);
-		font-size: 0.88rem;
 	}
 
 	.minted-box {
@@ -353,40 +281,11 @@
 		color: var(--color-text-muted);
 	}
 
-	.tok-table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.84rem;
-	}
-
-	.tok-table th {
-		text-align: left;
-		font-size: 0.72rem;
-		text-transform: uppercase;
-		color: var(--color-text-muted);
-		padding: 0.45rem 0.35rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.tok-table td {
-		padding: 0.5rem 0.35rem;
-		border-bottom: 1px solid var(--color-border-light);
-	}
-
 	.act-col {
 		text-align: right;
 	}
 
-	.rev-confirm {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-	}
-
 	@media (max-width: 640px) {
-		.mcp-panel {
-			padding: 1rem;
-		}
 		.endpoint-row {
 			flex-direction: column;
 			align-items: stretch;
@@ -398,14 +297,10 @@
 		.create-row {
 			flex-direction: column;
 		}
-		.create-row input {
-			width: 100%;
-			font-size: 16px;
-		}
 		.create-row :global(.btn-pri) {
 			width: 100%;
 		}
-		.act-col button {
+		.act-col :global(button) {
 			min-height: 36px;
 		}
 	}

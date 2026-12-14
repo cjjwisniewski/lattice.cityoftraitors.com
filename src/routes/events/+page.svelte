@@ -6,15 +6,15 @@
 		fetchDecklists,
 		fetchMatches,
 		fetchMatrix,
-		fetchMetagame,
+		fetchMetagameWithFallback,
 		fetchTournaments,
-		getLoginUrl,
 		updateTournament
 	} from '$lib/api';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import ActiveTournamentCard from '$lib/components/events/ActiveTournamentCard.svelte';
 	import CreateTournamentForm from '$lib/components/events/CreateTournamentForm.svelte';
 	import TournamentCard from '$lib/components/events/TournamentCard.svelte';
+	import AuthGateCard from '$lib/components/ui/AuthGateCard.svelte';
 	import {
 		DEMO_DECKLISTS,
 		DEMO_MAJOR_EVENTS,
@@ -23,8 +23,8 @@
 		buildDemoMatrixForTournament,
 		getDemoMetagame
 	} from '$lib/data/demoData';
-	import { demoModeStore, formatLabel, formatStore, pushToast } from '$lib/stores/app';
-	import { authCheckedStore, isAuthenticatedStore } from '$lib/stores/auth';
+	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
+	import { authCheckedStore, isAuthenticatedStore, isDemoSessionStore } from '$lib/stores/auth';
 	import type {
 		MajorEventRecord,
 		MatchRecord,
@@ -32,6 +32,7 @@
 		PilotDecklist,
 		TournamentRecord
 	} from '$lib/types/lattice';
+	import { copyTextWithToast } from '$lib/utils/clipboard';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
 	import { recomputeDemoStats, type CreateTournamentPayload } from '$lib/utils/tournaments';
 
@@ -54,10 +55,9 @@
 	let savingDeck = false;
 	let copiedId: string | null = null;
 	let loadSeq = 0;
-	let confirmDeleteId: string | null = null;
 	let mobileCreateOpen = false;
 
-	$: inDemo = $demoModeStore && !$isAuthenticatedStore;
+	$: inDemo = $isDemoSessionStore;
 	$: activeTournament = tournaments.find((t) => t.status === 'active') ?? null;
 	$: unassignedMatches = matches.filter((m) => !m.tournament_id);
 
@@ -110,16 +110,14 @@
 				fetchTournaments({ format: $formatStore }),
 				fetchMatches({ format: $formatStore, limit: 250 }),
 				fetchDecklists($formatStore).catch(() => ({ decklists: [] })),
-				fetchMetagame($formatStore).catch(() => null)
+				fetchMetagameWithFallback($formatStore)
 			]);
 			if (seq !== loadSeq) return;
 			tournaments = trnRes.tournaments || [];
 			majorEvents = trnRes.major_events || [];
 			matches = mRes.matches || [];
 			decklists = dlRes.decklists || [];
-			metaEntries = metaRes?.entries?.length
-				? metaRes.entries
-				: getDemoMetagame($formatStore).entries;
+			metaEntries = metaRes.entries;
 			applyDefaultDeckSelection();
 		} catch (err) {
 			if (seq !== loadSeq) return;
@@ -329,13 +327,11 @@
 				m.tournament_id === trn.tournament_id ? { ...m, tournament_id: null } : m
 			);
 			tournaments = tournaments.filter((t) => t.tournament_id !== trn.tournament_id);
-			confirmDeleteId = null;
 			pushToast(`Deleted ${trn.name} (matches preserved)`, 'info');
 			return;
 		}
 		try {
 			await deleteTournament(trn.tournament_id);
-			confirmDeleteId = null;
 			pushToast(`Deleted ${trn.name} (matches preserved)`, 'info');
 			await loadAll();
 		} catch (err) {
@@ -360,12 +356,12 @@
 				null;
 			const label = `${trn.name}${trn.event_date ? ` (${trn.event_date})` : ''}`;
 			const md = generateTournamentMarkdownReport(mat, focus, activeDl, label);
-			await navigator.clipboard.writeText(md);
-			copiedId = trn.tournament_id;
-			pushToast(`Copied Markdown report for ${trn.name}`, 'success');
-			window.setTimeout(() => {
-				if (copiedId === trn.tournament_id) copiedId = null;
-			}, 2200);
+			if (await copyTextWithToast(md, `Copied Markdown report for ${trn.name}`)) {
+				copiedId = trn.tournament_id;
+				window.setTimeout(() => {
+					if (copiedId === trn.tournament_id) copiedId = null;
+				}, 2200);
+			}
 		} catch (err) {
 			pushToast(err instanceof Error ? err.message : 'Could not copy report', 'error');
 		}
@@ -388,16 +384,12 @@
 	</header>
 
 	{#if !$authCheckedStore}
-		<div class="surface-card auth-card">
-			<p>Loading events…</p>
-		</div>
+		<AuthGateCard loading={true} loadingText="Loading events…" />
 	{:else if !$isAuthenticatedStore && !inDemo}
-		<div class="surface-card auth-card">
-			<p>Sign in with Discord to create and track tournament sessions.</p>
-			<div class="auth-actions">
-				<a href={getLoginUrl('/events')} class="btn-pri">Continue with Discord</a>
-			</div>
-		</div>
+		<AuthGateCard
+			message="Sign in with Discord to create and track tournament sessions."
+			loginRedirect="/events"
+		/>
 	{:else}
 		{#if activeTournament}
 			<ActiveTournamentCard
@@ -464,14 +456,12 @@
 							{savingDeck}
 							editingDeck={editingDeckId === trn.tournament_id}
 							expandedAssign={expandedAssignId === trn.tournament_id}
-							confirmingDelete={confirmDeleteId === trn.tournament_id}
 							onCopyMarkdown={handleCopyMarkdown}
 							onToggleDeckEditor={(t) =>
 								(editingDeckId = editingDeckId === t.tournament_id ? null : t.tournament_id)}
 							onSaveDeck={handleSaveDeck}
 							onToggleAssign={(id) => (expandedAssignId = expandedAssignId === id ? null : id)}
 							onToggleStatus={handleToggleStatus}
-							onRequestDelete={(id) => (confirmDeleteId = id)}
 							onConfirmDelete={handleDelete}
 							onAttachMatch={handleAttachMatch}
 							onDetachMatch={handleDetachMatch}
@@ -484,39 +474,9 @@
 </div>
 
 <style>
-	.page-wide {
-		max-width: 1540px;
-		margin: 0 auto;
-		padding: 1.25rem 1rem 2rem;
-	}
 	.mobile-create-bar {
 		display: none;
 		margin-bottom: 0.75rem;
-	}
-	.page-header {
-		margin-bottom: 0.9rem;
-	}
-	h1 {
-		margin: 0;
-		font-size: 1.35rem;
-		font-weight: 700;
-		letter-spacing: -0.02em;
-	}
-	.page-sub {
-		margin: 0.2rem 0 0;
-		font-size: 0.84rem;
-		color: var(--color-text-secondary);
-	}
-	.auth-card,
-	.empty-card {
-		padding: 1.5rem;
-		text-align: center;
-		color: var(--color-text-secondary);
-	}
-	.auth-actions {
-		margin-top: 0.85rem;
-		display: flex;
-		justify-content: center;
 	}
 	.events-grid {
 		display: grid;

@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { focusTrap } from '$lib/actions/focusTrap';
 	import Icon from '$lib/components/brand/Icon.svelte';
+	import ConfirmActionButton from '$lib/components/ui/ConfirmActionButton.svelte';
 	import { formatLabel } from '$lib/stores/app';
 	import type { MatchupDiagnosis } from '$lib/types/lattice';
-	import { formatPct } from '$lib/utils/metrics';
+	import { formatPct, formatRecord } from '$lib/utils/metrics';
 
 	export let open = false;
 	export let loading = false;
@@ -13,16 +14,10 @@
 	export let onQuickLog: (pilotSlug: string, oppSlug: string) => void;
 	export let onDeleteMatch: ((matchId: string) => Promise<void>) | null = null;
 
-	let confirmDeleteMatchId: string | null = null;
-
 	function handleKeydown(e: KeyboardEvent) {
 		if (open && e.key === 'Escape') {
 			onClose();
 		}
-	}
-
-	$: if (!open) {
-		confirmDeleteMatchId = null;
 	}
 
 	function pctWidth(wr: number | null): string {
@@ -61,7 +56,7 @@
 				{#if diagnosis}
 					<button
 						type="button"
-						class="log-pairing-btn"
+						class="btn-pri sm"
 						on:click={() =>
 							diagnosis &&
 							onQuickLog(diagnosis.pilot_archetype.slug, diagnosis.opponent_archetype.slug)}
@@ -70,7 +65,7 @@
 						<span>Log</span>
 					</button>
 				{/if}
-				<button type="button" class="close-btn" on:click={onClose} aria-label="Close drawer">
+				<button type="button" class="icon-close-btn" on:click={onClose} aria-label="Close drawer">
 					<Icon name="xmark" />
 				</button>
 			</div>
@@ -210,7 +205,7 @@
 								<li class="history-item">
 									<div class="hist-top">
 										<span class="mono hist-score">
-											{m.games_won}-{m.games_lost}{m.draws ? `-${m.draws}` : ''}
+											{formatRecord(m.games_won, m.games_lost, m.draws)}
 										</span>
 										<span class="mono hist-meta">
 											{m.on_play_g1 === true ? 'Play' : m.on_play_g1 === false ? 'Draw' : 'Seat?'}
@@ -219,37 +214,13 @@
 												: ''}
 										</span>
 										{#if onDeleteMatch}
-											{#if confirmDeleteMatchId === m.match_id}
-												<span class="hist-del-confirm">
-													<button
-														type="button"
-														class="hist-del-yes"
-														on:click={() => {
-															confirmDeleteMatchId = null;
-															onDeleteMatch && onDeleteMatch(m.match_id);
-														}}
-													>
-														Delete?
-													</button>
-													<button
-														type="button"
-														class="hist-del-no"
-														on:click={() => (confirmDeleteMatchId = null)}
-													>
-														Cancel
-													</button>
-												</span>
-											{:else}
-												<button
-													type="button"
-													class="hist-del"
-													on:click={() => (confirmDeleteMatchId = m.match_id)}
-													title="Delete match"
-													aria-label="Delete match"
-												>
-													<Icon name="trash" />
-												</button>
-											{/if}
+											<ConfirmActionButton
+												size="xs"
+												confirmLabel="Delete?"
+												title="Delete match"
+												ariaLabel="Delete match"
+												onConfirm={() => onDeleteMatch && onDeleteMatch(m.match_id)}
+											/>
 										{/if}
 									</div>
 									{#if m.observed_opponent_cards.length > 0}
@@ -313,43 +284,6 @@
 		display: flex;
 		align-items: center;
 		gap: 0.45rem;
-	}
-	.log-pairing-btn {
-		height: 30px;
-		padding: 0 0.65rem;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-primary-border);
-		background: var(--color-primary-alpha);
-		color: var(--color-primary);
-		font-size: 0.78rem;
-		font-weight: 600;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		cursor: pointer;
-		transition:
-			background-color var(--transition-fast),
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-	.log-pairing-btn:hover {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
-		color: var(--color-text-on-primary);
-	}
-	.close-btn {
-		height: 30px;
-		width: 30px;
-		border-radius: var(--radius-sm);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-		color: var(--color-text-secondary);
-		cursor: pointer;
-	}
-	.close-btn:hover {
-		background: var(--color-bg-hover);
-		border-color: var(--color-border-hover);
-		color: var(--color-text-primary);
 	}
 	.drawer-body {
 		padding: 1rem;
@@ -506,43 +440,6 @@
 		color: var(--color-text-muted);
 		flex: 1;
 	}
-	.hist-del {
-		background: transparent;
-		border: none;
-		color: var(--color-text-muted);
-		cursor: pointer;
-		min-width: 28px;
-		min-height: 28px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-	}
-	.hist-del:hover {
-		color: var(--color-error);
-	}
-	.hist-del-confirm {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-	}
-	.hist-del-yes,
-	.hist-del-no {
-		border-radius: var(--radius-xs);
-		padding: 0.16rem 0.45rem;
-		font-size: 0.72rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.hist-del-yes {
-		border: 1px solid var(--color-error-border);
-		background: var(--color-error-bg);
-		color: var(--color-error);
-	}
-	.hist-del-no {
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-elevated);
-		color: var(--color-text-secondary);
-	}
 	.hist-tags {
 		font-size: 0.72rem;
 		color: var(--color-text-secondary);
@@ -582,21 +479,8 @@
 			gap: 0.4rem;
 			font-size: 0.74rem;
 		}
-		.close-btn,
-		.log-pairing-btn {
+		.drawer-actions :global(.btn-pri) {
 			height: 36px;
-		}
-		.close-btn {
-			width: 36px;
-		}
-		.hist-del {
-			min-width: 36px;
-			min-height: 36px;
-		}
-		.hist-del-yes,
-		.hist-del-no {
-			min-height: 32px;
-			padding: 0.2rem 0.55rem;
 		}
 	}
 </style>

@@ -1,3 +1,4 @@
+import { getDemoMetagame } from '$lib/data/demoData';
 import { clearAuthSession, getSessionToken } from '$lib/stores/auth';
 import { sanitizeInternalPath } from '$lib/utils/metrics';
 import type {
@@ -115,6 +116,21 @@ export async function fetchMetagame(
 		{},
 		false
 	);
+}
+
+export async function fetchMetagameWithFallback(
+	format: FormatId,
+	timeframe: 'last_2_weeks' | 'last_2_months' | 'major_events' = 'last_2_months'
+): Promise<MetagameSnapshot> {
+	try {
+		const res = await fetchMetagame(format, timeframe);
+		if (res.entries && res.entries.length > 0) {
+			return res;
+		}
+	} catch {
+		// Fall back to seeded demo metagame snapshot
+	}
+	return getDemoMetagame(format);
 }
 
 export async function fetchCardDictionary(
