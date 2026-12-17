@@ -146,6 +146,19 @@ export interface MatchRecord {
 	played_utc: string;
 }
 
+export interface MatchEditPatch {
+	games_won: number;
+	games_lost: number;
+	draws: number;
+	on_play_g1: boolean | null;
+	event_type: MatchRecord['event_type'];
+	event_name: string;
+	round_number: number | null;
+	observed_opponent_cards: ObservedCardTag[];
+	pilot_notable_cards: ObservedCardTag[];
+	notes: string;
+}
+
 export interface QueuedMatch {
 	client_id: string;
 	format_id: FormatId;
@@ -162,6 +175,7 @@ export interface QueuedMatch {
 	major_event_id?: string | null;
 	round_number?: number | null;
 	observed_opponent_cards: ObservedCardTag[];
+	pilot_notable_cards?: ObservedCardTag[];
 	notes: string;
 	played_utc: string;
 	queued_at: string;
@@ -182,6 +196,31 @@ export interface NemesisDeltaItem {
 	seen_cohort: { wins: number; total: number; win_rate: number };
 	unseen_cohort: { wins: number; total: number; win_rate: number };
 	delta_nemesis: number;
+}
+
+export interface SideboardPlanEntry {
+	in?: Record<string, number>;
+	out?: Record<string, number>;
+	notes?: string;
+}
+
+export interface ActiveSideboardPlan {
+	decklist_id: string;
+	version_label: string;
+	in: Record<string, number>;
+	out: Record<string, number>;
+	notes?: string;
+}
+
+export interface CardImpactResponse {
+	format: FormatId;
+	pilot_archetype_slug: string | null;
+	opponent_archetype_slug: string | null;
+	card_name_filter: string | null;
+	min_sample: number;
+	matches_evaluated: number;
+	inclusion_deltas: InclusionDeltaItem[];
+	nemesis_deltas: NemesisDeltaItem[];
 }
 
 export interface MatchupDiagnosis {
@@ -213,6 +252,7 @@ export interface MatchupDiagnosis {
 	};
 	inclusion_deltas: InclusionDeltaItem[];
 	nemesis_deltas: NemesisDeltaItem[];
+	sideboard_plan?: ActiveSideboardPlan | null;
 	match_history: MatchRecord[];
 }
 
@@ -236,7 +276,7 @@ export interface PilotDecklist {
 	maindeck: Record<string, number>;
 	sideboard: Record<string, number>;
 	package_diff: PackageDiff | null;
-	sideboard_plans: Record<string, { in?: Record<string, number>; out?: Record<string, number> }>;
+	sideboard_plans: Record<string, SideboardPlanEntry>;
 	moxfield_url?: string | null;
 	is_active: boolean;
 	created_utc: string;

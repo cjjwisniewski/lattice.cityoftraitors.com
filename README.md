@@ -86,15 +86,15 @@ sequenceDiagram
 
 | Route | Description |
 | :--- | :--- |
-| `/` | **Matchup Matrix**: Field-weighted win rates (`P_field`), Field Coverage %, Execution Spread, My Data / Community / Pilot Delta (`Δ_pilot`) views, 5-tier diverging heatmap, Bayesian smoothing (`k=4`), event filter (`?tournament=`), Markdown exporter, and click-through diagnostic drawer. |
-| `/events` | **Events & Tournaments**: Start/end live tournaments (auto-attaching rounds logged via the UI or MCP), record historical events, retroactively attach or detach matches, jump to filtered Matrix views, and copy per-event Markdown reports. |
-| `/decks` | **Decklists**: Manage versioned 75-card builds, import plaintext MTGO/MTGTop8 lists or fetch directly from **Moxfield URLs/IDs** via server-side proxy (`/api/decklists/moxfield`), re-sync Moxfield sources, and inspect parent-revision Package Diffs. |
-| `/log` | **Rapid Match Logger**: Tournament-floor 4-tap result logger with active tournament auto-selection, round number tracking, Scryfall-backed offline opponent tech autocomplete, and IndexedDB queueing. |
+| `/` | **Matchup Matrix**: Field-weighted win rates (`P_field`), Field Coverage %, Execution Spread, My Data / Community / Pilot Delta (`Δ_pilot`) views, 5-tier diverging heatmap, Bayesian smoothing (`k=4`), personal tournament & cross-player **Major Event** room meta filtering (`?tournament=`, `?major_event=`), Markdown exporter, and click-through diagnostic drawer with inline match editing and active sideboard plan display. |
+| `/events` | **Events & Tournaments**: Start/end live tournaments (auto-attaching rounds logged via the UI or MCP), link tournaments to admin-defined **Major Events**, record historical events, retroactively attach or detach matches, jump to filtered Matrix views, and copy per-event Markdown reports. |
+| `/decks` | **Decklists**: Manage versioned 75-card builds, import plaintext MTGO/MTGTop8 lists or fetch directly from **Moxfield URLs/IDs** via server-side proxy (`/api/decklists/moxfield`), re-sync Moxfield sources, inspect parent-revision Package Diffs, author per-matchup **Sideboard Plans**, and explore format-wide **Card Impact** (`Δ_inclusion` / `Δ_nemesis`). |
+| `/log` | **Rapid Match Logger**: Tournament-floor 4-tap result logger with active tournament auto-selection, round number tracking, Scryfall-backed offline opponent tech and pilot notable card autocomplete, and IndexedDB queueing. |
 | `/meta` | **Metagame Explorer**: Live MTGTop8 archetype breakdowns, macro shares (Aggro / Control / Combo), and staple card inclusion rates for Premodern and Legacy. |
-| `/account` | **Account Settings**: Set default format, toggle theme (`Light` / `Dark` / `System`), mint/revoke `lat_live_` MCP API tokens, copy Claude Desktop config, and export tournament Markdown reports. |
+| `/account` | **Account Settings**: Set default format, mint/revoke `lat_live_` MCP API tokens, copy client setup presets, export tournament Markdown reports, and permanently delete your account (**Danger Zone**). |
 | `/about` | Platform overview, metric formulas, privacy guarantees, and remote MCP tool reference (`6` tools). |
-| `/admin` | Admin Console for MTGTop8 metagame sync triggers, unmapped archetype alias mapping, pilot directory inspection, and site-wide announcement banners. |
-| `/demo` | Self-contained sandbox seeded with realistic Premodern data, local round logging, active/completed demo tournaments, and matchup diagnostics (no login required). |
+| `/admin` | Admin Console (Overview, System Health, Archetypes, Major Events, Pilot Directory, Announcement Banner) for MTGTop8 metagame sync triggers, unmapped archetype alias mapping, canonical Major Events, and site-wide banners. |
+| `/demo` | Self-contained sandbox seeded with realistic Premodern and Legacy data, local round logging, active/completed demo tournaments, Major Events, sideboard plans, and matchup diagnostics (no login required). |
 
 ---
 
@@ -119,9 +119,9 @@ src/
 ├── lib/
 │   ├── api.ts                      # Typed REST client (JWT auth, Matrix, Tournaments, Moxfield, Admin)
 │   ├── components/
-│   │   ├── account/                # McpTokenManager.svelte, MarkdownReportExporter.svelte
+│   │   ├── account/                # AccountPreferencesTab, AccountIdentityTab, DeleteAccountModal, McpTokenManager, McpSetupGuide, MarkdownReportExporter
 │   │   ├── brand/                  # Logo.svelte (Matrix Diamond SVG), DemoBanner.svelte
-│   │   ├── decks/                  # DeckImportModal.svelte, DeckVersionRail.svelte, PackageDiffPlate.svelte
+│   │   ├── decks/                  # DeckImportModal, DeckVersionRail, PackageDiffPlate, SideboardPlansEditor, CardImpactPanel
 │   │   ├── layout/                 # Navbar.svelte, Footer.svelte, Banner.svelte, ThemeToggle.svelte, OutboxPopover.svelte, DiscordInviteModal.svelte
 │   │   ├── logging/                # QuickLogForm.svelte, QuickLogModal.svelte, OfflineCardAutocomplete.svelte
 │   │   ├── matrix/                 # MatrixTable.svelte, MatrixMobileCards.svelte, MatrixToolbar.svelte, KpiStrip.svelte, MatchupDrawer.svelte

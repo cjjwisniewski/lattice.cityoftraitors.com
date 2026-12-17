@@ -7,7 +7,8 @@
 		fetchDecklists,
 		fetchMatchupDiagnosis,
 		fetchMatrix,
-		fetchTournaments
+		fetchTournaments,
+		updateMatch
 	} from '$lib/api';
 	import LandingHero from '$lib/components/brand/LandingHero.svelte';
 	import MatrixWorkspace from '$lib/components/matrix/MatrixWorkspace.svelte';
@@ -23,6 +24,7 @@
 	import type {
 		MacroArchetype,
 		MajorEventRecord,
+		MatchEditPatch,
 		MatchupDiagnosis,
 		MatrixResponse,
 		PilotDecklist,
@@ -221,6 +223,25 @@
 		}
 	}
 
+	async function handleUpdateMatch(matchId: string, patch: MatchEditPatch) {
+		try {
+			await updateMatch(matchId, patch);
+			pushToast('Match updated', 'success');
+			if (diagnosis) {
+				diagnosis = await fetchMatchupDiagnosis({
+					format: $formatStore,
+					pilot_deck: diagnosis.pilot_archetype.slug,
+					opponent_deck: diagnosis.opponent_archetype.slug,
+					tournament_id: tournamentFilter || null,
+					major_event_id: majorEventFilter || null
+				});
+			}
+			await loadMatrix();
+		} catch (err) {
+			pushToast(err instanceof Error ? err.message : 'Update failed', 'error');
+		}
+	}
+
 	async function handleDeleteMatch(matchId: string) {
 		try {
 			await deleteMatch(matchId);
@@ -270,6 +291,7 @@
 			{diagnosis}
 			{drawerMetaPct}
 			onSelectCell={handleSelectCell}
+			onUpdateMatch={handleUpdateMatch}
 			onDeleteMatch={handleDeleteMatch}
 		/>
 	{/if}

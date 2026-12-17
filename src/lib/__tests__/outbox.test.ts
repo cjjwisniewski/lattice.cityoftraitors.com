@@ -5,7 +5,9 @@ import {
 	enqueueMatch,
 	flushOutbox,
 	getQueuedMatches,
-	projectOptimisticMatrix
+	projectOptimisticMatrix,
+	removeQueuedMatch,
+	setOutboxUserScope
 } from '$lib/offline/outbox';
 import type { QueuedMatch } from '$lib/types/lattice';
 
@@ -116,5 +118,55 @@ describe('offline match outbox', () => {
 		const expectedTotal = DEMO_MATRIX.kpis.total_matches + 1;
 		const expectedWins = DEMO_MATRIX.kpis.record.wins;
 		expect(projected.kpis.raw_win_rate).toBe(Number((expectedWins / expectedTotal).toFixed(4)));
+	});
+
+	it('retains only failed matches on partial batch flush and isolates per-user outbox scopes', async () => {
+		setOutboxUserScope('discord_101');
+		await clearQueuedMatches();
+		const m1: QueuedMatch = {
+			client_id: 'partial-1',
+			format_id: 'premodern',
+			pilot_archetype_slug: 'landstill',
+			opponent_archetype_slug: 'sligh',
+			games_won: 2,
+			games_lost: 1,
+			draws: 0,
+			on_play_g1: true,
+			event_type: 'testing',
+			event_name: '',
+			observed_opponent_cards: [],
+			pilot_notable_cards: [{ name: 'Hydroblast', game_seen: 'postboard' }],
+			notes: '',
+			played_utc: '2026-12-01T18:00:00Z',
+			queued_at: '2026-12-01T18:00:00Z'
+		};
+		const m2: QueuedMatch = { ...m1, client_id: 'partial-2' };
+
+		await enqueueMatch(m1);
+		await enqueueMatch(m1); // duplicate client_id ignored
+		await enqueueMatch(m2);
+		expect(await getQueuedMatches()).toHaveLength(2);
+
+		// Different user sees an empty queue
+		setOutboxUserScope('discord_202');
+		expect(await getQueuedMatches()).toHaveLength(0);
+
+		// Switch back and flush with index 0 failing
+		setOutboxUserScope('discord_101');
+		const res = await flushOutbox(async () => ({
+			created: 1,
+			deduplicated: 0,
+			results: [{ index: 1, deduplicated: false, match: { client_id: 'partial-1' } }],
+			errors: [{ index: 0, error: 'Temporary error' }]
+		}));
+		expect(res.flushed).toBe(1);
+		expect(res.remaining).toBe(1);
+		expect(res.error).toBe('Temporary error');
+
+		const remaining = await getQueuedMatches();
+		expect(remaining).toHaveLength(1);
+		await removeQueuedMatch(remaining[0].client_id);
+		expect(await getQueuedMatches()).toHaveLength(0);
+		setOutboxUserScope(null);
 	});
 });

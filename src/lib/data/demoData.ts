@@ -523,7 +523,13 @@ export const DEMO_DECKLISTS: PilotDecklist[] = [
 			summary: '+2 Humility, -2 Wrath of God, +2 Seal of Cleansing (SB), -2 Disenchant (SB)',
 			computed_utc: '2026-11-21T12:00:00Z'
 		},
-		sideboard_plans: {},
+		sideboard_plans: {
+			sligh: {
+				in: { Warmth: 2, 'Circle of Protection: Red': 2, 'Blue Elemental Blast': 2 },
+				out: { Standstill: 2, Humility: 2, 'Fact or Fiction': 2 },
+				notes: 'Keep cheap interaction; prioritize resolving Warmth before Sulfuric Vortex.'
+			}
+		},
 		is_active: true,
 		created_utc: '2026-11-21T12:00:00Z'
 	},
@@ -1792,6 +1798,21 @@ export function buildDemoDiagnosis(
 	const conversionRatio =
 		cell?.raw_wr && gameWinRate > 0 ? Number((cell.raw_wr / gameWinRate).toFixed(2)) : null;
 
+	const activeDemoList = DEMO_DECKLISTS.find(
+		(d) => d.format_id === 'premodern' && d.archetype_slug === pilotSlug && d.is_active
+	);
+	const rawSbPlan = activeDemoList?.sideboard_plans?.[oppSlug];
+	const demoSideboardPlan =
+		activeDemoList && rawSbPlan
+			? {
+					decklist_id: activeDemoList.decklist_id,
+					version_label: activeDemoList.version_label,
+					in: rawSbPlan.in || {},
+					out: rawSbPlan.out || {},
+					notes: rawSbPlan.notes || ''
+				}
+			: null;
+
 	return {
 		format: 'premodern',
 		pilot_archetype: { slug: pilotSlug, canonical_name: 'Landstill', macro_archetype: 'control' },
@@ -1826,6 +1847,7 @@ export function buildDemoDiagnosis(
 		},
 		inclusion_deltas: scenario?.inclusionDeltas ?? [],
 		nemesis_deltas: scenario?.nemesisDeltas ?? [],
+		sideboard_plan: demoSideboardPlan,
 		match_history: scenario?.history ?? []
 	};
 }

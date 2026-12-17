@@ -4,6 +4,7 @@ import { sanitizeInternalPath } from '$lib/utils/metrics';
 import type {
 	ApiTokenItem,
 	CanonicalArchetype,
+	CardImpactResponse,
 	CompactCard,
 	FormatId,
 	MajorEventRecord,
@@ -12,8 +13,10 @@ import type {
 	MatrixResponse,
 	MetagameSnapshot,
 	MoxfieldImportResponse,
+	ObservedCardTag,
 	PilotDecklist,
 	QueuedMatch,
+	SideboardPlanEntry,
 	TournamentRecord,
 	TournamentStatus,
 	UnmappedArchetype,
@@ -107,6 +110,18 @@ export async function updateUserPreferences(patch: {
 	});
 }
 
+export async function deleteUserAccount(): Promise<{
+	deleted: boolean;
+	user_id: string;
+	counts?: Record<string, number>;
+	message?: string;
+}> {
+	return apiFetch('/api/account', {
+		method: 'DELETE',
+		body: JSON.stringify({})
+	});
+}
+
 export async function fetchMetagame(
 	format: FormatId,
 	timeframe: 'last_2_weeks' | 'last_2_months' | 'major_events' = 'last_2_months'
@@ -188,6 +203,23 @@ export async function fetchMatchupDiagnosis(params: {
 	return apiFetch<MatchupDiagnosis>(`/api/matchup?${qs.toString()}`);
 }
 
+export async function fetchCardImpact(params: {
+	format: FormatId;
+	pilot_deck?: string | null;
+	opponent_deck?: string | null;
+	card_name?: string | null;
+	min_sample?: number;
+}): Promise<CardImpactResponse> {
+	const qs = new URLSearchParams({
+		format: params.format,
+		min_sample: String(params.min_sample ?? 3)
+	});
+	if (params.pilot_deck) qs.set('pilot_deck', params.pilot_deck);
+	if (params.opponent_deck) qs.set('opponent_deck', params.opponent_deck);
+	if (params.card_name) qs.set('card_name', params.card_name);
+	return apiFetch<CardImpactResponse>(`/api/card-impact?${qs.toString()}`);
+}
+
 export async function fetchMatches(params?: {
 	format?: FormatId;
 	tournament_id?: string;
@@ -226,9 +258,14 @@ export async function updateMatch(
 		games_lost: number;
 		draws: number;
 		on_play_g1: boolean | null;
+		opponent_archetype_slug: string;
+		event_type: MatchRecord['event_type'];
+		event_name: string;
 		notes: string;
 		tournament_id: string | null;
 		round_number: number | null;
+		observed_opponent_cards: ObservedCardTag[];
+		pilot_notable_cards: ObservedCardTag[];
 	}>
 ): Promise<{ match: MatchRecord }> {
 	return apiFetch<{ match: MatchRecord }>('/api/matches', {
@@ -361,7 +398,7 @@ export async function updateDecklist(payload: {
 	decklist_id: string;
 	version_label?: string;
 	is_active?: boolean;
-	sideboard_plans?: Record<string, { in?: Record<string, number>; out?: Record<string, number> }>;
+	sideboard_plans?: Record<string, SideboardPlanEntry>;
 }): Promise<{ decklist: PilotDecklist }> {
 	return apiFetch<{ decklist: PilotDecklist }>('/api/decklists', {
 		method: 'PATCH',

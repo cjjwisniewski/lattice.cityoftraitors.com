@@ -13,9 +13,6 @@
 		<div class="section-title-row">
 			<div class="card-head">
 				<h2><Icon name="sliders" className="title-icon" /> Pilot Preferences</h2>
-				<p class="card-sub">
-					Defaults for your personal matchup matrix, decklists, and match logger.
-				</p>
 			</div>
 		</div>
 
@@ -48,11 +45,6 @@
 	.card-head h2 :global(.title-icon) {
 		color: var(--color-primary);
 		font-size: 0.95rem;
-	}
-	.card-sub {
-		margin: 0.2rem 0 0;
-		font-size: 0.84rem;
-		color: var(--color-text-secondary);
 	}
 	.settings-list {
 		display: flex;

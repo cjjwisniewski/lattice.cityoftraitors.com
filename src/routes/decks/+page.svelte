@@ -1,21 +1,32 @@
 <script lang="ts">
-	import { deleteDecklist, fetchDecklists, updateDecklist } from '$lib/api';
+	import {
+		deleteDecklist,
+		fetchDecklists,
+		fetchMetagameWithFallback,
+		updateDecklist
+	} from '$lib/api';
 	import Icon from '$lib/components/brand/Icon.svelte';
+	import CardImpactPanel from '$lib/components/decks/CardImpactPanel.svelte';
 	import DeckImportModal from '$lib/components/decks/DeckImportModal.svelte';
 	import DeckVersionRail from '$lib/components/decks/DeckVersionRail.svelte';
 	import PackageDiffPlate from '$lib/components/decks/PackageDiffPlate.svelte';
+	import SideboardPlansEditor from '$lib/components/decks/SideboardPlansEditor.svelte';
 	import AuthGateCard from '$lib/components/ui/AuthGateCard.svelte';
 	import ConfirmActionButton from '$lib/components/ui/ConfirmActionButton.svelte';
-	import { DEMO_DECKLISTS } from '$lib/data/demoData';
+	import { DEMO_DECKLISTS, getDemoMetagame } from '$lib/data/demoData';
 	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
 	import { authCheckedStore, isAuthenticatedStore, isDemoSessionStore } from '$lib/stores/auth';
-	import type { PilotDecklist } from '$lib/types/lattice';
+	import type { MetagameEntry, PilotDecklist, SideboardPlanEntry } from '$lib/types/lattice';
 	import { copyTextWithToast } from '$lib/utils/clipboard';
 	import { countDeckCards, formatMtgoPlaintext } from '$lib/utils/decklist';
 	import { sanitizeMoxfieldUrl } from '$lib/utils/metrics';
 
+	type DeckWorkspaceTab = 'list' | 'sideboard' | 'impact';
+
 	let decklists: PilotDecklist[] = [];
+	let metagameEntries: MetagameEntry[] = [];
 	let selectedId: string | null = null;
+	let activeTab: DeckWorkspaceTab = 'list';
 	let importOpen = false;
 	let resyncMoxfieldUrl = '';
 	let resyncArchetypeSlug = '';
@@ -41,6 +52,7 @@
 		if (inDemo) {
 			const matching = DEMO_DECKLISTS.filter((d) => d.format_id === $formatStore);
 			decklists = matching;
+			metagameEntries = getDemoMetagame($formatStore).entries;
 			if (decklists.length > 0 && !decklists.some((d) => d.decklist_id === selectedId)) {
 				const active = decklists.find((d) => d.is_active) ?? decklists[0];
 				selectedId = active.decklist_id;
@@ -52,9 +64,13 @@
 		if (!$isAuthenticatedStore) return;
 		loading = true;
 		try {
-			const res = await fetchDecklists($formatStore);
+			const [res, metaResp] = await Promise.all([
+				fetchDecklists($formatStore),
+				fetchMetagameWithFallback($formatStore)
+			]);
 			if (seq !== loadSeq) return;
 			decklists = res.decklists || [];
+			metagameEntries = metaResp.entries || [];
 			if (decklists.length > 0 && !decklists.some((d) => d.decklist_id === selectedId)) {
 				const active = decklists.find((d) => d.is_active) ?? decklists[0];
 				selectedId = active.decklist_id;
@@ -102,6 +118,24 @@
 		const text = formatMtgoPlaintext(dl.maindeck, dl.sideboard);
 		await copyTextWithToast(text, 'Copied MTGO decklist');
 	}
+
+	async function handleSaveSideboardPlans(plans: Record<string, SideboardPlanEntry>) {
+		if (!selected) return;
+		try {
+			const res = await updateDecklist({
+				decklist_id: selected.decklist_id,
+				sideboard_plans: plans
+			});
+			decklists = decklists.map((d) =>
+				d.decklist_id === res.decklist.decklist_id ? res.decklist : d
+			);
+			pushToast('Sideboard plan saved', 'success');
+		} catch (err) {
+			pushToast(err instanceof Error ? err.message : 'Failed to save sideboard plan', 'error');
+		}
+	}
+
+	$: sideboardPlanCount = selected ? Object.keys(selected.sideboard_plans || {}).length : 0;
 </script>
 
 <svelte:head>
@@ -197,39 +231,94 @@
 						</div>
 					</div>
 
-					{#if selected.package_diff}
-						<PackageDiffPlate diff={selected.package_diff} />
-					{/if}
-
-					<div class="cards-grid">
-						<div>
-							<h3 class="col-hdr">
-								Mainboard ({countDeckCards(selected.maindeck)})
-							</h3>
-							<ul class="card-list mono">
-								{#each Object.entries(selected.maindeck).sort( ([a], [b]) => a.localeCompare(b) ) as [card, qty]}
-									<li>
-										<span class="qty">{qty}</span>
-										<span>{card}</span>
-									</li>
-								{/each}
-							</ul>
-						</div>
-
-						<div>
-							<h3 class="col-hdr">
-								Sideboard ({countDeckCards(selected.sideboard)})
-							</h3>
-							<ul class="card-list mono">
-								{#each Object.entries(selected.sideboard).sort( ([a], [b]) => a.localeCompare(b) ) as [card, qty]}
-									<li>
-										<span class="qty">{qty}</span>
-										<span>{card}</span>
-									</li>
-								{/each}
-							</ul>
-						</div>
+					<div class="tab-bar" role="tablist" aria-label="Deck workspace views">
+						<button
+							type="button"
+							role="tab"
+							aria-selected={activeTab === 'list'}
+							class="tab-btn"
+							class:active={activeTab === 'list'}
+							on:click={() => (activeTab = 'list')}
+						>
+							<Icon name="layer-group" />
+							75-Card List
+						</button>
+						<button
+							type="button"
+							role="tab"
+							aria-selected={activeTab === 'sideboard'}
+							class="tab-btn"
+							class:active={activeTab === 'sideboard'}
+							on:click={() => (activeTab = 'sideboard')}
+						>
+							<Icon name="sliders" />
+							Sideboard Plans
+							{#if sideboardPlanCount > 0}
+								<span class="tab-badge mono">{sideboardPlanCount}</span>
+							{/if}
+						</button>
+						<button
+							type="button"
+							role="tab"
+							aria-selected={activeTab === 'impact'}
+							class="tab-btn"
+							class:active={activeTab === 'impact'}
+							on:click={() => (activeTab = 'impact')}
+						>
+							<Icon name="chart-bar" />
+							Card Impact
+						</button>
 					</div>
+
+					{#if activeTab === 'list'}
+						{#if selected.package_diff}
+							<PackageDiffPlate diff={selected.package_diff} />
+						{/if}
+
+						<div class="cards-grid">
+							<div>
+								<h3 class="col-hdr">
+									Mainboard ({countDeckCards(selected.maindeck)})
+								</h3>
+								<ul class="card-list mono">
+									{#each Object.entries(selected.maindeck).sort( ([a], [b]) => a.localeCompare(b) ) as [card, qty]}
+										<li>
+											<span class="qty">{qty}</span>
+											<span>{card}</span>
+										</li>
+									{/each}
+								</ul>
+							</div>
+
+							<div>
+								<h3 class="col-hdr">
+									Sideboard ({countDeckCards(selected.sideboard)})
+								</h3>
+								<ul class="card-list mono">
+									{#each Object.entries(selected.sideboard).sort( ([a], [b]) => a.localeCompare(b) ) as [card, qty]}
+										<li>
+											<span class="qty">{qty}</span>
+											<span>{card}</span>
+										</li>
+									{/each}
+								</ul>
+							</div>
+						</div>
+					{:else if activeTab === 'sideboard'}
+						<SideboardPlansEditor
+							decklist={selected}
+							{metagameEntries}
+							readOnly={inDemo}
+							onSavePlans={handleSaveSideboardPlans}
+						/>
+					{:else if activeTab === 'impact'}
+						<CardImpactPanel
+							format={$formatStore}
+							{metagameEntries}
+							defaultPilotSlug={selected.archetype_slug}
+							isDemo={inDemo}
+						/>
+					{/if}
 				{:else}
 					<div class="empty-ws">
 						<p class="muted">No decklists saved yet.</p>

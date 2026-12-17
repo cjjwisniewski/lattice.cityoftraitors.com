@@ -1,13 +1,16 @@
 <script lang="ts">
-	import { updateUserPreferences } from '$lib/api';
+	import { deleteUserAccount, updateUserPreferences } from '$lib/api';
 	import AccountIdentityTab from '$lib/components/account/AccountIdentityTab.svelte';
 	import AccountPreferencesTab from '$lib/components/account/AccountPreferencesTab.svelte';
+	import DeleteAccountModal from '$lib/components/account/DeleteAccountModal.svelte';
 	import McpTokenManager from '$lib/components/account/McpTokenManager.svelte';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import AuthGateCard from '$lib/components/ui/AuthGateCard.svelte';
+	import { clearQueuedMatches } from '$lib/offline/outbox';
 	import { formatStore, pushToast } from '$lib/stores/app';
 	import {
 		authCheckedStore,
+		clearAuthSession,
 		isAuthenticatedStore,
 		setCachedUser,
 		userStore
@@ -25,6 +28,8 @@
 	let initializedUserKey = '';
 	let mcpTokenCount = 0;
 	let copiedUserId = false;
+	let showDeleteModal = false;
+	let deletingAccount = false;
 
 	$: if ($userStore && $userStore.user_id !== initializedUserKey) {
 		initializedUserKey = $userStore.user_id;
@@ -61,6 +66,24 @@
 		if (await copyTextWithToast(idToCopy, 'Discord User ID copied')) {
 			copiedUserId = true;
 			setTimeout(() => (copiedUserId = false), 2000);
+		}
+	}
+
+	async function handleDeleteAccount(): Promise<void> {
+		deletingAccount = true;
+		try {
+			await deleteUserAccount();
+			await clearQueuedMatches();
+			clearAuthSession();
+			showDeleteModal = false;
+			pushToast('Account permanently deleted', 'info');
+			if (typeof window !== 'undefined') {
+				window.location.href = '/';
+			}
+		} catch (e) {
+			pushToast(e instanceof Error ? e.message : 'Account deletion failed', 'error');
+		} finally {
+			deletingAccount = false;
 		}
 	}
 </script>
@@ -153,11 +176,20 @@
 				{handleUsername}
 				{userIdChunks}
 				{copiedUserId}
+				{deletingAccount}
 				onCopyId={copyDiscordId}
+				onRequestDelete={() => (showDeleteModal = true)}
 			/>
 		{/if}
 	{/if}
 </div>
+
+<DeleteAccountModal
+	open={showDeleteModal}
+	deleting={deletingAccount}
+	onCancel={() => (showDeleteModal = false)}
+	onConfirm={handleDeleteAccount}
+/>
 
 <style>
 	.account-page {

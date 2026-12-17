@@ -4,7 +4,8 @@ import { setOutboxUserScope } from '$lib/offline/outbox';
 import { demoModeStore, exitDemoMode, resetSessionAppState } from '$lib/stores/app';
 import { sanitizeInternalPath } from '$lib/utils/metrics';
 
-// TODO(security): Migrate session JWT from localStorage / hash-fragment capture to an HttpOnly, Secure, SameSite=Lax BFF cookie.
+// TODO(security): Static Azure Storage $web + cross-origin APIM (lattice.azure-api.net) requires client-held Bearer JWTs;
+// migrating to HttpOnly SameSite cookies requires a same-origin BFF/custom-domain proxy in front of APIM.
 export const TOKEN_STORAGE_KEY = 'lattice_auth_token';
 export const CACHED_USER_STORAGE_KEY = 'lattice_cached_user';
 

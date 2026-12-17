@@ -87,10 +87,6 @@
 	<div class="section-title-row">
 		<div class="head">
 			<h2><Icon name="key" className="title-icon" /> MCP API Integration</h2>
-			<p class="sub">
-				Connect Gemini CLI, Antigravity, Claude Desktop, Cursor, or OpenCode to your Lattice match
-				log via Model Context Protocol.
-			</p>
 		</div>
 	</div>
 
@@ -193,12 +189,6 @@
 	.head h2 :global(.title-icon) {
 		color: var(--color-primary);
 		font-size: 0.95rem;
-	}
-
-	.sub {
-		margin: 0.2rem 0 0;
-		font-size: 0.84rem;
-		color: var(--color-text-secondary);
 	}
 
 	.endpoint-box {

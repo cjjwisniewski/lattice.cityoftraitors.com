@@ -50,6 +50,7 @@
 	let selectedScore = scorePresets[0];
 	let onPlayG1: boolean | null = true;
 	let observedCards: ObservedCardTag[] = [];
+	let pilotNotableCards: ObservedCardTag[] = [];
 	let showNotes = false;
 	let eventType: QueuedMatch['event_type'] = 'testing';
 	let eventName = '';
@@ -168,6 +169,13 @@
 
 	$: selectedOppEntry = metaEntries.find((e) => e.archetype_slug === oppSlug);
 	$: suggestedOppCards = (selectedOppEntry?.card_inclusions || []).slice(0, 6).map((c) => c.card);
+	$: activePilotDecklist =
+		decklists.find((d) => d.decklist_id === pilotDecklistId) ??
+		decklists.find((d) => d.archetype_slug === pilotSlug && d.is_active) ??
+		null;
+	$: suggestedPilotCards = activePilotDecklist
+		? Object.keys(activePilotDecklist.sideboard || {}).slice(0, 6)
+		: [];
 
 	function toggleObservedCard(cardName: string) {
 		if (observedCards.some((c) => c.name === cardName)) {
@@ -180,6 +188,20 @@
 	function addObservedCard(cardName: string) {
 		if (!observedCards.some((c) => c.name === cardName)) {
 			observedCards = [...observedCards, { name: cardName, game_seen: 'both' }];
+		}
+	}
+
+	function togglePilotNotableCard(cardName: string) {
+		if (pilotNotableCards.some((c) => c.name === cardName)) {
+			pilotNotableCards = pilotNotableCards.filter((c) => c.name !== cardName);
+		} else {
+			pilotNotableCards = [...pilotNotableCards, { name: cardName, game_seen: 'postboard' }];
+		}
+	}
+
+	function addPilotNotableCard(cardName: string) {
+		if (!pilotNotableCards.some((c) => c.name === cardName)) {
+			pilotNotableCards = [...pilotNotableCards, { name: cardName, game_seen: 'both' }];
 		}
 	}
 
@@ -213,6 +235,7 @@
 			tournament_id: selectedTournamentId || null,
 			round_number: validRound,
 			observed_opponent_cards: observedCards,
+			pilot_notable_cards: pilotNotableCards,
 			notes: notes.trim(),
 			played_utc: new Date().toISOString(),
 			queued_at: new Date().toISOString()
@@ -257,6 +280,7 @@
 			if (onSaved) onSaved(payload, savedOffline, keepOpen);
 			if (keepOpen) {
 				observedCards = [];
+				pilotNotableCards = [];
 				notes = '';
 				if (validRound !== null && validRound < 20) {
 					roundNumberInput = String(validRound + 1);
@@ -442,6 +466,41 @@
 				aria-label="Sideboard plan and gameplay notes"
 				placeholder="Sideboard plan and gameplay notes…"
 			></textarea>
+			<div class="field">
+				<span class="field-label">My Notable / MVP Cards (optional)</span>
+				{#if suggestedPilotCards.length > 0}
+					<div class="chip-wrap">
+						{#each suggestedPilotCards as card}
+							<button
+								type="button"
+								class="tech-chip"
+								class:active={pilotNotableCards.some((c) => c.name === card)}
+								on:click={() => togglePilotNotableCard(card)}
+							>
+								+ {card}
+							</button>
+						{/each}
+					</div>
+				{/if}
+				<OfflineCardAutocomplete
+					{format}
+					placeholder="Tag your standout mainboard or sideboard cards…"
+					onAddCard={addPilotNotableCard}
+				/>
+				{#if pilotNotableCards.length > 0}
+					<div class="chip-wrap selected-tags">
+						{#each pilotNotableCards as tag}
+							<button
+								type="button"
+								class="tech-chip active"
+								on:click={() => togglePilotNotableCard(tag.name)}
+							>
+								{tag.name} ×
+							</button>
+						{/each}
+					</div>
+				{/if}
+			</div>
 		</div>
 	{/if}
 

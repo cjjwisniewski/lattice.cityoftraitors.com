@@ -7,7 +7,9 @@
 	export let handleUsername: string;
 	export let userIdChunks: string[];
 	export let copiedUserId = false;
+	export let deletingAccount = false;
 	export let onCopyId: () => void | Promise<void>;
+	export let onRequestDelete: () => void;
 </script>
 
 <div class="tab-panel">
@@ -15,7 +17,6 @@
 		<div class="section-title-row">
 			<div class="card-head">
 				<h2><Icon name="id-card" className="title-icon" /> Account Information</h2>
-				<p class="card-sub">Identity details synced from Discord OAuth.</p>
 			</div>
 		</div>
 
@@ -59,6 +60,33 @@
 			</div>
 		</dl>
 	</section>
+
+	<section class="surface-card panel-card danger-zone">
+		<div class="section-title-row">
+			<div class="card-head">
+				<h2><Icon name="triangle-exclamation" className="title-icon danger-icon" /> Danger Zone</h2>
+			</div>
+		</div>
+
+		<div class="danger-item">
+			<div class="danger-info">
+				<span class="danger-title">Delete Account</span>
+				<span class="danger-desc">
+					Permanently remove your account and all associated match logs, decklists, tournaments, and
+					MCP API tokens from Lattice.
+				</span>
+			</div>
+			<button
+				type="button"
+				class="btn-danger delete-btn"
+				disabled={deletingAccount}
+				on:click={onRequestDelete}
+			>
+				<Icon name="trash" />
+				<span>{deletingAccount ? 'Deleting…' : 'Delete Account'}</span>
+			</button>
+		</div>
+	</section>
 </div>
 
 <style>
@@ -66,10 +94,42 @@
 		color: var(--color-primary);
 		font-size: 0.95rem;
 	}
-	.card-sub {
-		margin: 0.2rem 0 0;
-		font-size: 0.84rem;
+	.card-head h2 :global(.danger-icon) {
+		color: var(--color-error);
+	}
+	.danger-zone {
+		border-color: var(--color-error-border);
+		background: var(--color-error-bg);
+	}
+	.danger-zone .section-title-row {
+		border-bottom-color: var(--color-error-border);
+	}
+	.danger-zone h2 {
+		color: var(--color-error);
+	}
+	.danger-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.25rem;
+		flex-wrap: wrap;
+	}
+	.danger-info {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		flex: 1;
+		min-width: 220px;
+	}
+	.danger-title {
+		color: var(--color-error);
+		font-size: 0.95rem;
+		font-weight: 600;
+	}
+	.danger-desc {
 		color: var(--color-text-secondary);
+		font-size: 0.84rem;
+		line-height: 1.45;
 	}
 	.info-ledger {
 		margin: 0;
@@ -134,6 +194,10 @@
 		.info-row {
 			grid-template-columns: 1fr;
 			gap: 0.25rem;
+		}
+		.delete-btn {
+			width: 100%;
+			justify-content: center;
 		}
 	}
 </style>

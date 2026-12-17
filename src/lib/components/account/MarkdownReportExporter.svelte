@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fetchDecklists, fetchMatrix, fetchTournaments } from '$lib/api';
 	import Icon from '$lib/components/brand/Icon.svelte';
-	import { formatLabel, formatStore, pushToast } from '$lib/stores/app';
+	import { formatStore, pushToast } from '$lib/stores/app';
 	import type { MatrixResponse, PilotDecklist, TournamentRecord } from '$lib/types/lattice';
 	import { copyTextWithToast } from '$lib/utils/clipboard';
 	import { generateTournamentMarkdownReport } from '$lib/utils/markdownReport';
@@ -72,9 +72,6 @@
 				<Icon name="file-lines" className="title-icon" />
 				Tournament Report Markdown Exporter
 			</h2>
-			<p class="sub">
-				Generate a City of Traitors-ready Markdown table from your {formatLabel($formatStore)} data.
-			</p>
 		</div>
 	</div>
 
@@ -122,11 +119,6 @@
 	h2 :global(.title-icon) {
 		color: var(--color-primary);
 		font-size: 0.95rem;
-	}
-	.sub {
-		margin: 0.2rem 0 0;
-		font-size: 0.84rem;
-		color: var(--color-text-secondary);
 	}
 	.actions {
 		display: flex;

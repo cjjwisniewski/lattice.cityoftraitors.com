@@ -26,6 +26,7 @@
 		| 'lock'
 		| 'magnifying-glass'
 		| 'moon'
+		| 'pen'
 		| 'plug'
 		| 'plus'
 		| 'right-from-bracket'
@@ -167,6 +168,8 @@
 		<path d="M15 3v5" />
 		<path d="M6 8h12v3a6 6 0 0 1-12 0V8Z" />
 		<path d="M12 17v4" />
+	{:else if name === 'pen'}
+		<path d="M17 3.5a2.12 2.12 0 0 1 3 3L7.5 19l-4 1 1-4Z" />
 	{:else if name === 'plus'}
 		<path d="M12 5v14" />
 		<path d="M5 12h14" />

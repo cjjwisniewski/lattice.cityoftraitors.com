@@ -10,6 +10,7 @@
 		ActiveFormatId,
 		MacroArchetype,
 		MajorEventRecord,
+		MatchEditPatch,
 		MatchupDiagnosis,
 		MatrixResponse,
 		PilotDecklist,
@@ -43,6 +44,8 @@
 	export let drawerMetaPct = 0;
 
 	export let onSelectCell: (pilotSlug: string, oppSlug: string, total: number) => void;
+	export let onUpdateMatch: ((matchId: string, patch: MatchEditPatch) => Promise<void>) | null =
+		null;
 	export let onDeleteMatch: ((matchId: string) => Promise<void>) | null = null;
 
 	let exported = false;
@@ -143,6 +146,7 @@
 			isDemo
 		});
 	}}
+	{onUpdateMatch}
 	{onDeleteMatch}
 />
 
