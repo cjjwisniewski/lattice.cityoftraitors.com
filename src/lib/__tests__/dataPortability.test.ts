@@ -76,6 +76,39 @@ describe('dataPortability utilities', () => {
 		expect(parsed.errors).toHaveLength(2);
 	});
 
+	it('neutralizes CSV formula injection prefixes on export and round-trips cleanly', () => {
+		const sample: MatchRecord[] = [
+			{
+				match_id: 'm2',
+				client_id: 'c2',
+				format_id: 'premodern',
+				pilot_archetype_slug: 'landstill',
+				pilot_decklist_id: null,
+				opponent_archetype_slug: 'sligh',
+				games_won: 2,
+				games_lost: 0,
+				draws: 0,
+				on_play_g1: true,
+				won_g1: true,
+				event_type: 'testing',
+				event_name: '=HYPERLINK("https://evil.example","Click")',
+				round_number: 1,
+				observed_opponent_cards: [],
+				pilot_notable_cards: [],
+				notes: '+cmd|"/C calc"!A0',
+				played_utc: '2026-12-03T12:00:00.000Z'
+			}
+		];
+		const csv = exportMatchesToCsv(sample);
+		expect(csv).toContain(`"'=HYPERLINK(""https://evil.example"",""Click"")"`);
+		expect(csv).toContain(`"'+cmd|""/C calc""!A0"`);
+
+		const parsed = parseCsvMatches(csv, 'premodern');
+		expect(parsed.errors).toEqual([]);
+		expect(parsed.matches[0].event_name).toBe('=HYPERLINK("https://evil.example","Click")');
+		expect(parsed.matches[0].notes).toBe('+cmd|"/C calc"!A0');
+	});
+
 	it('builds full ledger JSON backup with schema metadata', () => {
 		const raw = buildFullLedgerJson({
 			user: null,
@@ -108,5 +141,11 @@ describe('user-scoped offline readCache', () => {
 		setReadCacheUserScope('discord_101');
 		await clearUserReadCache();
 		expect(await readUserCache('decklists:premodern')).toBeNull();
+	});
+
+	it('ignores stale writes when expectedScope does not match active user scope', async () => {
+		setReadCacheUserScope('discord_202');
+		await writeUserCache('matrix:premodern', { secret: 'user1' }, 'discord_101');
+		expect(await readUserCache('matrix:premodern')).toBeNull();
 	});
 });

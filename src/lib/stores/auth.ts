@@ -1,4 +1,4 @@
-import { derived, writable, type Readable } from 'svelte/store';
+import { derived, get, writable, type Readable } from 'svelte/store';
 import type { UserProfile } from '$lib/types/lattice';
 import { setOutboxUserScope } from '$lib/offline/outbox';
 import { clearUserReadCache, setReadCacheUserScope } from '$lib/offline/readCache';
@@ -153,24 +153,25 @@ export function captureHashToken(): { token: string; redirectTo: string } | null
 	if (!hash || !hash.includes('token=')) return null;
 
 	const params = new URLSearchParams(hash.slice(1));
-	const token = params.get('token');
+	const token = params.get('token')?.trim() ?? '';
 	const state = params.get('state');
-	if (token) {
+	window.history.replaceState({}, '', window.location.pathname + window.location.search);
+	if (token && token.split('.').length === 3 && !isTokenExpired(token)) {
 		setSessionToken(token);
 		const safeTarget = sanitizeInternalPath(state, window.location.pathname);
-		window.history.replaceState({}, '', window.location.pathname + window.location.search);
 		return { token, redirectTo: safeTarget };
 	}
 	return null;
 }
 
 export function clearAuthSession(): void {
+	const previousUserId = get(userStore)?.user_id ?? readCachedUser()?.user_id ?? null;
 	inMemoryToken = null;
 	writeStorageItem(TOKEN_STORAGE_KEY, null);
 	writeStorageItem(CACHED_USER_STORAGE_KEY, null);
 	isAuthenticatedStore.set(false);
 	userStore.set(null);
-	void clearUserReadCache().catch(() => {});
+	void clearUserReadCache(previousUserId).catch(() => {});
 	setOutboxUserScope(null);
 	setReadCacheUserScope(null);
 	resetSessionAppState();

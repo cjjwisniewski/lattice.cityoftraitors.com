@@ -17,14 +17,23 @@ function indexKey(scope: string): string {
 	return `${CACHE_KEY_PREFIX}:${scope}:__keys__`;
 }
 
+export function getReadCacheUserScope(): string {
+	return activeCacheScope;
+}
+
 export function setReadCacheUserScope(userId: string | null | undefined): void {
 	const cleaned = typeof userId === 'string' && userId.trim() ? userId.trim() : 'anon';
 	activeCacheScope = cleaned;
 }
 
-export async function writeUserCache<T>(key: string, value: T): Promise<void> {
+export async function writeUserCache<T>(
+	key: string,
+	value: T,
+	expectedScope?: string
+): Promise<void> {
 	const scope = activeCacheScope;
 	if (!scope || scope === 'anon') return;
+	if (expectedScope && expectedScope !== scope) return;
 	let scopeMap = memoryCacheByScope.get(scope);
 	if (!scopeMap) {
 		scopeMap = new Map();
@@ -34,6 +43,7 @@ export async function writeUserCache<T>(key: string, value: T): Promise<void> {
 
 	if (!hasIndexedDb()) return;
 	try {
+		if (activeCacheScope !== scope) return;
 		await set(fullKey(scope, key), value);
 		const existingKeys = (await get<string[]>(indexKey(scope))) ?? [];
 		if (!existingKeys.includes(key)) {

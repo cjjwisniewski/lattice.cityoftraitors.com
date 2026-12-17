@@ -16,12 +16,24 @@ const VALID_EVENT_TYPES = new Set<string>([
 	'testing'
 ]);
 
+const FORMULA_PREFIX_RE = /^(?:[\t\r]|[\s]*[=+\-@])/;
+
 function csvEscape(value: unknown): string {
-	const raw = value === null || value === undefined ? '' : String(value);
+	let raw = value === null || value === undefined ? '' : String(value);
+	if (raw.length > 0 && FORMULA_PREFIX_RE.test(raw)) {
+		raw = `'${raw}`;
+	}
 	if (/[",\r\n]/.test(raw)) {
 		return `"${raw.replace(/"/g, '""')}"`;
 	}
 	return raw;
+}
+
+function csvUnescapeFormulaGuard(value: string): string {
+	if (value.startsWith("'") && value.length > 1 && FORMULA_PREFIX_RE.test(value.slice(1))) {
+		return value.slice(1);
+	}
+	return value;
 }
 
 export function exportMatchesToCsv(matches: MatchRecord[]): string {
@@ -192,7 +204,7 @@ export function parseCsvMatches(
 		for (const key of aliases) {
 			const idx = headerMap.get(key);
 			if (idx !== undefined && idx < row.length) {
-				return row[idx] ?? '';
+				return csvUnescapeFormulaGuard(row[idx] ?? '');
 			}
 		}
 		return '';

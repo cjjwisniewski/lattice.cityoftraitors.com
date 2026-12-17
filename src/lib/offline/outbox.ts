@@ -1,4 +1,4 @@
-import { get, set } from 'idb-keyval';
+import { del, get, set } from 'idb-keyval';
 import type { MatrixCell, MatrixResponse, QueuedMatch } from '$lib/types/lattice';
 import { bayesianWinRate, sampleConfidenceTier } from '$lib/utils/metrics';
 
@@ -38,9 +38,20 @@ export async function getQueuedMatches(): Promise<QueuedMatch[]> {
 	}
 }
 
-async function saveQueue(items: QueuedMatch[]): Promise<void> {
-	const targetKey = activeOutboxKey();
-	const targetScope = activeOutboxScope;
+async function saveQueue(items: QueuedMatch[], expectedScope?: string): Promise<void> {
+	const targetScope = expectedScope ?? activeOutboxScope;
+	if (expectedScope && expectedScope !== activeOutboxScope) return;
+	const targetKey = `${OUTBOX_KEY_PREFIX}:${targetScope}`;
+	if (items.length === 0) {
+		memoryOutboxByScope.delete(targetScope);
+		if (!hasIndexedDb()) return;
+		try {
+			await del(targetKey);
+		} catch {
+			// Ignore IndexedDB cleanup errors
+		}
+		return;
+	}
 	memoryOutboxByScope.set(targetScope, [...items]);
 	if (!hasIndexedDb()) return;
 	try {
@@ -51,19 +62,27 @@ async function saveQueue(items: QueuedMatch[]): Promise<void> {
 }
 
 export async function enqueueMatch(match: QueuedMatch): Promise<QueuedMatch[]> {
+	const scopeAtStart = activeOutboxScope;
 	const current = await getQueuedMatches();
+	if (activeOutboxScope !== scopeAtStart) {
+		return current;
+	}
 	if (current.some((m) => m.client_id === match.client_id)) {
 		return current;
 	}
 	const next = [match, ...current];
-	await saveQueue(next);
+	await saveQueue(next, scopeAtStart);
 	return next;
 }
 
 export async function removeQueuedMatch(clientId: string): Promise<QueuedMatch[]> {
+	const scopeAtStart = activeOutboxScope;
 	const current = await getQueuedMatches();
+	if (activeOutboxScope !== scopeAtStart) {
+		return current;
+	}
 	const next = current.filter((m) => m.client_id !== clientId);
-	await saveQueue(next);
+	await saveQueue(next, scopeAtStart);
 	return next;
 }
 

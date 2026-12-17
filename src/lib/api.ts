@@ -1,5 +1,5 @@
 import { getDemoMetagame } from '$lib/data/demoData';
-import { readUserCache, writeUserCache } from '$lib/offline/readCache';
+import { getReadCacheUserScope, readUserCache, writeUserCache } from '$lib/offline/readCache';
 import { clearAuthSession, getSessionToken } from '$lib/stores/auth';
 import { sanitizeInternalPath } from '$lib/utils/metrics';
 import type {
@@ -183,9 +183,10 @@ export async function fetchMatrix(params: {
 	if (params.major_event_id) qs.set('major_event_id', params.major_event_id);
 	if (params.macro && params.macro !== 'all') qs.set('macro', params.macro);
 	const cacheKey = `matrix:${qs.toString()}`;
+	const cacheScope = getReadCacheUserScope();
 	try {
 		const data = await apiFetch<MatrixResponse>(`/api/matrix?${qs.toString()}`);
-		void writeUserCache(cacheKey, data);
+		void writeUserCache(cacheKey, data, cacheScope);
 		return data;
 	} catch (err) {
 		if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
@@ -310,12 +311,13 @@ export async function fetchTournaments(params?: {
 	if (params?.status) qs.set('status', params.status);
 	const suffix = qs.toString() ? `?${qs.toString()}` : '';
 	const cacheKey = `tournaments:${suffix || 'all'}`;
+	const cacheScope = getReadCacheUserScope();
 	try {
 		const data = await apiFetch<{
 			tournaments: TournamentRecord[];
 			major_events?: MajorEventRecord[];
 		}>(`/api/tournaments${suffix}`);
-		void writeUserCache(cacheKey, data);
+		void writeUserCache(cacheKey, data, cacheScope);
 		return data;
 	} catch (err) {
 		if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
@@ -405,9 +407,10 @@ export async function deleteTournament(tournamentId: string): Promise<{ deleted:
 export async function fetchDecklists(format?: FormatId): Promise<{ decklists: PilotDecklist[] }> {
 	const q = format ? `?format=${encodeURIComponent(format)}` : '';
 	const cacheKey = `decklists:${format || 'all'}`;
+	const cacheScope = getReadCacheUserScope();
 	try {
 		const data = await apiFetch<{ decklists: PilotDecklist[] }>(`/api/decklists${q}`);
-		void writeUserCache(cacheKey, data);
+		void writeUserCache(cacheKey, data, cacheScope);
 		return data;
 	} catch (err) {
 		if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
