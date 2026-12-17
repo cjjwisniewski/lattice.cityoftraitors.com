@@ -135,6 +135,7 @@ export interface MatchRecord {
 	games_lost: number;
 	draws: number;
 	on_play_g1: boolean | null;
+	won_g1?: boolean | null;
 	event_type: 'league' | 'challenge' | 'paper_local' | 'paper_major' | 'testing';
 	event_name: string;
 	tournament_id?: string | null;
@@ -151,6 +152,7 @@ export interface MatchEditPatch {
 	games_lost: number;
 	draws: number;
 	on_play_g1: boolean | null;
+	won_g1?: boolean | null;
 	event_type: MatchRecord['event_type'];
 	event_name: string;
 	round_number: number | null;
@@ -169,6 +171,7 @@ export interface QueuedMatch {
 	games_lost: number;
 	draws: number;
 	on_play_g1: boolean | null;
+	won_g1?: boolean | null;
 	event_type: 'league' | 'challenge' | 'paper_local' | 'paper_major' | 'testing';
 	event_name: string;
 	tournament_id?: string | null;
@@ -249,6 +252,8 @@ export interface MatchupDiagnosis {
 		on_play: { wins: number; total: number; win_rate: number | null };
 		on_draw: { wins: number; total: number; win_rate: number | null };
 		delta_play_draw: number | null;
+		game1?: { wins: number; total: number; win_rate: number | null };
+		postboard?: { wins: number; total: number; win_rate: number | null };
 	};
 	inclusion_deltas: InclusionDeltaItem[];
 	nemesis_deltas: NemesisDeltaItem[];

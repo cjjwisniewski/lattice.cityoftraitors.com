@@ -1,12 +1,20 @@
 <script lang="ts">
-	import { fetchCardImpact } from '$lib/api';
-	import { buildDemoDiagnosis } from '$lib/data/demoData';
+	import { fetchCardImpact, fetchMatches } from '$lib/api';
+	import VersionTrendChart from '$lib/components/decks/VersionTrendChart.svelte';
+	import { DEMO_MATCHES, buildDemoDiagnosis } from '$lib/data/demoData';
 	import { pushToast } from '$lib/stores/app';
-	import type { ActiveFormatId, CardImpactResponse, MetagameEntry } from '$lib/types/lattice';
+	import type {
+		ActiveFormatId,
+		CardImpactResponse,
+		MatchRecord,
+		MetagameEntry,
+		PilotDecklist
+	} from '$lib/types/lattice';
 	import { formatPct } from '$lib/utils/metrics';
 
 	export let format: ActiveFormatId;
 	export let metagameEntries: MetagameEntry[] = [];
+	export let decklists: PilotDecklist[] = [];
 	export let defaultPilotSlug = '';
 	export let isDemo = false;
 
@@ -16,6 +24,7 @@
 	let minSample = 3;
 	let loading = false;
 	let data: CardImpactResponse | null = null;
+	let recentMatches: MatchRecord[] = [];
 	let reqSeq = 0;
 
 	$: if (defaultPilotSlug && !pilotDeck) {
@@ -25,6 +34,7 @@
 	async function loadImpact() {
 		const seq = ++reqSeq;
 		if (isDemo) {
+			recentMatches = DEMO_MATCHES.filter((m) => m.format_id === format);
 			const samplePilot = pilotDeck || metagameEntries[0]?.archetype_slug || 'landstill';
 			const sampleOpp = opponentDeck || metagameEntries[1]?.archetype_slug || 'sligh';
 			const diag = buildDemoDiagnosis(samplePilot, sampleOpp, format);
@@ -48,15 +58,19 @@
 
 		loading = true;
 		try {
-			const res = await fetchCardImpact({
-				format,
-				pilot_deck: pilotDeck || null,
-				opponent_deck: opponentDeck || null,
-				card_name: cardName.trim() || null,
-				min_sample: minSample
-			});
+			const [res, mRes] = await Promise.all([
+				fetchCardImpact({
+					format,
+					pilot_deck: pilotDeck || null,
+					opponent_deck: opponentDeck || null,
+					card_name: cardName.trim() || null,
+					min_sample: minSample
+				}),
+				fetchMatches({ format, limit: 250 }).catch(() => ({ matches: [] }))
+			]);
 			if (seq !== reqSeq) return;
 			data = res;
+			recentMatches = mRes.matches || [];
 		} catch (err) {
 			if (seq !== reqSeq) return;
 			pushToast(err instanceof Error ? err.message : 'Failed to analyze card impact', 'error');
@@ -126,6 +140,7 @@
 	{#if loading && !data}
 		<p class="muted">Analyzing decklist revisions and opponent card tags…</p>
 	{:else if data}
+		<VersionTrendChart matches={recentMatches} {decklists} pilotSlug={pilotDeck} />
 		<div class="impact-meta mono">
 			Evaluated {data.matches_evaluated} match{data.matches_evaluated === 1 ? '' : 'es'} · Cohort threshold
 			n ≥ {data.min_sample}

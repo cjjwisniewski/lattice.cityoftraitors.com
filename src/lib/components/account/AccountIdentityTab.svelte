@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DataPortabilityCard from '$lib/components/account/DataPortabilityCard.svelte';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import { formatLabel } from '$lib/stores/app';
 	import type { UserProfile } from '$lib/types/lattice';
@@ -60,6 +61,8 @@
 			</div>
 		</dl>
 	</section>
+
+	<DataPortabilityCard {user} />
 
 	<section class="surface-card panel-card danger-zone">
 		<div class="section-title-row">

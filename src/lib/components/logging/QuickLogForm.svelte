@@ -49,6 +49,8 @@
 	let oppSlug = initialOppSlug;
 	let selectedScore = scorePresets[0];
 	let onPlayG1: boolean | null = true;
+	let wonG1: boolean | null = null;
+	let showSbGuide = false;
 	let observedCards: ObservedCardTag[] = [];
 	let pilotNotableCards: ObservedCardTag[] = [];
 	let showNotes = false;
@@ -176,6 +178,17 @@
 	$: suggestedPilotCards = activePilotDecklist
 		? Object.keys(activePilotDecklist.sideboard || {}).slice(0, 6)
 		: [];
+	$: activeSideboardGuide =
+		activePilotDecklist && oppSlug
+			? (activePilotDecklist.sideboard_plans?.[oppSlug] ?? null)
+			: null;
+	$: needsExplicitG1 = selectedScore.won > 0 && selectedScore.lost > 0;
+	$: effectiveWonG1 =
+		selectedScore.won > 0 && selectedScore.lost === 0
+			? true
+			: selectedScore.lost > 0 && selectedScore.won === 0
+				? false
+				: wonG1;
 
 	function toggleObservedCard(cardName: string) {
 		if (observedCards.some((c) => c.name === cardName)) {
@@ -230,6 +243,7 @@
 			games_lost: selectedScore.lost,
 			draws: selectedScore.draws,
 			on_play_g1: onPlayG1,
+			won_g1: effectiveWonG1,
 			event_type: chosenTournament ? chosenTournament.event_type : eventType,
 			event_name: chosenTournament ? chosenTournament.name : eventName.trim(),
 			tournament_id: selectedTournamentId || null,
@@ -281,6 +295,7 @@
 			if (keepOpen) {
 				observedCards = [];
 				pilotNotableCards = [];
+				wonG1 = null;
 				notes = '';
 				if (validRound !== null && validRound < 20) {
 					roundNumberInput = String(validRound + 1);
@@ -359,6 +374,43 @@
 				</button>
 			{/each}
 		</div>
+		{#if activeSideboardGuide}
+			<div class="sb-guide-wrap">
+				<button
+					type="button"
+					class="sb-guide-toggle"
+					aria-expanded={showSbGuide}
+					on:click={() => (showSbGuide = !showSbGuide)}
+				>
+					<Icon name={showSbGuide ? 'chevron-down' : 'chevron-right'} />
+					<span>
+						Sideboard Plan vs {selectedOppEntry?.canonical_name || oppSlug}
+						({activePilotDecklist?.version_label})
+					</span>
+				</button>
+				{#if showSbGuide}
+					<div class="sb-guide-body">
+						<div class="sb-guide-cols">
+							<div>
+								<span class="sb-guide-hdr in mono">+ In</span>
+								{#each Object.entries(activeSideboardGuide.in || {}) as [card, qty]}
+									<div class="sb-guide-line mono">+{qty} {card}</div>
+								{/each}
+							</div>
+							<div>
+								<span class="sb-guide-hdr out mono">− Out</span>
+								{#each Object.entries(activeSideboardGuide.out || {}) as [card, qty]}
+									<div class="sb-guide-line mono">−{qty} {card}</div>
+								{/each}
+							</div>
+						</div>
+						{#if activeSideboardGuide.notes}
+							<p class="sb-guide-notes">{activeSideboardGuide.notes}</p>
+						{/if}
+					</div>
+				{/if}
+			</div>
+		{/if}
 	</div>
 
 	<div class="row-split">
@@ -403,6 +455,32 @@
 			</div>
 		</div>
 	</div>
+
+	{#if needsExplicitG1}
+		<div class="field">
+			<span class="field-label">Game 1 Outcome (for G1 vs. Post-Board splits)</span>
+			<div class="seat-bar" role="group" aria-label="Game 1 outcome">
+				<button
+					type="button"
+					class="seat-btn"
+					class:active={wonG1 === true}
+					aria-pressed={wonG1 === true}
+					on:click={() => (wonG1 = wonG1 === true ? null : true)}
+				>
+					Won G1
+				</button>
+				<button
+					type="button"
+					class="seat-btn"
+					class:active={wonG1 === false}
+					aria-pressed={wonG1 === false}
+					on:click={() => (wonG1 = wonG1 === false ? null : false)}
+				>
+					Lost G1
+				</button>
+			</div>
+		</div>
+	{/if}
 
 	<div class="field">
 		<span class="field-label">Observed Opponent Tech (optional)</span>
@@ -558,6 +636,60 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	.sb-guide-wrap {
+		margin-top: 0.35rem;
+		border: 1px solid var(--color-primary-border);
+		background: var(--color-primary-alpha);
+		border-radius: var(--radius-sm);
+		padding: 0.45rem 0.65rem;
+	}
+	.sb-guide-toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		border: none;
+		background: transparent;
+		color: var(--color-primary);
+		font-size: 0.78rem;
+		font-weight: 600;
+		padding: 0;
+		cursor: pointer;
+	}
+	.sb-guide-body {
+		margin-top: 0.45rem;
+		padding-top: 0.45rem;
+		border-top: 1px solid var(--color-border-light);
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+	.sb-guide-cols {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.6rem;
+	}
+	.sb-guide-hdr {
+		display: block;
+		font-size: 0.68rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		margin-bottom: 0.12rem;
+	}
+	.sb-guide-hdr.in {
+		color: var(--color-success);
+	}
+	.sb-guide-hdr.out {
+		color: var(--color-error);
+	}
+	.sb-guide-line {
+		font-size: 0.74rem;
+		color: var(--color-text-primary);
+	}
+	.sb-guide-notes {
+		margin: 0;
+		font-size: 0.76rem;
+		color: var(--color-text-secondary);
 	}
 	.opp-btn-pct {
 		font-size: 0.7rem;

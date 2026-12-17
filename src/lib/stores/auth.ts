@@ -1,6 +1,7 @@
 import { derived, writable, type Readable } from 'svelte/store';
 import type { UserProfile } from '$lib/types/lattice';
 import { setOutboxUserScope } from '$lib/offline/outbox';
+import { clearUserReadCache, setReadCacheUserScope } from '$lib/offline/readCache';
 import { demoModeStore, exitDemoMode, resetSessionAppState } from '$lib/stores/app';
 import { sanitizeInternalPath } from '$lib/utils/metrics';
 
@@ -105,6 +106,7 @@ export function readCachedUser(): UserProfile | null {
 export function setCachedUser(profile: UserProfile | null): void {
 	userStore.set(profile);
 	setOutboxUserScope(profile?.user_id ?? null);
+	setReadCacheUserScope(profile?.user_id ?? null);
 	writeStorageItem(CACHED_USER_STORAGE_KEY, profile ? JSON.stringify(profile) : null);
 }
 
@@ -140,6 +142,7 @@ export function restoreAuthSession(): string | null {
 	if (cached) {
 		userStore.set(cached);
 		setOutboxUserScope(cached.user_id);
+		setReadCacheUserScope(cached.user_id);
 	}
 	return token;
 }
@@ -167,7 +170,9 @@ export function clearAuthSession(): void {
 	writeStorageItem(CACHED_USER_STORAGE_KEY, null);
 	isAuthenticatedStore.set(false);
 	userStore.set(null);
+	void clearUserReadCache().catch(() => {});
 	setOutboxUserScope(null);
+	setReadCacheUserScope(null);
 	resetSessionAppState();
 	if (typeof caches !== 'undefined') {
 		void caches.delete('lattice-api-telemetry').catch(() => {});

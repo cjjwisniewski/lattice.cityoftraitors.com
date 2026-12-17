@@ -9,6 +9,7 @@
 	let macroFilter: 'all' | MacroArchetype = 'all';
 	const macroOptions: Array<'all' | MacroArchetype> = ['all', 'aggro', 'control', 'combo'];
 	let snapshot: MetagameSnapshot | null = null;
+	let trendBySlug: Record<string, number> = {};
 	let loading = false;
 	let loadSeq = 0;
 
@@ -17,9 +18,33 @@
 		const fmt = $formatStore;
 		loading = true;
 		try {
-			const res = await fetchMetagameWithFallback(fmt, timeframe);
+			const [res, twoWeekSnap, twoMonthSnap] = await Promise.all([
+				fetchMetagameWithFallback(fmt, timeframe),
+				timeframe === 'last_2_weeks'
+					? Promise.resolve(null)
+					: fetchMetagameWithFallback(fmt, 'last_2_weeks').catch(() => null),
+				timeframe === 'last_2_months'
+					? Promise.resolve(null)
+					: fetchMetagameWithFallback(fmt, 'last_2_months').catch(() => null)
+			]);
 			if (seq !== loadSeq) return;
 			snapshot = res;
+			const w2 = timeframe === 'last_2_weeks' ? res : twoWeekSnap;
+			const m2 = timeframe === 'last_2_months' ? res : twoMonthSnap;
+			const nextTrend: Record<string, number> = {};
+			if (w2 && m2) {
+				const m2Map = new Map(m2.entries.map((e) => [e.archetype_slug, e.meta_share_pct]));
+				for (const entry of w2.entries) {
+					const baseline = m2Map.get(entry.archetype_slug) ?? 0;
+					nextTrend[entry.archetype_slug] = Number((entry.meta_share_pct - baseline).toFixed(1));
+				}
+				for (const entry of m2.entries) {
+					if (!(entry.archetype_slug in nextTrend)) {
+						nextTrend[entry.archetype_slug] = Number((-entry.meta_share_pct).toFixed(1));
+					}
+				}
+			}
+			trendBySlug = nextTrend;
 		} finally {
 			if (seq === loadSeq) {
 				loading = false;
@@ -102,7 +127,7 @@
 
 	{#if snapshot && snapshot.entries.length > 0}
 		<MacroDistributionBar breakdown={snapshot.macro_breakdown} />
-		<MetaArchetypeTable entries={visibleEntries} />
+		<MetaArchetypeTable entries={visibleEntries} {trendBySlug} />
 	{:else if loading}
 		<div class="surface-card empty-card">Loading metagame snapshot…</div>
 	{:else}

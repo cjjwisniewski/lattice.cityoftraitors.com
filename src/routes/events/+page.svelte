@@ -8,6 +8,7 @@
 		fetchMatrix,
 		fetchMetagameWithFallback,
 		fetchTournaments,
+		updateMatch,
 		updateTournament
 	} from '$lib/api';
 	import Icon from '$lib/components/brand/Icon.svelte';
@@ -144,7 +145,16 @@
 
 	async function handleSaveDeck(
 		trn: TournamentRecord,
-		payload: { archetypeSlug: string; decklistId: string; majorEventId: string }
+		payload: {
+			name: string;
+			eventType: MatchRecord['event_type'];
+			eventDate: string;
+			location: string;
+			notes: string;
+			archetypeSlug: string;
+			decklistId: string;
+			majorEventId: string;
+		}
 	) {
 		savingDeck = true;
 		try {
@@ -156,29 +166,66 @@
 					t.tournament_id === trn.tournament_id
 						? {
 								...t,
+								name: payload.name,
+								event_type: payload.eventType,
+								event_date: payload.eventDate,
+								location: payload.location,
+								notes: payload.notes,
 								pilot_archetype_slug: nextArch,
 								pilot_decklist_id: nextDlId,
 								major_event_id: nextMeId
 							}
 						: t
 				);
-				pushToast(`Updated event details for ${trn.name} (Demo)`, 'success');
+				pushToast(`Updated event details for ${payload.name} (Demo)`, 'success');
 				editingDeckId = null;
 				return;
 			}
 			await updateTournament({
 				tournament_id: trn.tournament_id,
+				name: payload.name,
+				event_type: payload.eventType,
+				event_date: payload.eventDate,
+				location: payload.location,
+				notes: payload.notes,
 				pilot_archetype_slug: nextArch,
 				pilot_decklist_id: nextDlId,
 				major_event_id: payload.majorEventId || ''
 			});
-			pushToast(`Updated event details for ${trn.name}`, 'success');
+			pushToast(`Updated event details for ${payload.name}`, 'success');
 			editingDeckId = null;
 			await loadAll();
 		} catch (err) {
 			pushToast(err instanceof Error ? err.message : 'Failed to update event details', 'error');
 		} finally {
 			savingDeck = false;
+		}
+	}
+
+	async function handleUpdateRound(
+		matchId: string,
+		patch: {
+			games_won: number;
+			games_lost: number;
+			draws: number;
+			on_play_g1: boolean | null;
+			won_g1: boolean | null;
+			round_number: number | null;
+			notes: string;
+		}
+	) {
+		if (inDemo) {
+			matches = matches.map((m) => (m.match_id === matchId ? { ...m, ...patch } : m));
+			tournaments = recomputeDemoStats(tournaments, matches);
+			pushToast('Round updated (Demo)', 'success');
+			return;
+		}
+		try {
+			await updateMatch(matchId, patch);
+			pushToast('Round updated', 'success');
+			await loadAll();
+		} catch (err) {
+			pushToast(err instanceof Error ? err.message : 'Failed to update round', 'error');
 		}
 	}
 
@@ -465,6 +512,7 @@
 							onConfirmDelete={handleDelete}
 							onAttachMatch={handleAttachMatch}
 							onDetachMatch={handleDetachMatch}
+							onUpdateRound={handleUpdateRound}
 						/>
 					{/each}
 				{/if}

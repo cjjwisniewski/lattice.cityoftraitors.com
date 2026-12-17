@@ -86,13 +86,13 @@ sequenceDiagram
 
 | Route | Description |
 | :--- | :--- |
-| `/` | **Matchup Matrix**: Field-weighted win rates (`P_field`), Field Coverage %, Execution Spread, My Data / Community / Pilot Delta (`Δ_pilot`) views, 5-tier diverging heatmap, Bayesian smoothing (`k=4`), personal tournament & cross-player **Major Event** room meta filtering (`?tournament=`, `?major_event=`), Markdown exporter, and click-through diagnostic drawer with inline match editing and active sideboard plan display. |
-| `/events` | **Events & Tournaments**: Start/end live tournaments (auto-attaching rounds logged via the UI or MCP), link tournaments to admin-defined **Major Events**, record historical events, retroactively attach or detach matches, jump to filtered Matrix views, and copy per-event Markdown reports. |
-| `/decks` | **Decklists**: Manage versioned 75-card builds, import plaintext MTGO/MTGTop8 lists or fetch directly from **Moxfield URLs/IDs** via server-side proxy (`/api/decklists/moxfield`), re-sync Moxfield sources, inspect parent-revision Package Diffs, author per-matchup **Sideboard Plans**, and explore format-wide **Card Impact** (`Δ_inclusion` / `Δ_nemesis`). |
-| `/log` | **Rapid Match Logger**: Tournament-floor 4-tap result logger with active tournament auto-selection, round number tracking, Scryfall-backed offline opponent tech and pilot notable card autocomplete, and IndexedDB queueing. |
-| `/meta` | **Metagame Explorer**: Live MTGTop8 archetype breakdowns, macro shares (Aggro / Control / Combo), and staple card inclusion rates for Premodern and Legacy. |
-| `/account` | **Account Settings**: Set default format, mint/revoke `lat_live_` MCP API tokens, copy client setup presets, export tournament Markdown reports, and permanently delete your account (**Danger Zone**). |
-| `/about` | Platform overview, metric formulas, privacy guarantees, and remote MCP tool reference (`6` tools). |
+| `/` | **Matchup Matrix**: Field-weighted win rates (`P_field`), Field Coverage %, Execution Spread, My Data / Community / Pilot Delta (`Δ_pilot`) views, 5-tier diverging heatmap, Bayesian smoothing (`k=4`), personal tournament & cross-player **Major Event** room meta filtering (`?tournament=`, `?major_event=`), Markdown exporter, and click-through diagnostic drawer with Game 1 vs. Post-Board (`G2/G3`) splits, inline match editing, and active sideboard plan display. |
+| `/events` | **Events & Tournaments**: Start/end live tournaments (auto-attaching rounds logged via the UI or MCP), edit event metadata & attached rounds inline, link tournaments to admin-defined **Major Events**, record historical events, retroactively attach or detach matches, jump to filtered Matrix views, and copy per-event Markdown reports. |
+| `/decks` | **Decklists**: Manage versioned 75-card builds, import plaintext MTGO/MTGTop8 lists or fetch directly from **Moxfield URLs/IDs** via server-side proxy (`/api/decklists/moxfield`), re-sync Moxfield sources, inspect parent-revision Package Diffs, author per-matchup **Sideboard Plans**, and explore format-wide **Card Impact** (`Δ_inclusion` / `Δ_nemesis`) with rolling win-rate & deck-version trend charts. |
+| `/log` | **Rapid Match Logger**: Tournament-floor 4-tap result logger with active tournament auto-selection, collapsible pre-round **Sideboard Plan** reference, round number and Game 1 outcome (`won_g1`) tracking, Scryfall-backed offline opponent tech and pilot notable card autocomplete, and IndexedDB queueing. |
+| `/meta` | **Metagame Explorer**: Live MTGTop8 archetype breakdowns, 2-week vs. 2-month momentum (`2w Trend`), macro shares (Aggro / Control / Combo), and staple card inclusion rates for Premodern and Legacy. |
+| `/account` | **Account Settings**: Set default format, mint/revoke `lat_live_` MCP API tokens, copy client setup presets, export tournament Markdown reports, **Export Full Ledger (JSON / CSV)** & **Import Matches (CSV)**, and permanently delete your account (**Danger Zone**). |
+| `/about` | Platform overview, metric formulas, privacy guarantees, and remote MCP tool reference (`11` tools). |
 | `/admin` | Admin Console (Overview, System Health, Archetypes, Major Events, Pilot Directory, Announcement Banner) for MTGTop8 metagame sync triggers, unmapped archetype alias mapping, canonical Major Events, and site-wide banners. |
 | `/demo` | Self-contained sandbox seeded with realistic Premodern and Legacy data, local round logging, active/completed demo tournaments, Major Events, sideboard plans, and matchup diagnostics (no login required). |
 
@@ -100,14 +100,19 @@ sequenceDiagram
 
 ## Remote MCP Tools (`/mcp`)
 
-Authenticated via `Authorization: Bearer lat_live_<token>` over Streamable HTTP JSON-RPC 2.0 at `https://lattice.azure-api.net/mcp`:
+Authenticated via `Authorization: Bearer lat_live_<token>` over Streamable HTTP JSON-RPC 2.0 at `https://lattice.azure-api.net/mcp` (`11` tools):
 
 1. `get_metagame_snapshot` — MTGTop8 archetype shares and staple inclusion rates.
-2. `get_performance_matrix` — Personal, Community, or Pilot Delta matchup grid (`tournament_id` filter supported).
-3. `list_tournaments` — Active and completed tournaments with computed W-L-D stats.
-4. `log_match_result` — Idempotent match logging with archetype/card resolution and optional `tournament_id` / `round_number`.
-5. `diagnose_matchup` — Chronological history, play/draw splits, inclusion deltas, and nemesis tech (`tournament_id` filter supported).
-6. `analyze_card_impact` — Package-guarded card inclusion impact across decklist revisions.
+2. `get_performance_matrix` — Personal, Community, or Pilot Delta matchup grid (`tournament_id` and `major_event_id` filters supported).
+3. `list_tournaments` — Active and completed tournaments with computed W-L-D stats and canonical `major_events`.
+4. `manage_tournament` — Start, update, or end tournament sessions.
+5. `log_match_result` — Idempotent match logging with archetype/card resolution, `won_g1`, `pilot_notable_cards`, and optional `tournament_id` / `round_number`.
+6. `update_match_result` — Edit an existing logged match across personal and community tables.
+7. `delete_match_result` — Delete a logged match from personal and community tables.
+8. `diagnose_matchup` — Chronological history, play/draw & Game 1 vs. post-board splits, active sideboard plan, inclusion deltas, and nemesis tech.
+9. `analyze_card_impact` — Package-guarded card inclusion impact across decklist revisions.
+10. `get_decklists` — List saved 75-card builds, package diffs, and sideboard plans.
+11. `get_sideboard_plan` — Retrieve the active or specified decklist's `+In` / `-Out` sideboard plan for a pairing.
 
 ---
 

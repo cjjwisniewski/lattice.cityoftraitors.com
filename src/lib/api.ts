@@ -1,4 +1,5 @@
 import { getDemoMetagame } from '$lib/data/demoData';
+import { readUserCache, writeUserCache } from '$lib/offline/readCache';
 import { clearAuthSession, getSessionToken } from '$lib/stores/auth';
 import { sanitizeInternalPath } from '$lib/utils/metrics';
 import type {
@@ -181,7 +182,19 @@ export async function fetchMatrix(params: {
 	if (params.tournament_id) qs.set('tournament_id', params.tournament_id);
 	if (params.major_event_id) qs.set('major_event_id', params.major_event_id);
 	if (params.macro && params.macro !== 'all') qs.set('macro', params.macro);
-	return apiFetch<MatrixResponse>(`/api/matrix?${qs.toString()}`);
+	const cacheKey = `matrix:${qs.toString()}`;
+	try {
+		const data = await apiFetch<MatrixResponse>(`/api/matrix?${qs.toString()}`);
+		void writeUserCache(cacheKey, data);
+		return data;
+	} catch (err) {
+		if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+			throw err;
+		}
+		const cached = await readUserCache<MatrixResponse>(cacheKey);
+		if (cached) return cached;
+		throw err;
+	}
 }
 
 export async function fetchMatchupDiagnosis(params: {
@@ -258,6 +271,7 @@ export async function updateMatch(
 		games_lost: number;
 		draws: number;
 		on_play_g1: boolean | null;
+		won_g1: boolean | null;
 		opponent_archetype_slug: string;
 		event_type: MatchRecord['event_type'];
 		event_name: string;
@@ -295,9 +309,25 @@ export async function fetchTournaments(params?: {
 	if (params?.format) qs.set('format', params.format);
 	if (params?.status) qs.set('status', params.status);
 	const suffix = qs.toString() ? `?${qs.toString()}` : '';
-	return apiFetch<{ tournaments: TournamentRecord[]; major_events?: MajorEventRecord[] }>(
-		`/api/tournaments${suffix}`
-	);
+	const cacheKey = `tournaments:${suffix || 'all'}`;
+	try {
+		const data = await apiFetch<{
+			tournaments: TournamentRecord[];
+			major_events?: MajorEventRecord[];
+		}>(`/api/tournaments${suffix}`);
+		void writeUserCache(cacheKey, data);
+		return data;
+	} catch (err) {
+		if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+			throw err;
+		}
+		const cached = await readUserCache<{
+			tournaments: TournamentRecord[];
+			major_events?: MajorEventRecord[];
+		}>(cacheKey);
+		if (cached) return cached;
+		throw err;
+	}
 }
 
 export async function createTournament(payload: {
@@ -374,7 +404,19 @@ export async function deleteTournament(tournamentId: string): Promise<{ deleted:
 
 export async function fetchDecklists(format?: FormatId): Promise<{ decklists: PilotDecklist[] }> {
 	const q = format ? `?format=${encodeURIComponent(format)}` : '';
-	return apiFetch<{ decklists: PilotDecklist[] }>(`/api/decklists${q}`);
+	const cacheKey = `decklists:${format || 'all'}`;
+	try {
+		const data = await apiFetch<{ decklists: PilotDecklist[] }>(`/api/decklists${q}`);
+		void writeUserCache(cacheKey, data);
+		return data;
+	} catch (err) {
+		if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+			throw err;
+		}
+		const cached = await readUserCache<{ decklists: PilotDecklist[] }>(cacheKey);
+		if (cached) return cached;
+		throw err;
+	}
 }
 
 export async function createDecklist(payload: {

@@ -3,7 +3,10 @@
 	import type { MetagameEntry } from '$lib/types/lattice';
 
 	export let entries: MetagameEntry[] = [];
+	export let trendBySlug: Record<string, number> = {};
 	let expandedSlug: string | null = null;
+
+	$: hasTrend = Object.keys(trendBySlug).length > 0;
 
 	$: maxShare = Math.max(1, ...entries.map((e) => e.meta_share_pct || 0));
 
@@ -27,6 +30,9 @@
 				<th>Archetype</th>
 				<th>Macro</th>
 				<th>Meta Share</th>
+				{#if hasTrend}
+					<th title="2-week share minus 2-month share">2w Trend</th>
+				{/if}
 				<th>Decks</th>
 				<th>Staples</th>
 			</tr>
@@ -66,13 +72,25 @@
 							</div>
 						</div>
 					</td>
+					{#if hasTrend}
+						{@const delta = trendBySlug[entry.archetype_slug] ?? 0}
+						<td class="mono trend-cell">
+							{#if delta >= 0.3}
+								<span class="trend-up">▲ +{delta.toFixed(1)}%</span>
+							{:else if delta <= -0.3}
+								<span class="trend-down">▼ {delta.toFixed(1)}%</span>
+							{:else}
+								<span class="trend-flat">0.0%</span>
+							{/if}
+						</td>
+					{/if}
 					<td class="mono">{entry.deck_count}</td>
 					<td class="mono">{entry.card_inclusions.length}</td>
 				</tr>
 
 				{#if expandedSlug === entry.archetype_slug}
 					<tr class="expand-row">
-						<td colspan="6">
+						<td colspan={hasTrend ? 7 : 6}>
 							<div class="staples-plate">
 								{#if entry.card_inclusions.length === 0}
 									<p class="muted">No parsed tournament lists for this archetype yet.</p>
@@ -158,6 +176,21 @@
 	.share-fill {
 		height: 100%;
 		background: var(--color-primary);
+	}
+	.trend-cell {
+		font-size: 0.78rem;
+		white-space: nowrap;
+	}
+	.trend-up {
+		color: var(--color-success);
+		font-weight: 600;
+	}
+	.trend-down {
+		color: var(--color-error);
+		font-weight: 600;
+	}
+	.trend-flat {
+		color: var(--color-text-muted);
 	}
 	.expand-row td {
 		background: var(--color-bg-secondary);

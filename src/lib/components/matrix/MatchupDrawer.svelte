@@ -37,6 +37,7 @@
 	let editLost = 0;
 	let editDraws = 0;
 	let editOnPlay: boolean | null = null;
+	let editWonG1: boolean | null = null;
 	let editEventType: MatchRecord['event_type'] = 'testing';
 	let editEventName = '';
 	let editRound = '';
@@ -54,6 +55,7 @@
 		editLost = m.games_lost;
 		editDraws = m.draws;
 		editOnPlay = m.on_play_g1;
+		editWonG1 = m.won_g1 ?? null;
 		editEventType = m.event_type;
 		editEventName = m.event_name || '';
 		editRound = m.round_number ? String(m.round_number) : '';
@@ -96,6 +98,8 @@
 				games_lost: editLost,
 				draws: editDraws,
 				on_play_g1: editOnPlay,
+				won_g1:
+					editWon > 0 && editLost === 0 ? true : editLost > 0 && editWon === 0 ? false : editWonG1,
 				event_type: editEventType,
 				event_name: editEventName.trim(),
 				round_number: roundNumber,
@@ -239,6 +243,38 @@
 							{formatPct(diagnosis.play_draw_and_conversion.game_win_rate)}
 						</span>
 					</div>
+					{#if diagnosis.play_draw_and_conversion.game1 && diagnosis.play_draw_and_conversion.game1.total > 0}
+						<div class="split-row">
+							<span class="split-lbl">Game 1 Win %</span>
+							<div class="bar-track">
+								<div
+									class="bar-fill"
+									style="width: {pctWidth(diagnosis.play_draw_and_conversion.game1.win_rate)}"
+								></div>
+							</div>
+							<span class="split-val mono">
+								{formatPct(diagnosis.play_draw_and_conversion.game1.win_rate)} ({diagnosis
+									.play_draw_and_conversion.game1.wins}/{diagnosis.play_draw_and_conversion.game1
+									.total})
+							</span>
+						</div>
+					{/if}
+					{#if diagnosis.play_draw_and_conversion.postboard && diagnosis.play_draw_and_conversion.postboard.total > 0}
+						<div class="split-row">
+							<span class="split-lbl">Post-Board</span>
+							<div class="bar-track">
+								<div
+									class="bar-fill"
+									style="width: {pctWidth(diagnosis.play_draw_and_conversion.postboard.win_rate)}"
+								></div>
+							</div>
+							<span class="split-val mono">
+								{formatPct(diagnosis.play_draw_and_conversion.postboard.win_rate)} ({diagnosis
+									.play_draw_and_conversion.postboard.wins}/{diagnosis.play_draw_and_conversion
+									.postboard.total})
+							</span>
+						</div>
+					{/if}
 				</section>
 
 				<section class="drawer-sec">
@@ -386,6 +422,38 @@
 													</button>
 												</div>
 											</div>
+
+											{#if editWon > 0 && editLost > 0}
+												<div class="edit-row">
+													<span class="edit-lbl">Game 1</span>
+													<div class="edit-pills">
+														<button
+															type="button"
+															class="mini-pill"
+															class:active={editWonG1 === true}
+															on:click={() => (editWonG1 = true)}
+														>
+															Won G1
+														</button>
+														<button
+															type="button"
+															class="mini-pill"
+															class:active={editWonG1 === false}
+															on:click={() => (editWonG1 = false)}
+														>
+															Lost G1
+														</button>
+														<button
+															type="button"
+															class="mini-pill"
+															class:active={editWonG1 === null}
+															on:click={() => (editWonG1 = null)}
+														>
+															Unknown
+														</button>
+													</div>
+												</div>
+											{/if}
 
 											<div class="edit-grid-3">
 												<select class="select" bind:value={editEventType} aria-label="Event type">

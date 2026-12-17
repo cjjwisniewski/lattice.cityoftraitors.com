@@ -315,6 +315,7 @@
 						<CardImpactPanel
 							format={$formatStore}
 							{metagameEntries}
+							{decklists}
 							defaultPilotSlug={selected.archetype_slug}
 							isDemo={inDemo}
 						/>
