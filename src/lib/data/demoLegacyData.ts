@@ -18,25 +18,25 @@ export const DEMO_METAGAME_LEGACY: MetagameSnapshot = {
 	macro_breakdown: { aggro: 32.8, control: 27.6, combo: 39.6 },
 	entries: [
 		{
-			archetype_slug: 'ub-reanimator',
-			canonical_name: 'UB Reanimator',
-			macro_archetype: 'combo',
+			archetype_slug: 'dimir-tempo',
+			canonical_name: 'Dimir Tempo',
+			macro_archetype: 'aggro',
 			meta_share_pct: 14.8,
 			deck_count: 61,
 			card_inclusions: [
 				{
-					card: 'Entomb',
-					inclusion_pct: 100,
-					avg_copies: 4,
-					main_avg: 4,
+					card: 'Tamiyo, Inquisitive Student',
+					inclusion_pct: 96.7,
+					avg_copies: 3.9,
+					main_avg: 3.9,
 					side_avg: 0,
 					sample_size: 61
 				},
 				{
-					card: 'Reanimate',
+					card: 'Orcish Bowmasters',
 					inclusion_pct: 100,
-					avg_copies: 4,
-					main_avg: 4,
+					avg_copies: 3.9,
+					main_avg: 3.9,
 					side_avg: 0,
 					sample_size: 61
 				},
@@ -49,11 +49,11 @@ export const DEMO_METAGAME_LEGACY: MetagameSnapshot = {
 					sample_size: 61
 				},
 				{
-					card: 'Psychic Frog',
-					inclusion_pct: 91.8,
-					avg_copies: 3.7,
-					main_avg: 3.7,
-					side_avg: 0,
+					card: 'Barrowgoyf',
+					inclusion_pct: 88.5,
+					avg_copies: 2.9,
+					main_avg: 0.9,
+					side_avg: 2.0,
 					sample_size: 61
 				}
 			]
@@ -123,7 +123,15 @@ export const DEMO_METAGAME_LEGACY: MetagameSnapshot = {
 					sample_size: 40
 				},
 				{
-					card: 'Sowing Mycospawn',
+					card: 'Thought-Knot Seer',
+					inclusion_pct: 97.5,
+					avg_copies: 3.9,
+					main_avg: 3.9,
+					side_avg: 0,
+					sample_size: 40
+				},
+				{
+					card: "Kozilek's Command",
 					inclusion_pct: 95.0,
 					avg_copies: 3.8,
 					main_avg: 3.8,
@@ -342,7 +350,7 @@ export const DEMO_MATRIX_LEGACY: MatrixResponse = {
 				record: { wins: 29, losses: 22, draws: 0 }
 			},
 			cells: {
-				'ub-reanimator': makeCell(5, 6, 0, 26, 34),
+				'dimir-tempo': makeCell(5, 6, 0, 26, 34),
 				'red-stompy': makeCell(4, 3, 0, 18, 18),
 				'eldrazi-aggro': makeCell(6, 3, 0, 21, 15),
 				'rug-delver': makeCell(6, 2, 0, 24, 16),
@@ -352,11 +360,11 @@ export const DEMO_MATRIX_LEGACY: MatrixResponse = {
 			}
 		},
 		{
-			pilot_archetype_slug: 'ub-reanimator',
-			canonical_name: 'UB Reanimator',
-			macro_archetype: 'combo',
-			active_decklist_id: 'demo_dl_ub_reanimator_v13',
-			active_version_label: 'UB Reanimator v1.3',
+			pilot_archetype_slug: 'dimir-tempo',
+			canonical_name: 'Dimir Tempo',
+			macro_archetype: 'aggro',
+			active_decklist_id: 'demo_dl_dimir_tempo_v13',
+			active_version_label: 'Dimir Tempo v1.3',
 			summary: {
 				p_field: 0.5881,
 				raw_win_rate: 0.5789,
@@ -367,7 +375,7 @@ export const DEMO_MATRIX_LEGACY: MatrixResponse = {
 				record: { wins: 11, losses: 8, draws: 0 }
 			},
 			cells: {
-				'ub-reanimator': makeCell(2, 2, 0, 20, 20),
+				'dimir-tempo': makeCell(2, 2, 0, 20, 20),
 				'red-stompy': makeCell(3, 1, 0, 34, 26),
 				'eldrazi-aggro': makeCell(2, 1, 0, 16, 12),
 				'rug-delver': makeCell(2, 1, 0, 18, 14),
@@ -411,9 +419,9 @@ export const DEMO_DECKLISTS_LEGACY: PilotDecklist[] = [
 			'Leyline of the Void': 4,
 			'Faerie Macabre': 2,
 			Pyroblast: 3,
+			'Fiery Confluence': 2,
 			Abrade: 2,
-			'Disruptor Flute': 2,
-			'Shattering Spree': 2
+			'Disruptor Flute': 2
 		},
 		package_diff: {
 			package_id: 'pkg-l04c19',
@@ -436,7 +444,50 @@ export const DEMO_DECKLISTS_LEGACY: PilotDecklist[] = [
 				side: { "Tormod's Crypt": 2 }
 			}
 		},
-		sideboard_plans: {}
+		sideboard_plans: {
+			'dimir-tempo': {
+				in: { Pyroblast: 3, 'Fiery Confluence': 2 },
+				out: { 'Magus of the Moon': 2, 'The One Ring': 2, 'Chandra, Torch of Defiance': 1 },
+				notes:
+					'Chalice on 1 blanks Brainstorm, Ponder, Thoughtseize, and Fatal Push. Trim The One Ring because Orcish Bowmasters punishes extra draws, and cut Magus of the Moon (dies to Push/Bowmasters) while keeping Blood Moon; hold Pyroblast for Murktide Regent or to force through turn-1 prison pieces.'
+			},
+			'red-stompy': {
+				in: { Abrade: 2, 'Fiery Confluence': 2, 'Disruptor Flute': 2 },
+				out: { 'Chalice of the Void': 4, 'Magus of the Moon': 2 },
+				notes:
+					'Cut all 4 Chalice of the Void (zero 1-drops). Use Disruptor Flute on The One Ring (which is indestructible against Abrade) or Broadside Bombardiers, and save Abrade/Fiery Confluence for Bombardiers, Chrome Mox, and Fable tokens. On the draw, consider swapping 2 Blood Moon back for 2 Magus of the Moon.'
+			},
+			'eldrazi-aggro': {
+				in: { Abrade: 2, 'Fiery Confluence': 2 },
+				out: { 'Chalice of the Void': 4 },
+				notes:
+					'Mulligan aggressively for turn-1 Blood Moon or Magus of the Moon to shut off Eldrazi Temple, Ancient Tomb, and Cavern of Souls. Cut Chalice of the Void since Eldrazi runs virtually no 1-drops; save Abrade and Fury for Glaring Fleshraker before Spawn triggers snowball.'
+			},
+			'rug-delver': {
+				in: { Pyroblast: 3, 'Fiery Confluence': 2 },
+				out: { 'Magus of the Moon': 2, 'Chandra, Torch of Defiance': 2, 'The One Ring': 1 },
+				notes:
+					'Lead with Chalice on 1 or Blood Moon—RUG Delver runs almost no basics and leans heavily on 1-mana cantrips and Bolt. Cut Magus of the Moon since it dies to Lightning Bolt; hold Pyroblast for Murktide Regent or to force Chalice through Force of Will.'
+			},
+			painter: {
+				in: { Abrade: 2, 'Fiery Confluence': 2, 'Disruptor Flute': 2 },
+				out: { 'Blood Moon': 4, 'Magus of the Moon': 2 },
+				notes:
+					'Keep Chalice of the Void—Chalice on 1 stops Grindstone, Goblin Welder, and Pyroblast. Blood Moon is low-impact against Mono-Red Mountains (even though it kills Urza’s Saga); name Grindstone or Goblin Welder with Disruptor Flute and hold Abrade/Fiery Confluence for instant-speed combo disruption.'
+			},
+			lands: {
+				in: { 'Leyline of the Void': 4, 'Disruptor Flute': 2 },
+				out: { Fury: 4, 'Chandra, Torch of Defiance': 2 },
+				notes:
+					"Blood Moon and Magus of the Moon shut down Dark Depths, Thespian's Stage, and immediately kill Urza's Saga. Keep Chalice on 1 for Crop Rotation and Exploration; Leyline locks out Life from the Loam and Punishing Fire, and Disruptor Flute can name Boseiju, Who Endures or Thespian's Stage."
+			},
+			'uwx-control': {
+				in: { Pyroblast: 3, 'Disruptor Flute': 2 },
+				out: { Fury: 4, 'Magus of the Moon': 1 },
+				notes:
+					'Cut Fury since UWx Control presents few creature targets and pitching cards loses the attrition war. Resolve Chalice on 1 to blank Swords to Plowshares and cantrips, protect The One Ring and Chandra with Pyroblast, and name Teferi, Time Raveler or Narset with Disruptor Flute.'
+			}
+		}
 	},
 	{
 		decklist_id: 'demo_dl_red_stompy_v20',
@@ -469,12 +520,98 @@ export const DEMO_DECKLISTS_LEGACY: PilotDecklist[] = [
 			'Leyline of the Void': 4,
 			"Tormod's Crypt": 2,
 			Pyroblast: 3,
+			'Fiery Confluence': 2,
 			Abrade: 2,
-			'Disruptor Flute': 2,
-			'Shattering Spree': 2
+			'Disruptor Flute': 2
 		},
 		package_diff: null,
 		sideboard_plans: {}
+	},
+	{
+		decklist_id: 'demo_dl_dimir_tempo_v13',
+		user_id: 'demo_user',
+		format_id: 'legacy',
+		archetype_slug: 'dimir-tempo',
+		version_label: 'Dimir Tempo v1.3',
+		is_active: true,
+		created_utc: '2026-11-20T16:00:00Z',
+		parent_decklist_id: null,
+		moxfield_url: null,
+		maindeck: {
+			'Polluted Delta': 4,
+			'Flooded Strand': 2,
+			'Misty Rainforest': 2,
+			'Underground Sea': 4,
+			Wasteland: 4,
+			Island: 1,
+			Swamp: 1,
+			'Undercity Sewers': 1,
+			'Tamiyo, Inquisitive Student': 4,
+			'Orcish Bowmasters': 4,
+			'Murktide Regent': 3,
+			'Brazen Borrower': 2,
+			Brainstorm: 4,
+			Ponder: 4,
+			'Force of Will': 4,
+			Daze: 4,
+			Thoughtseize: 4,
+			'Fatal Push': 4,
+			'Snuff Out': 2,
+			'Spell Pierce': 2
+		},
+		sideboard: {
+			'Consign to Memory': 3,
+			'Force of Negation': 2,
+			Hydroblast: 3,
+			Barrowgoyf: 3,
+			'Surgical Extraction': 2,
+			'Toxic Deluge': 2
+		},
+		package_diff: null,
+		sideboard_plans: {
+			'red-stompy': {
+				in: { Hydroblast: 3, 'Force of Negation': 2, Barrowgoyf: 3 },
+				out: { 'Fatal Push': 4, 'Spell Pierce': 2, 'Snuff Out': 2 },
+				notes:
+					'Fetch basic Island and Swamp on turns 1–2 to insulate against Blood Moon. Force of Negation and Hydroblast answer turn-1 Chalice/Moon/Fable while Barrowgoyf stabilizes your life total; keep Orcish Bowmasters to punish The One Ring and Fable Chapter 2. On the draw, trim 2 Daze for 2 Consign to Memory.'
+			},
+			'eldrazi-aggro': {
+				in: { 'Consign to Memory': 3, Barrowgoyf: 2 },
+				out: { 'Fatal Push': 3, 'Spell Pierce': 2 },
+				notes:
+					"Consign to Memory is your MVP—it counters Eldrazi spells as well as cast triggers (Thought-Knot Seer, Devourer of Destiny, Kozilek's Command) even through Cavern of Souls. Trim Fatal Push and Spell Pierce since Sol lands pay {2} easily and most threats exceed 2 CMC."
+			},
+			'rug-delver': {
+				in: { Hydroblast: 3, Barrowgoyf: 2 },
+				out: { 'Force of Will': 4, 'Spell Pierce': 1 },
+				notes:
+					"Cut Force of Will in fair tempo mirrors to avoid 2-for-1 card disadvantage. Barrowgoyf and Murktide Regent take over combat, while Hydroblast answers Lightning Bolt, Dragon's Rage Channeler, and postboard Pyroblast."
+			},
+			'dimir-tempo': {
+				in: { Barrowgoyf: 3, 'Toxic Deluge': 2 },
+				out: { 'Force of Will': 4, 'Spell Pierce': 1 },
+				notes:
+					'Cut Force of Will in the mirror—card advantage decides long games. Barrowgoyf is the primary trump; remember Snuff Out cannot target black creatures (Orcish Bowmasters or Barrowgoyf), so trim it if they cut Murktide Regent.'
+			},
+			painter: {
+				in: { Hydroblast: 3, 'Consign to Memory': 3 },
+				out: { 'Snuff Out': 2, 'Spell Pierce': 2, Daze: 2 },
+				notes:
+					"Consign to Memory answers Painter's Servant, Grindstone, and Urza's Saga Chapter 3 triggers, while Hydroblast handles Goblin Welder, Fable, and Pyroblast. Cut Snuff Out (blanked if Painter names black) and trim Daze/Spell Pierce against Sol lands."
+			},
+			lands: {
+				in: { 'Surgical Extraction': 2, 'Force of Negation': 2, Barrowgoyf: 3 },
+				out: { 'Fatal Push': 4, 'Snuff Out': 2, 'Orcish Bowmasters': 1 },
+				notes:
+					'Hold Surgical Extraction strictly for Life from the Loam and use Force of Negation to exile Loam or Crop Rotation. Keep Brazen Borrower for Marit Lage and Wasteland for Stage/Depths; cut spot removal since Marit Lage is indestructible.'
+			},
+			'uwx-control': {
+				in: { 'Force of Negation': 2, Barrowgoyf: 3 },
+				out: { 'Fatal Push': 4, 'Snuff Out': 1 },
+				notes:
+					'Cut Fatal Push (few creature targets) and bring in Barrowgoyf and Force of Negation for Up the Beanstalk, Teferi, Time Raveler, and Forth Eorlingas!. Keep Orcish Bowmasters to punish cantrips and Beanstalk triggers; on the draw against Jeskai, trim 2 Daze for 2 Hydroblast.'
+			}
+		}
 	}
 ];
 
@@ -516,22 +653,27 @@ export const DEMO_MATCHES_LEGACY: MatchRecord[] = [
 		format_id: 'legacy',
 		pilot_archetype_slug: 'red-stompy',
 		pilot_decklist_id: 'demo_dl_red_stompy_v21',
-		opponent_archetype_slug: 'ub-reanimator',
+		opponent_archetype_slug: 'dimir-tempo',
 		games_won: 2,
 		games_lost: 1,
 		draws: 0,
 		on_play_g1: true,
+		won_g1: true,
 		event_type: 'paper_major',
 		tournament_id: 'demo-trn-ew-legacy',
 		major_event_id: 'legacy_ew-pittsburgh-2026',
 		round_number: 1,
 		event_name: 'Eternal Weekend Main Event',
 		observed_opponent_cards: [
-			{ name: 'Psychic Frog', game_seen: 'both' },
-			{ name: 'Entomb', game_seen: 'g1' }
+			{ name: 'Orcish Bowmasters', game_seen: 'both' },
+			{ name: 'Tamiyo, Inquisitive Student', game_seen: 'g1' }
 		],
-		pilot_notable_cards: [],
-		notes: 'Turn 1 Chalice on 1 + Faerie Macabre sniped Atraxa in G3.',
+		pilot_notable_cards: [
+			{ name: 'Chalice of the Void', game_seen: 'both' },
+			{ name: 'Pyroblast', game_seen: 'postboard' }
+		],
+		notes:
+			'Turn-1 Chalice on 1 blanked cantrips and Fatal Push; Pyroblast answered Murktide Regent in G3.',
 		played_utc: '2026-11-15T14:30:00Z'
 	},
 	{
@@ -545,17 +687,19 @@ export const DEMO_MATCHES_LEGACY: MatchRecord[] = [
 		games_lost: 0,
 		draws: 0,
 		on_play_g1: true,
+		won_g1: true,
 		event_type: 'paper_major',
 		tournament_id: 'demo-trn-ew-legacy',
 		major_event_id: 'legacy_ew-pittsburgh-2026',
 		round_number: 2,
 		event_name: 'Eternal Weekend Main Event',
 		observed_opponent_cards: [
-			{ name: 'Sowing Mycospawn', game_seen: 'g1' },
+			{ name: 'Thought-Knot Seer', game_seen: 'g1' },
 			{ name: 'Eldrazi Temple', game_seen: 'both' }
 		],
-		pilot_notable_cards: [],
-		notes: 'Turn 1 Blood Moon off City of Traitors locked out both games.',
+		pilot_notable_cards: [{ name: 'Blood Moon', game_seen: 'both' }],
+		notes:
+			'Turn-1 Blood Moon off City of Traitors shut off Eldrazi Temple and Ancient Tomb in both games.',
 		played_utc: '2026-11-15T15:40:00Z'
 	},
 	{
@@ -569,6 +713,7 @@ export const DEMO_MATCHES_LEGACY: MatchRecord[] = [
 		games_lost: 1,
 		draws: 0,
 		on_play_g1: false,
+		won_g1: false,
 		event_type: 'paper_major',
 		tournament_id: 'demo-trn-ew-legacy',
 		major_event_id: 'legacy_ew-pittsburgh-2026',
@@ -578,8 +723,12 @@ export const DEMO_MATCHES_LEGACY: MatchRecord[] = [
 			{ name: 'Daze', game_seen: 'g1' },
 			{ name: 'Wasteland', game_seen: 'both' }
 		],
-		pilot_notable_cards: [],
-		notes: 'Broadside Bombardiers + Fury stabilized on 6 life.',
+		pilot_notable_cards: [
+			{ name: 'Broadside Bombardiers', game_seen: 'both' },
+			{ name: 'Pyroblast', game_seen: 'postboard' }
+		],
+		notes:
+			'Pyroblast forced Chalice through Force of Will in G2; Broadside Bombardiers + Fury stabilized at 6 life in G3.',
 		played_utc: '2026-11-15T16:50:00Z'
 	},
 	{
@@ -593,6 +742,7 @@ export const DEMO_MATCHES_LEGACY: MatchRecord[] = [
 		games_lost: 2,
 		draws: 0,
 		on_play_g1: false,
+		won_g1: false,
 		event_type: 'paper_major',
 		tournament_id: 'demo-trn-ew-legacy',
 		major_event_id: 'legacy_ew-pittsburgh-2026',
@@ -603,7 +753,8 @@ export const DEMO_MATCHES_LEGACY: MatchRecord[] = [
 			{ name: 'Grindstone', game_seen: 'both' }
 		],
 		pilot_notable_cards: [],
-		notes: 'Blood Moon is blank here; needed Abrade + Disruptor Flute earlier.',
+		notes:
+			'Blood Moon was low-impact against Mono-Red Mountains; needed Chalice on 1, Abrade, or Disruptor Flute earlier.',
 		played_utc: '2026-11-15T18:00:00Z'
 	},
 	{
@@ -617,6 +768,7 @@ export const DEMO_MATCHES_LEGACY: MatchRecord[] = [
 		games_lost: 0,
 		draws: 0,
 		on_play_g1: true,
+		won_g1: true,
 		event_type: 'paper_major',
 		tournament_id: 'demo-trn-ew-legacy',
 		major_event_id: 'legacy_ew-pittsburgh-2026',
@@ -626,8 +778,12 @@ export const DEMO_MATCHES_LEGACY: MatchRecord[] = [
 			{ name: 'Dark Depths', game_seen: 'g1' },
 			{ name: 'Life from the Loam', game_seen: 'both' }
 		],
-		pilot_notable_cards: [],
-		notes: 'Magus of the Moon + Blood Moon shut down Stage/Depths cleanly.',
+		pilot_notable_cards: [
+			{ name: 'Blood Moon', game_seen: 'both' },
+			{ name: 'Disruptor Flute', game_seen: 'postboard' }
+		],
+		notes:
+			"Blood Moon shut down Stage/Depths and killed Urza's Saga; Disruptor Flute on Boseiju, Who Endures locked G2.",
 		played_utc: '2026-11-15T19:15:00Z'
 	},
 	{
@@ -641,6 +797,7 @@ export const DEMO_MATCHES_LEGACY: MatchRecord[] = [
 		games_lost: 2,
 		draws: 0,
 		on_play_g1: false,
+		won_g1: true,
 		event_type: 'paper_major',
 		tournament_id: 'demo-trn-ew-legacy',
 		major_event_id: 'legacy_ew-pittsburgh-2026',
@@ -650,8 +807,9 @@ export const DEMO_MATCHES_LEGACY: MatchRecord[] = [
 			{ name: 'Swords to Plowshares', game_seen: 'both' },
 			{ name: 'Prismatic Ending', game_seen: 'postboard' }
 		],
-		pilot_notable_cards: [],
-		notes: 'Basic Plains + Prismatic Ending answered early Chalice & Ring.',
+		pilot_notable_cards: [{ name: 'The One Ring', game_seen: 'both' }],
+		notes:
+			'Basic Plains + Prismatic Ending answered early Chalice; Teferi, Time Raveler bounced The One Ring in G3.',
 		played_utc: '2026-11-15T20:25:00Z'
 	}
 ];
@@ -682,6 +840,21 @@ export function buildLegacyDemoDiagnosis(pilotSlug: string, oppSlug: string): Ma
 		(m) =>
 			m.pilot_archetype_slug === row.pilot_archetype_slug && m.opponent_archetype_slug === oppSlug
 	);
+
+	const activeDemoList = DEMO_DECKLISTS_LEGACY.find(
+		(d) => d.archetype_slug === row.pilot_archetype_slug && d.is_active
+	);
+	const rawSbPlan = activeDemoList?.sideboard_plans?.[oppSlug];
+	const demoSideboardPlan =
+		activeDemoList && rawSbPlan
+			? {
+					decklist_id: activeDemoList.decklist_id,
+					version_label: activeDemoList.version_label,
+					in: rawSbPlan.in || {},
+					out: rawSbPlan.out || {},
+					notes: rawSbPlan.notes || ''
+				}
+			: null;
 
 	return {
 		format: 'legacy',
@@ -720,24 +893,24 @@ export function buildLegacyDemoDiagnosis(pilotSlug: string, oppSlug: string): Ma
 				onPlayWr !== null && onDrawWr !== null ? Number((onPlayWr - onDrawWr).toFixed(4)) : null
 		},
 		inclusion_deltas:
-			oppSlug === 'ub-reanimator' && row.pilot_archetype_slug === 'red-stompy'
+			oppSlug === 'eldrazi-aggro' && row.pilot_archetype_slug === 'red-stompy'
 				? [
 						{
 							type: 'package',
 							cards: ['Magus of the Moon', 'Faerie Macabre'],
 							label: 'PKG-L04 (+2 Magus of the Moon, +2 Faerie Macabre)',
 							confounded: true,
-							with_cohort: { wins: 4, total: 6, win_rate: 0.6667 },
-							without_cohort: { wins: 1, total: 5, win_rate: 0.2 },
-							delta_inclusion: 0.4667
+							with_cohort: { wins: 4, total: 5, win_rate: 0.8 },
+							without_cohort: { wins: 2, total: 4, win_rate: 0.5 },
+							delta_inclusion: 0.3
 						}
 					]
 				: [],
 		nemesis_deltas:
-			oppSlug === 'ub-reanimator'
+			oppSlug === 'dimir-tempo'
 				? [
 						{
-							card_name: 'Psychic Frog',
+							card_name: 'Orcish Bowmasters',
 							seen_cohort: { wins: 2, total: 6, win_rate: 0.3333 },
 							unseen_cohort: { wins: 3, total: 5, win_rate: 0.6 },
 							delta_nemesis: -0.2667
@@ -753,6 +926,7 @@ export function buildLegacyDemoDiagnosis(pilotSlug: string, oppSlug: string): Ma
 							}
 						]
 					: [],
+		sideboard_plan: demoSideboardPlan,
 		match_history: history
 	};
 }

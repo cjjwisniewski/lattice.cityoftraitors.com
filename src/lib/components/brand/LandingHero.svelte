@@ -74,7 +74,7 @@
 							rec: '4-7',
 							cls: 'heat-neg-strong',
 							split: 'Play 3-3 · Draw 1-4',
-							delta: 'Nemesis: Stifle -22.1%'
+							delta: 'Nemesis: Annul -22.1%'
 						},
 						{
 							wr: '50.0%',
@@ -88,14 +88,14 @@
 							rec: '10-4',
 							cls: 'heat-pos-strong',
 							split: 'Play 6-1 · Draw 4-3',
-							delta: '+4 Parallax Wave +19.2% Δ'
+							delta: '+3 Hydroblast +19.2% Δ'
 						},
 						{
 							wr: '57.1%',
 							rec: '8-6',
 							cls: 'heat-pos-mild',
 							split: 'Play 5-2 · Draw 3-4',
-							delta: '+2 City of Solitude +15.0% Δ'
+							delta: '+2 Swords to Plowshares +15.0% Δ'
 						}
 					]
 				},
@@ -108,7 +108,7 @@
 							rec: '4-6',
 							cls: 'heat-neg-mild',
 							split: 'Play 3-2 · Draw 1-4',
-							delta: 'Mirror: +2 Blue Elemental Blast'
+							delta: '+2 Annul +11.4% Δ'
 						},
 						{
 							wr: '66.7%',
@@ -129,7 +129,7 @@
 							rec: '7-5',
 							cls: 'heat-pos-mild',
 							split: 'Play 4-2 · Draw 3-3',
-							delta: 'Nemesis: Cabal Therapy -14.6%'
+							delta: 'Nemesis: Pernicious Deed -14.6%'
 						}
 					]
 				}
@@ -137,7 +137,7 @@
 		},
 		legacy: {
 			opponents: [
-				{ name: 'UB Reanimator', share: '14.8%' },
+				{ name: 'Dimir Tempo', share: '14.8%' },
 				{ name: 'Red Stompy', share: '11.4%' },
 				{ name: 'Eldrazi Aggro', share: '9.7%' },
 				{ name: 'RUG Delver', share: '8.5%' }
@@ -152,7 +152,7 @@
 							rec: '5-6',
 							cls: 'heat-even',
 							split: 'Play 3-2 · Draw 2-4',
-							delta: '+2 Faerie Macabre +24.5% Δ'
+							delta: '+3 Pyroblast +18.2% Δ'
 						},
 						{
 							wr: '57.1%',
@@ -173,12 +173,12 @@
 							rec: '6-2',
 							cls: 'heat-pos-strong',
 							split: 'Play 3-1 · Draw 3-1',
-							delta: '+4 Chalice of the Void +22.0% Δ'
+							delta: '+2 Fiery Confluence +14.5% Δ'
 						}
 					]
 				},
 				{
-					pilot: 'UB Reanimator',
+					pilot: 'Dimir Tempo',
 					pField: '58.8%',
 					cells: [
 						{
@@ -186,28 +186,28 @@
 							rec: '5-5',
 							cls: 'heat-even',
 							split: 'Play 3-2 · Draw 2-3',
-							delta: '+2 Surgical Extraction +11.2% Δ'
+							delta: '+3 Barrowgoyf +16.7% Δ'
 						},
 						{
 							wr: '63.6%',
 							rec: '7-4',
 							cls: 'heat-pos-strong',
 							split: 'Play 4-2 · Draw 3-2',
-							delta: '+2 Brazen Borrower +14.8% Δ'
+							delta: '+3 Hydroblast +14.8% Δ'
 						},
 						{
 							wr: '62.5%',
 							rec: '5-3',
 							cls: 'heat-pos-strong',
 							split: 'Play 3-1 · Draw 2-2',
-							delta: 'Nemesis: Leyline of the Void -21.0%'
+							delta: '+3 Consign to Memory +21.0% Δ'
 						},
 						{
 							wr: '55.6%',
 							rec: '5-4',
 							cls: 'heat-pos-mild',
 							split: 'Play 3-2 · Draw 2-2',
-							delta: '+3 Barrowgoyf +16.7% Δ'
+							delta: '+3 Hydroblast +14.2% Δ'
 						}
 					]
 				},
@@ -220,7 +220,7 @@
 							rec: '4-5',
 							cls: 'heat-neg-mild',
 							split: 'Play 3-2 · Draw 1-3',
-							delta: 'Nemesis: Psychic Frog -18.5%'
+							delta: 'Nemesis: Barrowgoyf -18.5%'
 						},
 						{
 							wr: '37.5%',
@@ -234,7 +234,7 @@
 							rec: '4-3',
 							cls: 'heat-pos-mild',
 							split: 'Play 3-1 · Draw 1-2',
-							delta: '+4 Wasteland +14.0% Δ'
+							delta: '+3 Consign to Memory +19.0% Δ'
 						},
 						{
 							wr: '50.0%',

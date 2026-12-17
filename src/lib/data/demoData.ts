@@ -525,9 +525,97 @@ export const DEMO_DECKLISTS: PilotDecklist[] = [
 		},
 		sideboard_plans: {
 			sligh: {
-				in: { Warmth: 2, 'Circle of Protection: Red': 2, 'Blue Elemental Blast': 2 },
-				out: { Standstill: 2, Humility: 2, 'Fact or Fiction': 2 },
-				notes: 'Keep cheap interaction; prioritize resolving Warmth before Sulfuric Vortex.'
+				in: {
+					Hydroblast: 3,
+					'Blue Elemental Blast': 2,
+					Warmth: 2,
+					'Circle of Protection: Red': 2,
+					'Seal of Cleansing': 1
+				},
+				out: {
+					Standstill: 4,
+					Humility: 2,
+					'Phyrexian Furnace': 2,
+					"Nevinyrral's Disk": 1,
+					'Fact or Fiction': 1
+				},
+				notes:
+					'Fetch basic Island and Plains early to dodge Price of Progress and Wasteland. Save Hydroblast/BEB and Seal of Cleansing for Sulfuric Vortex (which shuts off Warmth) and Cursed Scroll; on the draw, trim a second Fact or Fiction for the second Seal of Cleansing.'
+			},
+			replenish: {
+				in: {
+					'Seal of Cleansing': 2,
+					Annul: 2,
+					"Tormod's Crypt": 2
+				},
+				out: {
+					'Wrath of God': 2,
+					Humility: 2,
+					'Powder Keg': 2
+				},
+				notes:
+					"Never tap out past turn 3. Hold Annul for Attunement or City of Solitude, keep Counterspell strictly for Replenish, and pre-stage Seal of Cleansing and Tormod's Crypt so you can interact even if City of Solitude resolves. Trim Swords to Plowshares only if they show no Meddling Mages."
+			},
+			stiflenought: {
+				in: {
+					Annul: 2,
+					'Seal of Cleansing': 2
+				},
+				out: {
+					'Wrath of God': 2,
+					'Phyrexian Furnace': 2
+				},
+				notes:
+					'Hold 1-mana interaction (Swords to Plowshares, Annul) from turn 2 onward and avoid cracking Flooded Strand into open U until you can play around Stifle. Pre-staging Seal of Cleansing or ticking Powder Keg to 1 taxes their counters, though remember Stifle can counter Seal or Keg activations.'
+			},
+			elves: {
+				in: {
+					'Seal of Cleansing': 2,
+					Annul: 2
+				},
+				out: {
+					'Phyrexian Furnace': 2,
+					Standstill: 2
+				},
+				notes:
+					"Prioritize Swords to Plowshares on Priest of Titania and Wasteland on Gaea's Cradle. Seal of Cleansing and Annul answer Survival of the Fittest and postboard Choke; keep Counterspell up to protect Humility from Naturalize, and trim a third Standstill on the draw."
+			},
+			terrageddon: {
+				in: {
+					"Tormod's Crypt": 2,
+					'Seal of Cleansing': 2
+				},
+				out: {
+					'Decree of Justice': 2,
+					'Fact or Fiction': 1,
+					"Nevinyrral's Disk": 1
+				},
+				notes:
+					"Keep 2-mana countermagic up for turn-3 Armageddon or Cataclysm off Mox Diamond. Tormod's Crypt and Phyrexian Furnace shrink Terravore for 0–1 mana even after lands are gone; pre-stage Seal of Cleansing for Sylvan Library or postboard Choke, and avoid cracking Flooded Strand unnecessarily so you don't grow Terravore."
+			},
+			'the-rock': {
+				in: {
+					'Seal of Cleansing': 2,
+					Annul: 2
+				},
+				out: {
+					'Powder Keg': 2,
+					'Mana Leak': 2
+				},
+				notes:
+					'Annul and Seal of Cleansing are strictly for Pernicious Deed, Recurring Nightmare, and postboard Choke. Keep Phyrexian Furnace to exile Genesis and Cabal Therapy flashback; hold Decree of Justice to cycle only once Pernicious Deed is off the board, since Deed for X=0 wipes all Soldier tokens.'
+			},
+			landstill: {
+				in: {
+					Annul: 2,
+					'Seal of Cleansing': 2
+				},
+				out: {
+					'Wrath of God': 2,
+					'Phyrexian Furnace': 2
+				},
+				notes:
+					"Never break Standstill on your own turn; force them to act on your end step with Mishra's Factory or Faerie Conclave. Save Annul for Standstill, Humility, and Nevinyrral's Disk, use Seal of Cleansing on animated Mishra's Factory or Humility, and prioritize Dust Bowl to win the manland war."
 			}
 		},
 		is_active: true,
@@ -576,47 +664,6 @@ export const DEMO_DECKLISTS: PilotDecklist[] = [
 		sideboard_plans: {},
 		is_active: false,
 		created_utc: '2026-11-10T12:00:00Z'
-	},
-	{
-		decklist_id: 'demo_dl_reanimator_v10',
-		user_id: 'demo_user',
-		format_id: 'legacy',
-		archetype_slug: 'ub-reanimator',
-		version_label: 'v1.0',
-		parent_decklist_id: null,
-		maindeck: {
-			'Polluted Delta': 4,
-			'Misty Rainforest': 4,
-			'Underground Sea': 3,
-			Swamp: 2,
-			Island: 1,
-			'Lotus Petal': 4,
-			'Dark Ritual': 4,
-			Entomb: 4,
-			Reanimate: 4,
-			'Animate Dead': 3,
-			Exhume: 2,
-			Brainstorm: 4,
-			Ponder: 4,
-			'Force of Will': 4,
-			Daze: 3,
-			Thoughtseize: 4,
-			'Atraxa, Grand Unifier': 3,
-			'Archon of Cruelty': 2,
-			Griselbrand: 1
-		},
-		sideboard: {
-			'Force of Negation': 2,
-			'Show and Tell': 3,
-			'Dauthi Voidwalker': 3,
-			'Brazen Borrower': 2,
-			Massacre: 2,
-			'Fatal Push': 3
-		},
-		package_diff: null,
-		sideboard_plans: {},
-		is_active: false,
-		created_utc: '2026-11-18T12:00:00Z'
 	},
 	...DEMO_DECKLISTS_LEGACY
 ];
@@ -682,6 +729,7 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 1,
 		draws: 0,
 		on_play_g1: true,
+		won_g1: false,
 		event_type: 'paper_major',
 		event_name: 'LobsterCon 2026 Main Event',
 		tournament_id: 'demo-trn-lobstercon',
@@ -690,7 +738,7 @@ export const DEMO_MATCHES: MatchRecord[] = [
 			{ name: 'City of Solitude', game_seen: 'postboard' },
 			{ name: 'Parallax Wave', game_seen: 'both' }
 		],
-		pilot_notable_cards: [],
+		pilot_notable_cards: [{ name: 'Seal of Cleansing', game_seen: 'postboard' }],
 		notes:
 			'Pre-staged Seal of Cleansing for Parallax Wave and held Counterspell up strictly for Replenish.',
 		played_utc: '2026-11-29T14:40:00Z'
@@ -706,6 +754,7 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 2,
 		draws: 0,
 		on_play_g1: false,
+		won_g1: false,
 		event_type: 'paper_major',
 		event_name: 'LobsterCon 2026 Main Event',
 		tournament_id: 'demo-trn-lobstercon',
@@ -730,6 +779,7 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 1,
 		draws: 0,
 		on_play_g1: true,
+		won_g1: false,
 		event_type: 'paper_major',
 		event_name: 'LobsterCon 2026 Main Event',
 		tournament_id: 'demo-trn-lobstercon',
@@ -738,7 +788,10 @@ export const DEMO_MATCHES: MatchRecord[] = [
 			{ name: 'Sulfuric Vortex', game_seen: 'both' },
 			{ name: 'Pyroblast', game_seen: 'postboard' }
 		],
-		pilot_notable_cards: [],
+		pilot_notable_cards: [
+			{ name: 'Warmth', game_seen: 'postboard' },
+			{ name: 'Hydroblast', game_seen: 'postboard' }
+		],
 		notes: 'Turn-2 Warmth gained 10 life before Hydroblast answered Sulfuric Vortex cleanly.',
 		played_utc: '2026-11-29T11:50:00Z'
 	},
@@ -753,6 +806,7 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 0,
 		draws: 0,
 		on_play_g1: false,
+		won_g1: true,
 		event_type: 'paper_major',
 		event_name: 'LobsterCon 2026 Main Event',
 		tournament_id: 'demo-trn-lobstercon',
@@ -761,7 +815,10 @@ export const DEMO_MATCHES: MatchRecord[] = [
 			{ name: 'Phyrexian Dreadnought', game_seen: 'both' },
 			{ name: 'Stifle', game_seen: 'both' }
 		],
-		pilot_notable_cards: [],
+		pilot_notable_cards: [
+			{ name: 'Swords to Plowshares', game_seen: 'both' },
+			{ name: 'Humility', game_seen: 'postboard' }
+		],
 		notes:
 			'Kept open mana for Swords to Plowshares and Powder Keg; Humility blanked G2 Dreadnought.',
 		played_utc: '2026-11-29T10:15:00Z'
@@ -777,12 +834,13 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 2,
 		draws: 0,
 		on_play_g1: false,
+		won_g1: false,
 		event_type: 'paper_local',
 		event_name: 'New England Premodern Monthly',
 		tournament_id: 'demo-trn-monthly',
 		round_number: 5,
 		observed_opponent_cards: [{ name: 'Armageddon', game_seen: 'both' }],
-		pilot_notable_cards: [],
+		pilot_notable_cards: [{ name: 'Humility', game_seen: 'postboard' }],
 		notes:
 			'Semifinal: won G2 off Humility + Factory, lost G3 to Cataclysm after fetchlands left bin stocked.',
 		played_utc: '2026-11-22T17:45:00Z'
@@ -798,13 +856,15 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 1,
 		draws: 1,
 		on_play_g1: true,
+		won_g1: true,
 		event_type: 'paper_local',
 		event_name: 'New England Premodern Monthly',
 		tournament_id: 'demo-trn-monthly',
 		round_number: 4,
 		observed_opponent_cards: [{ name: 'Decree of Justice', game_seen: 'both' }],
-		pilot_notable_cards: [],
-		notes: 'Clean ID/draw in round 4 after splitting two 25-minute Humility-Factory stalemates.',
+		pilot_notable_cards: [{ name: 'Dust Bowl', game_seen: 'both' }],
+		notes:
+			'Unintentional draw in turns after splitting two 25-minute manland-and-Dust-Bowl grinds; Annul stopped G2 Standstill.',
 		played_utc: '2026-11-22T16:10:00Z'
 	},
 	{
@@ -818,14 +878,18 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 0,
 		draws: 0,
 		on_play_g1: true,
+		won_g1: true,
 		event_type: 'paper_local',
 		event_name: 'New England Premodern Monthly',
 		tournament_id: 'demo-trn-monthly',
 		round_number: 3,
 		observed_opponent_cards: [{ name: 'Pernicious Deed', game_seen: 'both' }],
-		pilot_notable_cards: [],
+		pilot_notable_cards: [
+			{ name: 'Seal of Cleansing', game_seen: 'postboard' },
+			{ name: 'Decree of Justice', game_seen: 'both' }
+		],
 		notes:
-			'Seal of Cleansing checked Pernicious Deed on board while Decree cycled around Cabal Therapy.',
+			'Annul and Seal of Cleansing kept Pernicious Deed off the board, then EOT cycled Decree of Justice closed cleanly.',
 		played_utc: '2026-11-22T14:45:00Z'
 	},
 	{
@@ -839,6 +903,7 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 1,
 		draws: 0,
 		on_play_g1: true,
+		won_g1: true,
 		event_type: 'paper_local',
 		event_name: 'New England Premodern Monthly',
 		tournament_id: 'demo-trn-monthly',
@@ -847,9 +912,9 @@ export const DEMO_MATCHES: MatchRecord[] = [
 			{ name: "Gaea's Cradle", game_seen: 'both' },
 			{ name: 'Naturalize', game_seen: 'postboard' }
 		],
-		pilot_notable_cards: [],
+		pilot_notable_cards: [{ name: 'Humility', game_seen: 'both' }],
 		notes:
-			'Humility turned off Priest of Titania and Deranged Hermit even through postboard Naturalize.',
+			'Counterspell protected Humility from postboard Naturalize, turning off Priest of Titania and Deranged Hermit.',
 		played_utc: '2026-11-22T13:15:00Z'
 	},
 	{
@@ -863,14 +928,15 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 1,
 		draws: 0,
 		on_play_g1: false,
+		won_g1: false,
 		event_type: 'paper_local',
 		event_name: 'New England Premodern Monthly',
 		tournament_id: 'demo-trn-monthly',
 		round_number: 1,
 		observed_opponent_cards: [{ name: 'Vision Charm', game_seen: 'both' }],
-		pilot_notable_cards: [],
+		pilot_notable_cards: [{ name: 'Seal of Cleansing', game_seen: 'postboard' }],
 		notes:
-			'Disenchant + Swords to Plowshares overwhelmed protection; never cracked into Standstill blindly.',
+			'Seal of Cleansing + Swords to Plowshares overwhelmed counter backup; never cracked Flooded Strand into open U.',
 		played_utc: '2026-11-22T11:30:00Z'
 	},
 	{
@@ -884,14 +950,15 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 2,
 		draws: 0,
 		on_play_g1: false,
+		won_g1: false,
 		event_type: 'league',
 		event_name: 'MTGO Premodern Testing',
 		tournament_id: null,
 		round_number: null,
 		observed_opponent_cards: [{ name: 'City of Solitude', game_seen: 'postboard' }],
-		pilot_notable_cards: [],
+		pilot_notable_cards: [{ name: 'Annul', game_seen: 'postboard' }],
 		notes:
-			'Tapped low for Fact or Fiction; City of Solitude resolved G3 and locked out Counterspell.',
+			'Annul stopped turn-3 Attunement in G2; tapped too low for Fact or Fiction in G3 and let City of Solitude resolve.',
 		played_utc: '2026-11-25T20:10:00Z'
 	},
 	{
@@ -905,14 +972,15 @@ export const DEMO_MATCHES: MatchRecord[] = [
 		games_lost: 0,
 		draws: 0,
 		on_play_g1: true,
+		won_g1: true,
 		event_type: 'testing',
 		event_name: 'MTGO Premodern Testing',
 		tournament_id: null,
 		round_number: null,
 		observed_opponent_cards: [{ name: 'Lightning Bolt', game_seen: 'both' }],
-		pilot_notable_cards: [],
+		pilot_notable_cards: [{ name: 'Warmth', game_seen: 'postboard' }],
 		notes:
-			'Dust Bowl pinned Wasteland-light 19-land Sligh off second red source after Warmth landed.',
+			'Fetched basic Island and Plains to blank Price of Progress; turn-2 Warmth plus Hydroblast on Sulfuric Vortex locked up G2.',
 		played_utc: '2026-11-24T19:00:00Z'
 	},
 	...DEMO_MATCHES_LEGACY
@@ -1100,9 +1168,9 @@ function buildScenarioMap(pilotSlug: string): Record<string, MatchupScenario> {
 						{ name: 'Attunement', game_seen: 'g1' },
 						{ name: 'City of Solitude', game_seen: 'postboard' }
 					],
-					pilot_notable_cards: [],
+					pilot_notable_cards: [{ name: 'Annul', game_seen: 'postboard' }],
 					notes:
-						'Anchored Annul on turn-1 Attunement G2; G3 lost when City of Solitude bypassed Counterspell.',
+						'Annul stopped turn-3 Attunement in G2; tapped too low for Fact or Fiction in G3 and let City of Solitude resolve.',
 					played_utc: '2026-11-25T20:10:00Z'
 				}
 			]
@@ -1170,9 +1238,9 @@ function buildScenarioMap(pilotSlug: string): Record<string, MatchupScenario> {
 					tournament_id: 'demo-trn-monthly',
 					round_number: 1,
 					observed_opponent_cards: [{ name: 'Vision Charm', game_seen: 'both' }],
-					pilot_notable_cards: [],
+					pilot_notable_cards: [{ name: 'Powder Keg', game_seen: 'both' }],
 					notes:
-						'Fought through double Stifle on Flooded Strand G2; Powder Keg cleared phased-in 12/12 G3.',
+						'Played around Stifle on Flooded Strand in G2; Powder Keg on 1 cleared phased-in 12/12 in G3.',
 					played_utc: '2026-11-22T11:30:00Z'
 				}
 			]
@@ -1319,9 +1387,12 @@ function buildScenarioMap(pilotSlug: string): Record<string, MatchupScenario> {
 						{ name: 'Pernicious Deed', game_seen: 'both' },
 						{ name: 'Ravenous Baloth', game_seen: 'g1' }
 					],
-					pilot_notable_cards: [],
+					pilot_notable_cards: [
+						{ name: 'Seal of Cleansing', game_seen: 'postboard' },
+						{ name: 'Decree of Justice', game_seen: 'both' }
+					],
 					notes:
-						'Seal of Cleansing answered Pernicious Deed cleanly while cycled Decree of Justice Soldier tokens dodged sorcery sweepers.',
+						'Annul and Seal of Cleansing kept Pernicious Deed off the board, then EOT cycled Decree of Justice closed cleanly.',
 					played_utc: '2026-11-22T14:45:00Z'
 				}
 			]
@@ -1348,9 +1419,9 @@ function buildScenarioMap(pilotSlug: string): Record<string, MatchupScenario> {
 					tournament_id: 'demo-trn-monthly',
 					round_number: 4,
 					observed_opponent_cards: [{ name: 'Decree of Justice', game_seen: 'both' }],
-					pilot_notable_cards: [],
+					pilot_notable_cards: [{ name: 'Dust Bowl', game_seen: 'both' }],
 					notes:
-						'Patient Dust Bowl sequencing won G1; G3 ran to turns after overlapping Humility and Mishra’s Factory.',
+						'Patient Dust Bowl sequencing won G1; G3 went to turns after Annul and Seal of Cleansing traded over Mishra’s Factory.',
 					played_utc: '2026-11-22T16:10:00Z'
 				}
 			]
