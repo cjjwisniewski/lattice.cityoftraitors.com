@@ -1,4 +1,10 @@
-import type { ConfidenceTier, MatrixCell, ViewMode } from '$lib/types/lattice';
+import type {
+	ConfidenceTier,
+	MatrixCell,
+	MatrixColumn,
+	MatrixRow,
+	ViewMode
+} from '$lib/types/lattice';
 
 export function bayesianWinRate(wins: number, total: number, k = 4, prior = 0.5): number {
 	if (total <= 0) return prior;
@@ -56,6 +62,135 @@ export function formatRecord(wins: number, losses: number, draws = 0): string {
 export function getMatrixCellCount(cell: MatrixCell | undefined, viewMode: ViewMode): number {
 	if (!cell) return 0;
 	return viewMode === 'community' ? cell.community_total : cell.total;
+}
+
+export function hasMatrixCellData(cell: MatrixCell | undefined, viewMode: ViewMode): boolean {
+	if (!cell) return false;
+	if (viewMode === 'community') return cell.community_total > 0;
+	if (viewMode === 'delta') return cell.delta_pilot !== null && cell.delta_pilot !== undefined;
+	return cell.total > 0;
+}
+
+function getColumnTotalCount(
+	colSlug: string,
+	rows: MatrixRow[],
+	viewMode: ViewMode,
+	focusPilotSlug?: string | null
+): number {
+	if (focusPilotSlug) {
+		const focusedRow = rows.find((r) => r.pilot_archetype_slug === focusPilotSlug);
+		if (focusedRow) return getMatrixCellCount(focusedRow.cells[colSlug], viewMode);
+	}
+	let sum = 0;
+	for (const row of rows) {
+		sum += getMatrixCellCount(row.cells[colSlug], viewMode);
+	}
+	return sum;
+}
+
+export function sortMatrixColumnsByData(
+	columns: MatrixColumn[],
+	rows: MatrixRow[],
+	viewMode: ViewMode,
+	focusPilotSlug?: string | null
+): { sorted: MatrixColumn[]; playedCount: number; unplayedCount: number } {
+	const focusedRow = focusPilotSlug
+		? (rows.find((r) => r.pilot_archetype_slug === focusPilotSlug) ?? null)
+		: null;
+
+	const enriched = columns.map((col, index) => {
+		const hasAnyData = rows.some((row) => hasMatrixCellData(row.cells[col.archetype_slug], viewMode));
+		const hasFocusedData = focusedRow
+			? hasMatrixCellData(focusedRow.cells[col.archetype_slug], viewMode)
+			: hasAnyData;
+		const totalCount = getColumnTotalCount(col.archetype_slug, rows, viewMode, focusPilotSlug);
+		return { col, index, hasAnyData, hasFocusedData, totalCount };
+	});
+
+	enriched.sort((a, b) => {
+		if (a.hasFocusedData !== b.hasFocusedData) return a.hasFocusedData ? -1 : 1;
+		if (a.hasAnyData !== b.hasAnyData) return a.hasAnyData ? -1 : 1;
+		if (b.col.meta_share_pct !== a.col.meta_share_pct) {
+			return b.col.meta_share_pct - a.col.meta_share_pct;
+		}
+		if (b.totalCount !== a.totalCount) return b.totalCount - a.totalCount;
+		return a.index - b.index;
+	});
+
+	const playedCount = enriched.filter((item) =>
+		focusedRow ? item.hasFocusedData : item.hasAnyData
+	).length;
+
+	return {
+		sorted: enriched.map((item) => item.col),
+		playedCount,
+		unplayedCount: enriched.length - playedCount
+	};
+}
+
+export function partitionRowMatchups(
+	row: MatrixRow,
+	columns: MatrixColumn[],
+	viewMode: ViewMode
+): { played: MatrixColumn[]; unplayed: MatrixColumn[] } {
+	const played: Array<{ col: MatrixColumn; count: number; index: number }> = [];
+	const unplayed: Array<{ col: MatrixColumn; index: number }> = [];
+
+	columns.forEach((col, index) => {
+		const cell = row.cells[col.archetype_slug];
+		if (hasMatrixCellData(cell, viewMode)) {
+			played.push({ col, count: getMatrixCellCount(cell, viewMode), index });
+		} else {
+			unplayed.push({ col, index });
+		}
+	});
+
+	played.sort((a, b) => {
+		if (b.col.meta_share_pct !== a.col.meta_share_pct) {
+			return b.col.meta_share_pct - a.col.meta_share_pct;
+		}
+		if (b.count !== a.count) return b.count - a.count;
+		return a.index - b.index;
+	});
+
+	unplayed.sort((a, b) => {
+		if (b.col.meta_share_pct !== a.col.meta_share_pct) {
+			return b.col.meta_share_pct - a.col.meta_share_pct;
+		}
+		return a.index - b.index;
+	});
+
+	return {
+		played: played.map((item) => item.col),
+		unplayed: unplayed.map((item) => item.col)
+	};
+}
+
+export function sortMatrixRowsByData(
+	rows: MatrixRow[],
+	columns: MatrixColumn[],
+	viewMode: ViewMode
+): MatrixRow[] {
+	return [...rows]
+		.map((row, index) => {
+			let dataCells = 0;
+			let totalMatches = 0;
+			for (const col of columns) {
+				const cell = row.cells[col.archetype_slug];
+				if (hasMatrixCellData(cell, viewMode)) {
+					dataCells += 1;
+					totalMatches += getMatrixCellCount(cell, viewMode);
+				}
+			}
+			return { row, index, hasData: dataCells > 0, dataCells, totalMatches };
+		})
+		.sort((a, b) => {
+			if (a.hasData !== b.hasData) return a.hasData ? -1 : 1;
+			if (b.dataCells !== a.dataCells) return b.dataCells - a.dataCells;
+			if (b.totalMatches !== a.totalMatches) return b.totalMatches - a.totalMatches;
+			return a.index - b.index;
+		})
+		.map((item) => item.row);
 }
 
 export function formatMatrixCellValue(cell: MatrixCell | undefined, viewMode: ViewMode): string {
