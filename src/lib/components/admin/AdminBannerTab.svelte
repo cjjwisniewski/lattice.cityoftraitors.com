@@ -97,6 +97,9 @@
 								: 'circle-info'}
 					/>
 					<span>{bannerMessage}</span>
+					{#if !bannerEnabled}
+						<span class="preview-hidden-tag">Hidden</span>
+					{/if}
 				</div>
 			</div>
 		{/if}
@@ -230,5 +233,13 @@
 		display: flex;
 		gap: 0.6rem;
 		flex-wrap: wrap;
+	}
+	.preview-hidden-tag {
+		margin-left: auto;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		opacity: 0.75;
 	}
 </style>

@@ -496,7 +496,14 @@
 			aria-labelledby="admin-tab-{activeTab}"
 		>
 			{#if activeTab === 'overview'}
-				<AdminOverviewTab {overview} {loading} {syncing} {formatUtc} onSync={handleSync} />
+				<AdminOverviewTab
+					{overview}
+					{loading}
+					{syncing}
+					{formatUtc}
+					onSync={handleSync}
+					onNavigateTab={(tab) => setActiveTab(tab)}
+				/>
 			{:else if activeTab === 'health'}
 				<AdminHealthTab
 					{overview}
