@@ -95,7 +95,7 @@
 					on:click={() => onNavigateTab(poisonDepth > 0 ? 'health' : 'archetypes')}
 				>
 					<span>{poisonDepth > 0 ? 'Open System Health' : 'Review Archetypes'}</span>
-					<Icon name="arrow-right" />
+					<Icon name="chevron-right" />
 				</button>
 			</div>
 		{/if}
