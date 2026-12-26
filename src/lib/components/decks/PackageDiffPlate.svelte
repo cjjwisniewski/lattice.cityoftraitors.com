@@ -61,7 +61,7 @@
 		gap: 0.45rem;
 	}
 	.pkg-tag {
-		font-size: 0.64rem;
+		font-size: 0.6875rem;
 		font-weight: 700;
 		padding: 0.08rem 0.35rem;
 		border-radius: var(--radius-xs);

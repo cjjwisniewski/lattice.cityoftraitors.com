@@ -58,7 +58,7 @@
 		flex-wrap: wrap;
 	}
 	.rm-kicker {
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 700;
 		padding: 0.1rem 0.4rem;
 		border-radius: var(--radius-xs);

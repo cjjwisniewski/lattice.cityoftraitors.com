@@ -192,7 +192,7 @@
 	.spark-axis {
 		display: flex;
 		justify-content: space-between;
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		color: var(--color-text-muted);
 	}
 	.ver-bars {
@@ -216,7 +216,7 @@
 	.ver-dot {
 		color: var(--color-etherium);
 		margin-left: 0.25rem;
-		font-size: 0.65rem;
+		font-size: 0.6875rem;
 	}
 	.ver-track {
 		height: 6px;

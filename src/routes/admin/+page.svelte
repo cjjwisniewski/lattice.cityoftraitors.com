@@ -269,7 +269,6 @@
 
 	$: poisonDepth = overview?.stats.poison_depth ?? 0;
 	$: unmappedPending = overview?.stats.unmapped_pending ?? 0;
-	$: isSystemDegraded = poisonDepth > 0;
 
 	function setActiveTab(tab: AdminTab): void {
 		activeTab = tab;
@@ -337,47 +336,23 @@
 			<a href="/" class="btn-sec">Return to Lattice</a>
 		</AuthGateCard>
 	{:else}
-		<div class="surface-card workspace-toolbar">
-			<div class="toolbar-left">
-				<h1 class="admin-badge">
-					<Icon name="shield-halved" />
-					<span>Admin Console</span>
-				</h1>
-				{#if $userStore}
-					<span class="user-pill" title="Logged in as {$userStore.display_name}">
-						<Icon name="user" />
-						<span>{$userStore.display_name}</span>
-					</span>
-				{/if}
-			</div>
-
-			<div class="toolbar-right">
-				{#if overview}
-					<div
-						class="status-indicator-pill"
-						class:degraded={isSystemDegraded}
-						title="System Status: {isSystemDegraded ? 'Degraded' : 'Healthy'}"
-					>
-						<span class="status-dot" class:degraded={isSystemDegraded}></span>
-						<span>{isSystemDegraded ? 'System Degraded' : 'System Healthy'}</span>
-					</div>
-					<div class="card-counter" title="Total registered pilots">
-						<Icon name="users" />
-						<span><strong>{overview.stats.total_users}</strong> pilots</span>
-					</div>
-				{/if}
-				<button
-					type="button"
-					class="toolbar-icon-btn"
-					disabled={loading}
-					on:click={() => loadAllAdminData($formatStore)}
-					title="Refresh All Admin Data"
-					aria-label="Refresh All Admin Data"
-				>
-					<Icon name="rotate" spin={loading} />
-				</button>
-			</div>
-		</div>
+		<header class="admin-header">
+			<h1 class="admin-title">
+				<Icon name="shield-halved" />
+				<span>Admin Console</span>
+			</h1>
+			<button
+				type="button"
+				class="btn-sec btn-sm toolbar-refresh-btn"
+				disabled={loading}
+				on:click={() => loadAllAdminData($formatStore)}
+				title="Refresh All Admin Data"
+				aria-label="Refresh All Admin Data"
+			>
+				<Icon name="rotate" spin={loading} />
+				<span>Refresh</span>
+			</button>
+		</header>
 
 		<div
 			class="tab-bar"
@@ -560,117 +535,29 @@
 		flex-direction: column;
 		gap: 1.15rem;
 	}
-	.workspace-toolbar {
-		padding: 0.7rem 1rem;
+	.admin-header {
+		margin-bottom: 1rem;
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
 		gap: 1rem;
-		flex-wrap: wrap;
 	}
-	.toolbar-left,
-	.toolbar-right {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-	}
-	.admin-badge {
+	.admin-title {
 		margin: 0;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0 0.85rem;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		background: var(--color-primary-alpha);
-		border: 1px solid var(--color-primary-border);
-		color: var(--color-primary);
-		font-size: 0.875rem;
-		font-weight: 700;
-		letter-spacing: 0.02em;
-	}
-	.user-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		padding: 0 0.85rem;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		font-size: 0.85rem;
-		font-weight: 600;
+		gap: 0.55rem;
 		color: var(--color-text-primary);
-	}
-	.status-indicator-pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		background: var(--color-success-bg);
-		border: 1px solid var(--color-success-border);
-		color: var(--color-success);
-		padding: 0 0.85rem;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		font-size: 0.825rem;
-		font-weight: 600;
-	}
-	.status-indicator-pill.degraded {
-		color: var(--color-warning);
-		border-color: var(--color-warning-border);
-		background: var(--color-warning-bg);
-	}
-	.status-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background-color: var(--color-success);
-	}
-	.status-dot.degraded {
-		background-color: var(--color-warning);
-	}
-	.card-counter {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		font-size: 0.825rem;
-		color: var(--color-text-secondary);
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		padding: 0 0.85rem;
-		height: 36px;
-		border-radius: var(--radius-sm);
-		font-weight: 500;
-	}
-	.card-counter strong {
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
-		color: var(--color-text-primary);
+		font-size: 1.4rem;
 		font-weight: 700;
+		letter-spacing: -0.02em;
 	}
-	.toolbar-icon-btn {
-		width: 36px;
-		height: 36px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		background: var(--color-bg-secondary);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		color: var(--color-text-secondary);
-		cursor: pointer;
-		font-size: 0.9rem;
-		transition: all var(--transition-fast);
-	}
-	.toolbar-icon-btn:hover:not(:disabled) {
-		border-color: var(--color-primary);
+	.admin-title :global(.cot-icon) {
 		color: var(--color-primary);
-		background: var(--color-bg-hover);
+		font-size: 1.2rem;
 	}
-	.toolbar-icon-btn:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
+	.toolbar-refresh-btn {
+		height: var(--control-height, 34px);
 	}
 	.tab-live-dot {
 		width: 7px;
@@ -684,15 +571,8 @@
 		gap: 1.15rem;
 	}
 	@media (max-width: 768px) {
-		.workspace-toolbar {
-			flex-direction: column;
-			align-items: stretch;
-			gap: 0.85rem;
-		}
-		.toolbar-left,
-		.toolbar-right {
-			justify-content: space-between;
-			width: 100%;
+		.admin-title {
+			font-size: 1.2rem;
 		}
 	}
 	@media (max-width: 640px) {

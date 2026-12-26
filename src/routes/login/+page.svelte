@@ -56,7 +56,7 @@
 
 		<a href={getLoginUrl('/')} class="login-button">
 			<Icon name="discord" size="1.1rem" />
-			Login with Discord
+			Sign in with Discord
 		</a>
 
 		<div class="demo-divider"><span>or explore without signing in</span></div>

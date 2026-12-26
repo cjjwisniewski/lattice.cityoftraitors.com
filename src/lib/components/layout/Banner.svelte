@@ -74,7 +74,10 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		transition: all var(--transition-normal);
+		transition:
+			background-color var(--transition-normal),
+			border-color var(--transition-normal),
+			color var(--transition-normal);
 		box-shadow: var(--shadow-sm);
 		border-bottom: 1px solid var(--color-border);
 	}

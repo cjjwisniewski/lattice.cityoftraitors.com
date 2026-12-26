@@ -66,7 +66,7 @@
 					<Icon name="rotate" />
 					<span>
 						{#if resetSuccess}
-							Reset
+							Restored
 						{:else if confirmReset}
 							Confirm?
 						{:else}
@@ -78,7 +78,7 @@
 
 			<a href="/login" class="btn-pri sm demo-compact-btn">
 				<Icon name="discord" />
-				<span>Login</span>
+				<span>Sign in</span>
 			</a>
 
 			<button

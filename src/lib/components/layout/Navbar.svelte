@@ -259,7 +259,7 @@
 					<span class="demo-try-prefix">Open</span>
 					<span>Demo</span>
 				</a>
-				<a href="/login" class="btn-pri btn-sm nav-auth-btn" on:click={closeMenu}>Login</a>
+				<a href="/login" class="btn-pri btn-sm nav-auth-btn" on:click={closeMenu}>Sign in</a>
 			{/if}
 		</div>
 	</div>

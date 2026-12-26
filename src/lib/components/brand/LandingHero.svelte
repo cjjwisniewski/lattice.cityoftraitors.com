@@ -442,7 +442,7 @@
 	}
 	.opp-share {
 		display: block;
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 400;
 		color: var(--color-text-muted);
 	}

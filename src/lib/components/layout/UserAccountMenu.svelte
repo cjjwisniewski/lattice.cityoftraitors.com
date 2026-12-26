@@ -50,12 +50,12 @@
 				</a>
 				<button type="button" class="dropdown-item" role="menuitem" on:click={onLogout}>
 					<Icon name="right-from-bracket" className="menu-icon" />
-					Logout
+					Sign out
 				</button>
 			{:else}
 				<a href="/login" class="dropdown-item" role="menuitem" on:click={onClose}>
 					<Icon name="discord" className="menu-icon" />
-					Login
+					Sign in
 				</a>
 				<a href="/about" class="dropdown-item mobile-only-item" role="menuitem" on:click={onClose}>
 					<Icon name="circle-info" className="menu-icon" />

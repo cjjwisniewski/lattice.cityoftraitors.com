@@ -44,7 +44,9 @@
 				aria-pressed={hideEmpty}
 				on:click={() => (hideEmpty = !hideEmpty)}
 			>
-				{hideEmpty ? `Show empty (${colResult.unplayedCount})` : `Hide empty (${colResult.unplayedCount})`}
+				{hideEmpty
+					? `Show empty (${colResult.unplayedCount})`
+					: `Hide empty (${colResult.unplayedCount})`}
 			</button>
 		</div>
 	{/if}
@@ -260,7 +262,7 @@
 	}
 	.corner-sub {
 		display: block;
-		font-size: 0.64rem;
+		font-size: 0.6875rem;
 		color: var(--color-text-muted);
 		font-weight: 400;
 		margin-top: 0.1rem;
@@ -286,7 +288,7 @@
 		word-break: break-word;
 	}
 	.opp-meta {
-		font-size: 0.64rem;
+		font-size: 0.6875rem;
 		color: var(--color-text-muted);
 		margin: 0.12rem 0 0.25rem;
 	}
@@ -325,7 +327,7 @@
 		line-height: 1.2;
 	}
 	.pilot-stats {
-		font-size: 0.66rem;
+		font-size: 0.6875rem;
 		color: var(--color-text-muted);
 		margin-top: 0.12rem;
 	}
@@ -374,7 +376,7 @@
 		line-height: 1.15;
 	}
 	.cell-rec {
-		font-size: 0.64rem;
+		font-size: 0.6875rem;
 		opacity: 0.82;
 		line-height: 1.1;
 	}
@@ -398,7 +400,7 @@
 			width: 64px;
 		}
 		.opp-name {
-			font-size: 0.68rem;
+			font-size: 0.6875rem;
 			max-width: 58px;
 		}
 		.cell-primary {

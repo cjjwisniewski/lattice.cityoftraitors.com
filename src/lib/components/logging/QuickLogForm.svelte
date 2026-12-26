@@ -671,7 +671,7 @@
 	}
 	.sb-guide-hdr {
 		display: block;
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 700;
 		text-transform: uppercase;
 		margin-bottom: 0.12rem;

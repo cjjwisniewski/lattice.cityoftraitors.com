@@ -66,7 +66,11 @@
 
 	$: formatRows = overview
 		? [
-				{ id: 'premodern', label: 'Premodern', count: overview.stats.matches_by_format.premodern ?? 0 },
+				{
+					id: 'premodern',
+					label: 'Premodern',
+					count: overview.stats.matches_by_format.premodern ?? 0
+				},
 				{ id: 'legacy', label: 'Legacy', count: overview.stats.matches_by_format.legacy ?? 0 }
 			].sort((a, b) => b.count - a.count)
 		: [];
@@ -319,13 +323,13 @@
 	}
 	.load-track {
 		height: 6px;
-		border-radius: 999px;
+		border-radius: var(--radius-xs);
 		background: var(--color-bg-secondary);
 		overflow: hidden;
 	}
 	.load-fill {
 		height: 100%;
-		border-radius: 999px;
+		border-radius: var(--radius-xs);
 		background: var(--color-primary);
 	}
 	.muted {

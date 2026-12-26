@@ -168,7 +168,7 @@
 	}
 	.played-pill {
 		flex-shrink: 0;
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
 		color: var(--color-text-secondary);
 		background: var(--color-bg-secondary);
@@ -226,7 +226,7 @@
 		text-overflow: ellipsis;
 	}
 	.mr-meta {
-		font-size: 0.68rem;
+		font-size: 0.6875rem;
 		color: var(--color-text-muted);
 		flex-shrink: 0;
 	}

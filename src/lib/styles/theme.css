@@ -8,7 +8,7 @@
 
 	--color-text-primary: #111622;
 	--color-text-secondary: #475266;
-	--color-text-muted: #647085;
+	--color-text-muted: #525e73;
 	--color-text-on-primary: #ffffff;
 	--color-text-on-etherium: #ffffff;
 	--color-text-on-warning: #ffffff;
@@ -23,6 +23,7 @@
 	--shadow-lg: 0 12px 28px rgba(17, 22, 34, 0.12), 0 2px 6px rgba(17, 22, 34, 0.06);
 
 	--nav-height: 58px;
+	--control-height: 34px;
 	--container-max: 1540px;
 	--radius-xs: 4px;
 	--radius-sm: 6px;
@@ -36,9 +37,9 @@
 	--color-primary-border: rgba(15, 118, 110, 0.32);
 	--color-accent: #149188;
 	--color-backdrop: rgba(2, 6, 23, 0.72);
-	--color-etherium: #9a7328;
-	--color-etherium-bg: rgba(154, 115, 40, 0.1);
-	--color-etherium-border: rgba(154, 115, 40, 0.34);
+	--color-etherium: #7b5816;
+	--color-etherium-bg: rgba(123, 88, 22, 0.1);
+	--color-etherium-border: rgba(123, 88, 22, 0.34);
 	--color-disabled: #94a0b4;
 
 	/* Restrained Control macro badge */
@@ -50,12 +51,12 @@
 	--color-success: #16794c;
 	--color-success-bg: rgba(22, 121, 76, 0.1);
 	--color-success-border: rgba(22, 121, 76, 0.32);
-	--color-warning: #b4690e;
-	--color-warning-bg: rgba(180, 105, 14, 0.1);
-	--color-warning-border: rgba(180, 105, 14, 0.34);
-	--color-error: #c92a2a;
-	--color-error-bg: rgba(201, 42, 42, 0.09);
-	--color-error-border: rgba(201, 42, 42, 0.32);
+	--color-warning: #8f4e08;
+	--color-warning-bg: rgba(143, 78, 8, 0.1);
+	--color-warning-border: rgba(143, 78, 8, 0.34);
+	--color-error: #b82525;
+	--color-error-bg: rgba(184, 37, 37, 0.09);
+	--color-error-border: rgba(184, 37, 37, 0.32);
 	--color-discord: #5865f2;
 	--color-discord-hover: #4752c4;
 	--color-text-on-discord: #ffffff;
@@ -142,9 +143,9 @@
 	--color-warning: #e5a93c;
 	--color-warning-bg: rgba(229, 169, 60, 0.13);
 	--color-warning-border: rgba(229, 169, 60, 0.36);
-	--color-error: #f06565;
-	--color-error-bg: rgba(240, 101, 101, 0.13);
-	--color-error-border: rgba(240, 101, 101, 0.36);
+	--color-error: #f27474;
+	--color-error-bg: rgba(242, 116, 116, 0.13);
+	--color-error-border: rgba(242, 116, 116, 0.36);
 
 	--heat-pos-strong-bg: rgba(34, 197, 94, 0.28);
 	--heat-pos-strong-text: #6ee7b7;
@@ -690,7 +691,7 @@ textarea {
 	padding: 0.12rem 0.42rem;
 	border-radius: var(--radius-xs);
 	font-family: var(--font-mono);
-	font-size: 0.68rem;
+	font-size: 0.6875rem;
 	font-weight: 600;
 	line-height: 1.25;
 	white-space: nowrap;
@@ -727,7 +728,7 @@ textarea {
 	padding: 0.12rem 0.4rem;
 	border-radius: var(--radius-xs);
 	font-family: var(--font-mono);
-	font-size: 0.68rem;
+	font-size: 0.6875rem;
 	font-weight: 600;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;

@@ -92,20 +92,20 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 | `--color-bg-hover` | `#e4eaf3` | `#1f2a3d` | Hover states on rows, menu items, ghost buttons |
 | `--color-text-primary` | `#111622` | `#e8edf5` | Headings, archetype names, primary numbers |
 | `--color-text-secondary` | `#475266` | `#9aa7bc` | Subtitles, metadata, nav links, even-matchup numbers |
-| `--color-text-muted` | `#647085` | `#8494ad` | Placeholders, sample counts (`n=4`), empty dashes (`—`) |
+| `--color-text-muted` | `#525e73` | `#8494ad` | Placeholders, sample counts (`n=4`), empty dashes (`—`) |
 | `--color-primary` | `#0f766e` | `#2bb8ac` | **Mycosynth Teal** — primary actions, active nav, logo, focus rings |
 | `--color-primary-dark` | `#0c5e58` | `#229c91` | Primary button hover states |
 | `--color-primary-alpha` | `rgba(15, 118, 110, 0.11)` | `rgba(43, 184, 172, 0.15)` | Active nav tabs, selected filter toggles, focus halos |
 | `--color-text-on-primary` | `#ffffff` | `#071615` | High-contrast ink on filled primary buttons (`>= 5.5:1` light, `>= 8:1` dark) |
-| `--color-etherium` | `#9a7328` | `#d4a84f` | **Sparse Etched Etherium** — Package Deltas (`Δ_inclusion`), active version badge, Demo tag |
-| `--color-etherium-bg` | `rgba(154, 115, 40, 0.10)` | `rgba(212, 168, 79, 0.12)` | Subtle etherium highlight plate |
-| `--color-etherium-border` | `rgba(154, 115, 40, 0.34)` | `rgba(212, 168, 79, 0.36)` | Etherium accent hairline |
+| `--color-etherium` | `#7b5816` | `#d4a84f` | **Sparse Etched Etherium** — Package Deltas (`Δ_inclusion`), active version badge, Demo tag |
+| `--color-etherium-bg` | `rgba(123, 88, 22, 0.10)` | `rgba(212, 168, 79, 0.12)` | Subtle etherium highlight plate |
+| `--color-etherium-border` | `rgba(123, 88, 22, 0.34)` | `rgba(212, 168, 79, 0.36)` | Etherium accent hairline |
 | `--color-border` | `#d4dce7` | `#253044` | Machined `1px` hairlines, card/matrix grid dividers |
 | `--color-border-light` | `#e2e8f0` | `#1e2738` | Subtle internal row/section separators |
 | `--color-border-hover` | `#b2bfd2` | `#384763` | Input, cell, and button hover borders |
 | `--color-success` | `#16794c` | `#34c77b` | Favorable win rate, `+` decklist additions, synced status |
-| `--color-warning` | `#b4690e` | `#e5a93c` | Offline outbox badge (`Offline · N Queued`), low-sample warnings |
-| `--color-error` | `#c92a2a` | `#f06565` | Unfavorable win rate, `-` decklist removals, nemesis drops, destructive actions |
+| `--color-warning` | `#8f4e08` | `#e5a93c` | Offline outbox badge (`Offline · N Queued`), low-sample warnings |
+| `--color-error` | `#b82525` | `#f27474` | Unfavorable win rate, `-` decklist removals, nemesis drops, destructive actions |
 | `--lattice-bg` | Teal diamond SVG (`0.06` alpha) | Teal diamond SVG (`0.075` alpha) | Subtle `64px` dot-free diamond lattice backdrop |
 | `--nav-height` | `58px` | `58px` | Sticky navbar height |
 | `--radius-xs` / `sm` / `md` / `lg` | `4px` / `6px` / `8px` / `8px` | `4px` / `6px` / `8px` / `8px` | Shared Material-aligned machined corner scale |
@@ -144,7 +144,7 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 
 	--color-text-primary: #111622;
 	--color-text-secondary: #475266;
-	--color-text-muted: #647085;
+	--color-text-muted: #525e73;
 	--color-text-on-primary: #ffffff;
 
 	--color-border: #d4dce7;
@@ -166,21 +166,21 @@ Lattice's mark is a mathematically symmetrical `100×100` diamond divided into a
 	--color-primary-dark: #0c5e58;
 	--color-primary-alpha: rgba(15, 118, 110, 0.11);
 	--color-accent: #149188;
-	--color-etherium: #9a7328;
-	--color-etherium-bg: rgba(154, 115, 40, 0.1);
-	--color-etherium-border: rgba(154, 115, 40, 0.34);
+	--color-etherium: #7b5816;
+	--color-etherium-bg: rgba(123, 88, 22, 0.1);
+	--color-etherium-border: rgba(123, 88, 22, 0.34);
 	--color-disabled: #94a0b4;
 
 	/* Semantic Status */
 	--color-success: #16794c;
 	--color-success-bg: rgba(22, 121, 76, 0.1);
 	--color-success-border: rgba(22, 121, 76, 0.32);
-	--color-warning: #b4690e;
-	--color-warning-bg: rgba(180, 105, 14, 0.1);
-	--color-warning-border: rgba(180, 105, 14, 0.34);
-	--color-error: #c92a2a;
-	--color-error-bg: rgba(201, 42, 42, 0.09);
-	--color-error-border: rgba(201, 42, 42, 0.32);
+	--color-warning: #8f4e08;
+	--color-warning-bg: rgba(143, 78, 8, 0.1);
+	--color-warning-border: rgba(143, 78, 8, 0.34);
+	--color-error: #b82525;
+	--color-error-bg: rgba(184, 37, 37, 0.09);
+	--color-error-border: rgba(184, 37, 37, 0.32);
 
 	/* Diverging Win-Rate Heatmap */
 	--heat-pos-strong-bg: rgba(16, 138, 76, 0.24);
