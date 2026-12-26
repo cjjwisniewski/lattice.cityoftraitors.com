@@ -530,7 +530,7 @@
 
 <style>
 	.admin-page {
-		padding: 1.35rem 1.25rem;
+		padding: 1.5rem 1.25rem;
 		display: flex;
 		flex-direction: column;
 		gap: 1.15rem;

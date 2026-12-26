@@ -110,8 +110,9 @@
 
 	.subtitle {
 		color: var(--color-text-secondary);
-		font-size: 0.92rem;
-		margin: 0.4rem 0 1.5rem;
+		font-size: 0.9rem;
+		line-height: 1.45;
+		margin: 0.4rem 0 1.35rem;
 	}
 
 	.login-button {

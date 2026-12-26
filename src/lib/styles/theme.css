@@ -11,6 +11,7 @@
 	--color-text-muted: #525e73;
 	--color-text-on-primary: #ffffff;
 	--color-text-on-etherium: #ffffff;
+	--color-text-on-success: #ffffff;
 	--color-text-on-warning: #ffffff;
 	--color-text-on-error: #ffffff;
 
@@ -24,6 +25,9 @@
 
 	--nav-height: 58px;
 	--control-height: 34px;
+	--container-narrow: 880px;
+	--container-workbench: 1080px;
+	--container-workspace: 1540px;
 	--container-max: 1540px;
 	--radius-xs: 4px;
 	--radius-sm: 6px;
@@ -59,6 +63,9 @@
 	--color-error-border: rgba(184, 37, 37, 0.32);
 	--color-discord: #5865f2;
 	--color-discord-hover: #4752c4;
+	--color-discord-alpha: rgba(88, 101, 242, 0.14);
+	--color-discord-alpha-strong: rgba(88, 101, 242, 0.22);
+	--color-discord-border: rgba(88, 101, 242, 0.55);
 	--color-text-on-discord: #ffffff;
 
 	/* Diverging Win-Rate Heatmap */
@@ -111,6 +118,7 @@
 	--color-text-muted: #8494ad;
 	--color-text-on-primary: #071615;
 	--color-text-on-etherium: #0b0f17;
+	--color-text-on-success: #0b0f17;
 	--color-text-on-warning: #0b0f17;
 	--color-text-on-error: #0b0f17;
 
@@ -661,6 +669,8 @@ textarea {
 	border-radius: var(--radius-xs);
 	background: var(--color-bg-secondary);
 	border: 1px solid var(--color-border);
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
 	font-size: 0.72rem;
 	font-weight: 600;
 }
@@ -836,10 +846,18 @@ textarea {
 		padding: 1rem;
 	}
 	.tab-bar {
-		gap: 0.15rem 0.25rem;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+		gap: 0.15rem 0.2rem;
+	}
+	.tab-bar::-webkit-scrollbar {
+		display: none;
 	}
 	.tab-btn {
-		padding: 0.55rem 0.65rem;
+		flex-shrink: 0;
+		padding: 0.55rem 0.7rem;
 		font-size: 0.82rem;
 	}
 }

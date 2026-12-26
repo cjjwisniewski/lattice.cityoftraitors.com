@@ -56,6 +56,7 @@
 		inset: 0;
 		background: var(--color-backdrop);
 		z-index: 1095;
+		animation: modalFadeIn 0.2s ease;
 	}
 	.modal {
 		position: fixed;
@@ -63,13 +64,23 @@
 		left: 50%;
 		transform: translate(-50%, -50%);
 		width: min(var(--modal-max-width, 640px), calc(100vw - 2rem));
-		max-height: calc(100vh - 2rem);
+		max-height: calc(100dvh - 2rem);
 		overflow-y: auto;
 		z-index: 1100;
 		box-shadow: var(--shadow-lg);
+		border-radius: var(--radius-md);
+		animation: modalFadeIn 0.2s ease-out;
+	}
+	@keyframes modalFadeIn {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
 	}
 	.modal-head {
-		padding: 0.85rem 1rem;
+		padding: 0.9rem 1.2rem;
 		border-bottom: 1px solid var(--color-border);
 		display: flex;
 		align-items: center;
@@ -88,7 +99,7 @@
 		font-weight: 700;
 	}
 	.modal-body {
-		padding: 1rem;
+		padding: 1rem 1.2rem 1.2rem;
 	}
 	@media (max-width: 640px) {
 		.modal.mobile-sheet {

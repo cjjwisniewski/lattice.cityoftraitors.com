@@ -101,7 +101,7 @@
 <style>
 	footer {
 		margin-top: auto;
-		padding: 0.9rem 1.25rem;
+		padding: 0.85rem 1.25rem;
 		background: var(--color-bg-elevated);
 		color: var(--color-text-muted);
 		font-size: 0.78rem;
@@ -215,7 +215,7 @@
 
 	.footer-legal {
 		max-width: var(--container-max);
-		margin: 0.5rem auto 0;
+		margin: 0.45rem auto 0;
 		font-size: 0.7rem;
 		line-height: 1.4;
 		color: var(--color-text-muted);

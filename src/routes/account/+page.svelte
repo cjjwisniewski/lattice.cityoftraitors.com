@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { deleteUserAccount, updateUserPreferences } from '$lib/api';
 	import AccountIdentityTab from '$lib/components/account/AccountIdentityTab.svelte';
 	import AccountPreferencesTab from '$lib/components/account/AccountPreferencesTab.svelte';
@@ -21,7 +22,9 @@
 
 	type AccountTab = 'preferences' | 'mcp' | 'account';
 
+	const ACCOUNT_TABS: AccountTab[] = ['preferences', 'mcp', 'account'];
 	let activeTab: AccountTab = 'preferences';
+	let accountTabReady = false;
 	let defaultFormat: ActiveFormatId =
 		$userStore?.default_format === 'legacy' ? 'legacy' : 'premodern';
 	let saving = false;
@@ -30,6 +33,41 @@
 	let copiedUserId = false;
 	let showDeleteModal = false;
 	let deletingAccount = false;
+
+	onMount(() => {
+		try {
+			const saved = localStorage.getItem('lattice_account_tab') as AccountTab | null;
+			if (saved && ACCOUNT_TABS.includes(saved)) {
+				activeTab = saved;
+			}
+		} catch {
+			// ignore storage access errors
+		}
+		accountTabReady = true;
+	});
+
+	$: if (accountTabReady && typeof localStorage !== 'undefined') {
+		try {
+			localStorage.setItem('lattice_account_tab', activeTab);
+		} catch {
+			// ignore storage access errors
+		}
+	}
+
+	function handleAccountTabKeydown(event: KeyboardEvent): void {
+		const idx = ACCOUNT_TABS.indexOf(activeTab);
+		if (idx === -1) return;
+		let nextIdx = idx;
+		if (event.key === 'ArrowRight') nextIdx = (idx + 1) % ACCOUNT_TABS.length;
+		else if (event.key === 'ArrowLeft')
+			nextIdx = (idx - 1 + ACCOUNT_TABS.length) % ACCOUNT_TABS.length;
+		else if (event.key === 'Home') nextIdx = 0;
+		else if (event.key === 'End') nextIdx = ACCOUNT_TABS.length - 1;
+		else return;
+		event.preventDefault();
+		activeTab = ACCOUNT_TABS[nextIdx];
+		document.getElementById(`account-tab-${activeTab}`)?.focus();
+	}
 
 	$: if ($userStore && $userStore.user_id !== initializedUserKey) {
 		initializedUserKey = $userStore.user_id;
@@ -125,11 +163,19 @@
 			</div>
 		</div>
 
-		<div class="tab-bar" role="tablist" aria-label="Account sections">
+		<div
+			class="tab-bar"
+			role="tablist"
+			tabindex="-1"
+			aria-label="Account sections"
+			on:keydown={handleAccountTabKeydown}
+		>
 			<button
+				id="account-tab-preferences"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'preferences'}
+				tabindex={activeTab === 'preferences' ? 0 : -1}
 				class="tab-btn"
 				class:active={activeTab === 'preferences'}
 				on:click={() => (activeTab = 'preferences')}
@@ -138,9 +184,11 @@
 				Preferences
 			</button>
 			<button
+				id="account-tab-mcp"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'mcp'}
+				tabindex={activeTab === 'mcp' ? 0 : -1}
 				class="tab-btn"
 				class:active={activeTab === 'mcp'}
 				on:click={() => (activeTab = 'mcp')}
@@ -152,9 +200,11 @@
 				{/if}
 			</button>
 			<button
+				id="account-tab-account"
 				type="button"
 				role="tab"
 				aria-selected={activeTab === 'account'}
+				tabindex={activeTab === 'account' ? 0 : -1}
 				class="tab-btn"
 				class:active={activeTab === 'account'}
 				on:click={() => (activeTab = 'account')}
@@ -193,7 +243,7 @@
 
 <style>
 	.account-page {
-		max-width: 860px;
+		max-width: var(--container-narrow, 880px);
 		margin: 0 auto;
 		padding: 1.5rem 1.25rem;
 		display: flex;

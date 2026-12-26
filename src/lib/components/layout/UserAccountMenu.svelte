@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/stores';
 	import Icon from '$lib/components/brand/Icon.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 
@@ -34,17 +35,35 @@
 	{#if dropdownOpen}
 		<div class="dropdown-menu" role="menu" tabindex="-1">
 			{#if isAuthenticated}
-				<a href="/account" class="dropdown-item" role="menuitem" on:click={onClose}>
+				<a
+					href="/account"
+					class="dropdown-item"
+					class:active={$page.url.pathname === '/account'}
+					role="menuitem"
+					on:click={onClose}
+				>
 					<Icon name="user" className="menu-icon" />
 					Account
 				</a>
 				{#if isAdmin}
-					<a href="/admin" class="dropdown-item" role="menuitem" on:click={onClose}>
+					<a
+						href="/admin"
+						class="dropdown-item"
+						class:active={$page.url.pathname === '/admin'}
+						role="menuitem"
+						on:click={onClose}
+					>
 						<Icon name="shield" className="menu-icon" />
 						Admin
 					</a>
 				{/if}
-				<a href="/about" class="dropdown-item mobile-only-item" role="menuitem" on:click={onClose}>
+				<a
+					href="/about"
+					class="dropdown-item mobile-only-item"
+					class:active={$page.url.pathname === '/about'}
+					role="menuitem"
+					on:click={onClose}
+				>
 					<Icon name="circle-info" className="menu-icon" />
 					About
 				</a>
@@ -57,7 +76,13 @@
 					<Icon name="discord" className="menu-icon" />
 					Sign in
 				</a>
-				<a href="/about" class="dropdown-item mobile-only-item" role="menuitem" on:click={onClose}>
+				<a
+					href="/about"
+					class="dropdown-item mobile-only-item"
+					class:active={$page.url.pathname === '/about'}
+					role="menuitem"
+					on:click={onClose}
+				>
 					<Icon name="circle-info" className="menu-icon" />
 					About
 				</a>
@@ -84,7 +109,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.55rem;
-		height: 36px;
+		height: var(--control-height, 34px);
 		padding: 0 0.65rem 0 0.3rem;
 		border: 1px solid transparent;
 		background: transparent;
@@ -227,6 +252,16 @@
 	}
 
 	.dropdown-item:hover :global(.menu-icon) {
+		color: var(--color-primary);
+	}
+
+	.dropdown-item.active {
+		color: var(--color-primary);
+		background: var(--color-primary-alpha);
+		font-weight: 600;
+	}
+
+	.dropdown-item.active :global(.menu-icon) {
 		color: var(--color-primary);
 	}
 
