@@ -12,14 +12,15 @@
 
 <div class="tab-panel">
 	<section class="surface-card panel-card">
-		<div class="panel-header">
-			<div>
+		<div class="banner-header">
+			<div class="banner-title-line">
+				<Icon name="bullhorn" className="title-icon" />
 				<h2>Site Announcement Banner</h2>
-				<p class="muted">
-					Display a dismissible site-wide notice above Lattice content for scheduled maintenance,
-					metagame updates, or release notes.
-				</p>
 			</div>
+			<p class="muted">
+				Display a dismissible site-wide notice above Lattice content for scheduled maintenance,
+				metagame updates, or release notes.
+			</p>
 		</div>
 
 		<div class="oauth-note" role="note">
@@ -31,9 +32,9 @@
 		</div>
 
 		<div class="field">
-			<label class="field-label" for="banner-message"
-				>Announcement Message (max 500 characters)</label
-			>
+			<label class="field-label" for="banner-message">
+				Announcement Message (max 500 characters)
+			</label>
 			<textarea
 				id="banner-message"
 				class="textarea"
@@ -46,7 +47,7 @@
 		</div>
 
 		<div class="editor-controls">
-			<div class="type-picker" role="group" aria-label="Banner severity">
+			<div class="control-group" role="group" aria-label="Banner severity">
 				<span class="field-label">Banner Style</span>
 				<div class="type-pills">
 					<button
@@ -79,16 +80,26 @@
 				</div>
 			</div>
 
-			<label class="enable-toggle">
-				<input type="checkbox" bind:checked={bannerEnabled} />
-				<span>Banner Enabled ({bannerEnabled ? 'Visible on site' : 'Hidden'})</span>
-			</label>
+			<div class="toggles-row">
+				<div class="control-group toggle-group">
+					<label class="field-label" for="banner-toggle-switch">Display Active</label>
+					<div class="toggle-wrapper">
+						<label class="toggle-switch">
+							<input type="checkbox" id="banner-toggle-switch" bind:checked={bannerEnabled} />
+							<span class="slider"></span>
+						</label>
+						<span class="toggle-status-text" class:active={bannerEnabled}>
+							{bannerEnabled ? 'Visible' : 'Hidden'}
+						</span>
+					</div>
+				</div>
+			</div>
 		</div>
 
 		{#if bannerMessage.trim()}
 			<div class="preview-block">
 				<span class="field-label">Live Preview</span>
-				<div class="preview-banner preview-{bannerType}">
+				<div class="preview-banner preview-{bannerType}" role="region" aria-label="Banner preview">
 					<Icon
 						name={bannerType === 'error'
 							? 'circle-exclamation'
@@ -117,8 +128,24 @@
 </div>
 
 <style>
+	.banner-header {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding-bottom: 0.85rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+	.banner-title-line {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+	.banner-title-line :global(.title-icon) {
+		color: var(--color-primary);
+		font-size: 0.98rem;
+	}
 	.muted {
-		margin: 0.15rem 0 0;
+		margin: 0;
 		font-size: 0.84rem;
 		color: var(--color-text-secondary);
 	}
@@ -146,23 +173,25 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: 1.25rem 1.75rem;
 		flex-wrap: wrap;
 	}
-	.type-picker {
+	.control-group {
 		display: flex;
 		flex-direction: column;
-		gap: 0.4rem;
+		gap: 0.45rem;
 	}
 	.type-pills {
 		display: flex;
 		gap: 0.4rem;
+		flex-wrap: wrap;
 	}
 	.type-pill {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		padding: 0.4rem 0.75rem;
+		height: var(--control-height, 34px);
+		padding: 0 0.78rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--color-border);
 		background: var(--color-bg-secondary);
@@ -170,6 +199,14 @@
 		font-size: 0.82rem;
 		font-weight: 600;
 		cursor: pointer;
+		transition:
+			background-color var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
+	}
+	.type-pill:hover {
+		background: var(--color-bg-hover);
+		color: var(--color-text-primary);
 	}
 	.type-pill.info.active {
 		background: var(--color-primary-alpha);
@@ -186,13 +223,26 @@
 		border-color: var(--color-error);
 		color: var(--color-error);
 	}
-	.enable-toggle {
-		display: inline-flex;
+	.toggles-row {
+		display: flex;
+		align-items: flex-end;
+		gap: 1.5rem;
+		flex-wrap: wrap;
+	}
+	.toggle-wrapper {
+		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.86rem;
+		gap: 0.65rem;
+		height: var(--control-height, 34px);
+	}
+	.toggle-status-text {
+		font-size: 0.84rem;
 		font-weight: 600;
-		cursor: pointer;
+		color: var(--color-text-muted);
+		white-space: nowrap;
+	}
+	.toggle-status-text.active {
+		color: var(--color-success);
 	}
 	.preview-block {
 		display: flex;
@@ -231,6 +281,7 @@
 	}
 	.editor-actions {
 		display: flex;
+		align-items: center;
 		gap: 0.6rem;
 		flex-wrap: wrap;
 	}
